@@ -1,2 +1,27 @@
 /* Wird von tools/fetch_images.py automatisch erzeugt. Nicht von Hand bearbeiten. */
-self.CREDITS = {};
+self.CREDITS = {
+  "phalakasana": {
+    "file": "phalakasana.jpg",
+    "title": "File:Chaturanga-Dandasana high Yoga-Asana Nina-Mel.jpg",
+    "author": "Kennguru",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Chaturanga-Dandasana_high_Yoga-Asana_Nina-Mel.jpg"
+  },
+  "adho-mukha-svanasana": {
+    "file": "adho-mukha-svanasana.jpg",
+    "title": "File:Downward-Facing-Dog.JPG",
+    "author": "Iveto",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Downward-Facing-Dog.JPG"
+  },
+  "marjaryasana-bitilasana": {
+    "file": "marjaryasana-bitilasana.jpg",
+    "title": "File:Yoga at Your Park - Bitilasana.jpg",
+    "author": "Mary O'Neill",
+    "license": "Public domain",
+    "licenseUrl": "",
+    "source": "https://commons.wikimedia.org/wiki/File:Yoga_at_Your_Park_-_Bitilasana.jpg"
+  }
+};

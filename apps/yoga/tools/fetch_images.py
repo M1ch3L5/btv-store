@@ -32,7 +32,7 @@ SEARCH = os.path.join(ROOT, 'tools', 'image_search.json')
 CREDITS = os.path.join(IMG, 'credits.js')
 API = 'https://commons.wikimedia.org/w/api.php'
 UA = 'YogaPWA-ImageFetcher/1.0 (open-licensed images with attribution)'
-WIDTH = 1000
+WIDTH = 960  # Wikimedia liefert nur Standardbreiten aus (siehe https://w.wiki/GHai)
 
 _cafile = os.environ.get('SSL_CERT_FILE') or os.environ.get('REQUESTS_CA_BUNDLE')
 CTX = ssl.create_default_context(cafile=_cafile if _cafile and os.path.exists(_cafile) else None)
@@ -44,6 +44,8 @@ BAD_WORDS = re.compile(r'(drawing|illustration|diagram|icon|logo|svg|stamp|statu
 def get(url, params=None, binary=False):
     if params:
         url += '?' + urllib.parse.urlencode(params)
+    # Vorschaubilder liegen auch unter upload.wikimedia.org (thumb.wikimedia.org ist oft nicht erreichbar)
+    url = url.replace('://thumb.wikimedia.org/', '://upload.wikimedia.org/')
     for attempt in range(4):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': UA})
@@ -53,7 +55,7 @@ def get(url, params=None, binary=False):
         except Exception as e:  # noqa: BLE001
             if attempt == 3:
                 raise
-            time.sleep(1.5 * (attempt + 1))
+            time.sleep(10 * (attempt + 1))  # Wikimedia bremst bei zu vielen Anfragen
 
 
 def license_ok(meta):
@@ -190,15 +192,21 @@ def main():
             continue
         ext = '.png' if c['thumb'].lower().endswith('.png') else '.jpg'
         fname = pid + ext
+        try:
+            data = get(c['thumb'], binary=True)
+        except Exception as e:  # noqa: BLE001
+            print(f'  ! Download fehlgeschlagen: {e}')
+            missing.append(pid)
+            continue
         with open(os.path.join(IMG, fname), 'wb') as f:
-            f.write(get(c['thumb'], binary=True))
+            f.write(data)
         credits[pid] = {
             'file': fname, 'title': c['title'], 'author': c['author'] or 'Unbekannt',
             'license': c['license'], 'licenseUrl': c['licenseUrl'], 'source': c['source'],
         }
         print(f'  ✓ {c["title"]} ({c["license"]}, {c["author"][:50]})')
         save_credits(credits)
-        time.sleep(0.5)
+        time.sleep(4)
 
     save_credits(credits)
     print(f'\nFertig. {len(credits)} Fotos mit Nachweis.')

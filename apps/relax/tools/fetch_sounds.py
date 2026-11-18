@@ -37,6 +37,8 @@ CTX = ssl.create_default_context(cafile=_cafile if _cafile and os.path.exists(_c
 def get(url, params=None, binary=False):
     if params:
         url += '?' + urllib.parse.urlencode(params)
+    # Vorschaubilder liegen auch unter upload.wikimedia.org (thumb.wikimedia.org ist oft nicht erreichbar)
+    url = url.replace('://thumb.wikimedia.org/', '://upload.wikimedia.org/')
     for attempt in range(4):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': UA})
@@ -46,7 +48,7 @@ def get(url, params=None, binary=False):
         except Exception:  # noqa: BLE001
             if attempt == 3:
                 raise
-            time.sleep(1.5 * (attempt + 1))
+            time.sleep(10 * (attempt + 1))  # Wikimedia bremst bei zu vielen Anfragen
 
 
 def license_ok(name):
@@ -170,7 +172,7 @@ def main():
                         'duration': round(c['duration'])}
         print(f'  ✓ {c["title"]} ({c["duration"]:.0f}s, {c["license"]}, {c["author"][:40]})')
         save_catalog(list(catalog.values()))
-        time.sleep(0.5)
+        time.sleep(4)
 
     save_catalog(list(catalog.values()))
     print(f'\nFertig. {len(catalog)} Aufnahmen im Katalog.')
