@@ -61,3 +61,10 @@ python3 tools/fetch_images.py --candidates vrksasana # Vorschläge für eine Hal
 
 Ein bestimmtes Foto legst du in `tools/image_search.json` fest, zum Beispiel mit `"file": "File:Name.jpg"`.
 Danach `--only <id> --force` ausführen und in `sw.js` die Cache-Version erhöhen.
+
+## Hochzeitsplaner (`apps/hochzeit/`)
+
+- Bei der Einrichtung wählt ihr aus, was ihr plant: **Polterabend, Standesamt, kirchliche Trauung** (evangelisch, katholisch oder ökumenisch), **freie Trauung** und **Feier**. Alles ist optional und kann später ein- oder ausgeschaltet werden.
+- Die Checkliste mit über 80 Aufgaben steht in `templates.js`. Fälligkeiten werden vom jeweiligen Termin zurückgerechnet (`offset` = Tage vorher).
+- Gästeliste mit Einladungen pro Termin, Budget mit Dienstleistern und ein Tagesablauf für jeden Termin.
+- Die Daten bleiben lokal. Über Einstellungen → Export/Import lassen sie sich zwischen beiden Partnern austauschen.

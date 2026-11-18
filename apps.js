@@ -51,6 +51,30 @@ window.APPS = [
       'Übungsserie: Wie viele Tage in Folge hast du geübt?',
       'Funktioniert offline, Fotos von Wikimedia Commons mit Bildnachweis'
     ]
+  },
+  {
+    id: 'hochzeit',
+    name: 'Hochzeitsplaner',
+    tagline: 'Von der Verlobung bis zum Ja-Wort',
+    category: 'Planung',
+    icon: 'apps/hochzeit/icons/icon.svg',
+    url: 'apps/hochzeit/',
+    version: '1.0',
+    size: '≈ 90 KB',
+    offline: true,
+    color: '#a8505f',
+    description:
+      'Plant eure Hochzeit Schritt für Schritt. Ihr wählt aus, was zu euch passt: Polterabend, standesamtliche, kirchliche oder freie Trauung und Feier, jeweils mit eigenem Datum. ' +
+      'Daraus entsteht eine Checkliste mit über 80 Aufgaben, deren Fälligkeiten sich automatisch an euren Terminen ausrichten. Dazu kommen Gästeliste, Budget und Tagesabläufe.',
+    features: [
+      'Polterabend, Standesamt, Kirche, freie Trauung und Feier frei kombinierbar',
+      'Checkliste mit automatischen Fälligkeiten, je nach Konfession angepasst',
+      'Gästeliste mit Einladungen pro Termin, Zu- und Absagen und Essenswünschen',
+      'Budget mit Dienstleistern, geplanten und tatsächlichen Kosten',
+      'Tagesablauf für jeden Termin',
+      'Export und Import zum Abgleichen zwischen beiden Partnern',
+      'Funktioniert offline, alle Daten bleiben auf dem Gerät'
+    ]
   }
   // Weitere Apps hier ergänzen …
 ];

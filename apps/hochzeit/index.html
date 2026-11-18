@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hochzeitsplaner</title>
+  <meta name="description" content="Von der Verlobung bis zum Ja-Wort: Termine, Aufgaben, Gäste und Budget eurer Hochzeit planen.">
+  <meta name="theme-color" content="#a8505f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Hochzeit">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <img src="icons/icon.svg" alt="" width="32" height="32">
+      <span>Hochzeitsplaner</span>
+    </a>
+    <div class="top-actions">
+      <button id="installBtn" class="btn btn-soft btn-sm" hidden>⬇ Installieren</button>
+      <a id="settingsBtn" class="icon-btn" href="#/einstellungen" aria-label="Einstellungen" hidden>⚙</a>
+    </div>
+  </header>
+
+  <main id="view"></main>
+
+  <nav class="tabbar" aria-label="Hauptnavigation" hidden>
+    <a href="#/" data-tab=""><span aria-hidden="true">💐</span>Übersicht</a>
+    <a href="#/termine" data-tab="termine"><span aria-hidden="true">📅</span>Termine</a>
+    <a href="#/aufgaben" data-tab="aufgaben"><span aria-hidden="true">✅</span>Aufgaben</a>
+    <a href="#/gaeste" data-tab="gaeste"><span aria-hidden="true">👥</span>Gäste</a>
+    <a href="#/budget" data-tab="budget"><span aria-hidden="true">💶</span>Budget</a>
+  </nav>
+
+  <dialog id="dlg"></dialog>
+  <input type="file" id="importFile" accept="application/json,.json" hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="templates.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
