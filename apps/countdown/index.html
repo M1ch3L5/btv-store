@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Countdown</title>
+  <meta name="description" content="Countdown bis zu deinem Ziel – mit Zwischenstopps.">
+  <meta name="theme-color" content="#6d5dfc">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Countdown">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <canvas id="confetti" aria-hidden="true"></canvas>
+
+  <header class="topbar">
+    <div class="brand">
+      <img src="icons/icon.svg" alt="" width="32" height="32">
+      <span>Countdown</span>
+    </div>
+    <div class="topbar-actions">
+      <button id="installBtn" class="btn btn-ghost" hidden>⬇ Installieren</button>
+      <button id="editBtn" class="btn btn-ghost" hidden>✎ Bearbeiten</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ Einrichtung ============ -->
+    <section id="setupView" class="view" hidden>
+      <div class="card setup-card">
+        <h1 id="setupTitle">Neuer Countdown</h1>
+        <p class="muted">Gib dein Ziel ein. Der Countdown startet, sobald du speicherst, und läuft beim nächsten Öffnen automatisch weiter.</p>
+
+        <form id="setupForm" autocomplete="off">
+          <label class="field">
+            <span>Worauf wartest du?</span>
+            <input id="fTitle" type="text" maxlength="60" placeholder="z. B. Sommerferien, Abschlussprüfung, Urlaub" required>
+          </label>
+
+          <div class="field-row">
+            <label class="field">
+              <span>Zieldatum</span>
+              <input id="fDate" type="date" required>
+            </label>
+            <label class="field">
+              <span>Uhrzeit</span>
+              <input id="fTime" type="time" value="00:00" required>
+            </label>
+          </div>
+
+          <div class="milestone-editor">
+            <div class="me-head">
+              <h2>Zwischenstopps</h2>
+              <span class="muted small">optional – kannst du auch später noch ergänzen</span>
+            </div>
+            <ul id="setupMilestones" class="me-list"></ul>
+            <div class="me-add">
+              <input id="mName" type="text" maxlength="50" placeholder="Name, z. B. Halbzeit">
+              <input id="mDate" type="date" aria-label="Datum des Zwischenstopps">
+              <input id="mTime" type="time" value="00:00" aria-label="Uhrzeit des Zwischenstopps">
+              <button type="button" id="mAdd" class="btn btn-soft">+ Hinzufügen</button>
+            </div>
+            <p id="mError" class="error" role="alert"></p>
+          </div>
+
+          <p id="setupError" class="error" role="alert"></p>
+          <div class="form-actions">
+            <button type="button" id="deleteCd" class="btn btn-ghost btn-danger" hidden>Countdown löschen</button>
+            <button type="button" id="cancelSetup" class="btn btn-ghost" hidden>Abbrechen</button>
+            <button type="submit" class="btn btn-primary">Countdown starten</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============ Countdown ============ -->
+    <section id="countdownView" class="view" hidden>
+      <div class="hero">
+        <p class="eyebrow" id="cdDateLabel"></p>
+        <h1 id="cdTitle"></h1>
+
+        <div class="clock" id="clock" aria-live="off">
+          <div class="unit"><span id="cdDays">0</span><small>Tage</small></div>
+          <div class="unit"><span id="cdHours">00</span><small>Stunden</small></div>
+          <div class="unit"><span id="cdMinutes">00</span><small>Minuten</small></div>
+          <div class="unit"><span id="cdSeconds">00</span><small>Sekunden</small></div>
+        </div>
+        <div id="doneBanner" class="done-banner" hidden>
+          <div class="done-emoji">🎉</div>
+          <h2>Geschafft!</h2>
+          <p>Dein Ziel ist erreicht.</p>
+          <button id="newBtn" class="btn btn-primary">Neuen Countdown anlegen</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="progress-head">
+          <span>Fortschritt</span>
+          <strong id="cdPercent">0 %</strong>
+        </div>
+        <div class="track" id="track">
+          <div class="track-fill" id="trackFill"></div>
+          <div id="trackMarkers"></div>
+        </div>
+        <div class="track-labels">
+          <span id="startLabel"></span>
+          <span id="endLabel"></span>
+        </div>
+      </div>
+
+      <div id="nextCard" class="card next-card" hidden>
+        <p class="eyebrow">Nächster Zwischenstopp</p>
+        <h2 id="nextName"></h2>
+        <p class="next-time" id="nextTime"></p>
+        <p class="muted small" id="nextDate"></p>
+      </div>
+
+      <div class="card">
+        <div class="list-head">
+          <h2>Zwischenstopps</h2>
+          <button id="quickAddBtn" class="btn btn-soft">+ Zwischenstopp</button>
+        </div>
+        <ol id="milestoneList" class="milestones"></ol>
+        <p id="emptyHint" class="muted small">Noch keine Zwischenstopps. Teile den Weg zu deinem Ziel in Etappen auf!</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============ Dialog: Zwischenstopp hinzufügen ============ -->
+  <dialog id="addDialog">
+    <form method="dialog" id="addForm" class="dialog-body" autocomplete="off">
+      <h2>Zwischenstopp hinzufügen</h2>
+      <label class="field">
+        <span>Name</span>
+        <input id="qName" type="text" maxlength="50" placeholder="z. B. Hälfte geschafft" required>
+      </label>
+      <div class="field-row">
+        <label class="field"><span>Datum</span><input id="qDate" type="date" required></label>
+        <label class="field"><span>Uhrzeit</span><input id="qTime" type="time" value="00:00" required></label>
+      </div>
+      <p id="qError" class="error" role="alert"></p>
+      <div class="form-actions">
+        <button type="button" class="btn btn-ghost" id="qCancel">Abbrechen</button>
+        <button type="submit" class="btn btn-primary" value="ok">Hinzufügen</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

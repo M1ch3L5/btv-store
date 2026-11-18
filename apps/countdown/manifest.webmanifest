@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Countdown – mit Zwischenstopps",
+  "short_name": "Countdown",
+  "description": "Zähle die Zeit bis zu deinem Ziel – mit Meilensteinen auf dem Weg dorthin.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#14122b",
+  "theme_color": "#6d5dfc",
+  "categories": ["productivity", "utilities"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

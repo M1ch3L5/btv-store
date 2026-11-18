@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>App-Werkstatt</title>
+  <meta name="description" content="Kleine, schnelle Web-Apps zum Installieren – ohne App Store, direkt aus dem Browser.">
+  <meta name="theme-color" content="#0f766e">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/store.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="wrap header-inner">
+      <a class="logo" href="./">
+        <img src="assets/logo.svg" alt="" width="36" height="36">
+        <span>App-Werkstatt</span>
+      </a>
+      <label class="search">
+        <span class="sr-only">Apps durchsuchen</span>
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M10 2a8 8 0 0 1 6.32 12.9l5.39 5.39-1.42 1.42-5.39-5.39A8 8 0 1 1 10 2Zm0 2a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"/></svg>
+        <input id="search" type="search" placeholder="Apps durchsuchen …">
+      </label>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <p class="kicker">Web-Apps zum Mitnehmen</p>
+        <h1>Kleine Apps, die einfach funktionieren.</h1>
+        <p class="lead">Kein Konto, keine Werbung, keine Datensammelei. Jede App läuft im Browser, lässt sich mit einem Tipp auf den Startbildschirm legen und funktioniert danach auch offline.</p>
+      </div>
+      <ul class="hero-points">
+        <li><strong>⚡ Sofort startklar</strong><span>Öffnen und loslegen, ohne Download aus dem Store</span></li>
+        <li><strong>📴 Offline</strong><span>Läuft nach der Installation ohne Internet</span></li>
+        <li><strong>🔒 Privat</strong><span>Deine Daten bleiben auf deinem Gerät</span></li>
+      </ul>
+    </section>
+
+    <section aria-labelledby="appsHeading">
+      <div class="section-head">
+        <h2 id="appsHeading">Alle Apps</h2>
+        <div class="chips" id="chips" role="tablist" aria-label="Kategorien"></div>
+      </div>
+      <div class="grid" id="grid"></div>
+      <p id="noResults" class="muted" hidden>Keine App gefunden.</p>
+    </section>
+
+    <section class="howto" id="installieren" aria-labelledby="howtoHeading">
+      <h2 id="howtoHeading">So installierst du eine App</h2>
+      <div class="howto-grid">
+        <article>
+          <h3>Android · Chrome</h3>
+          <ol>
+            <li>App öffnen</li>
+            <li>Auf <b>„Installieren“</b> tippen, oben in der App oder im Browsermenü ⋮</li>
+            <li>Bestätigen, fertig</li>
+          </ol>
+        </article>
+        <article>
+          <h3>iPhone &amp; iPad · Safari</h3>
+          <ol>
+            <li>App in Safari öffnen</li>
+            <li>Teilen-Symbol <b>⬆︎</b> antippen</li>
+            <li><b>„Zum Home-Bildschirm“</b> wählen</li>
+          </ol>
+        </article>
+        <article>
+          <h3>Computer · Chrome / Edge</h3>
+          <ol>
+            <li>App öffnen</li>
+            <li>Installieren-Symbol rechts in der Adressleiste klicken</li>
+            <li>Die App öffnet sich in einem eigenen Fenster</li>
+          </ol>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <span>© <span id="year"></span> App-Werkstatt</span>
+      <span class="muted">Alle Apps sind Progressive Web Apps und speichern Daten nur lokal.</span>
+    </div>
+  </footer>
+
+  <!-- Detailansicht -->
+  <dialog id="detail" aria-labelledby="dTitle">
+    <div class="detail">
+      <button class="close" id="dClose" aria-label="Schließen">✕</button>
+      <div class="detail-head">
+        <img id="dIcon" src="" alt="" width="96" height="96">
+        <div>
+          <h2 id="dTitle"></h2>
+          <p id="dTagline" class="muted"></p>
+          <div class="detail-actions">
+            <a id="dOpen" class="btn btn-primary" href="#">Öffnen</a>
+            <a id="dInstall" class="btn btn-soft" href="#">Installieren</a>
+          </div>
+        </div>
+      </div>
+      <dl class="facts" id="dFacts"></dl>
+      <h3>Beschreibung</h3>
+      <p id="dDesc"></p>
+      <h3>Funktionen</h3>
+      <ul id="dFeatures" class="features"></ul>
+      <p class="muted small" id="dHint"></p>
+    </div>
+  </dialog>
+
+  <script src="apps.js"></script>
+  <script src="assets/store.js"></script>
+</body>
+</html>
