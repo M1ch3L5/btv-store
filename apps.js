@@ -28,6 +28,29 @@ window.APPS = [
       'Funktioniert offline, Daten bleiben auf deinem Gerät',
       'Heller und dunkler Modus'
     ]
+  },
+  {
+    id: 'yoga',
+    name: 'Yoga am Morgen',
+    tagline: 'Jeden Tag eine neue Haltung',
+    category: 'Gesundheit',
+    icon: 'apps/yoga/icons/icon.svg',
+    url: 'apps/yoga/',
+    version: '1.0',
+    size: '≈ 3 MB',
+    offline: true,
+    color: '#4f7d6b',
+    description:
+      'Jeden Morgen wartet eine neue Yoga-Haltung des Tages auf dich, jeden Montag ein neues Workout der Woche. ' +
+      'Fotos und Schritt-für-Schritt-Anleitungen zeigen dir, wie es geht. Der Player führt dich mit Timer, Signalton und auf Wunsch mit Sprachansage durch jede Übung.',
+    features: [
+      'Haltung des Tages mit Foto und Anleitung',
+      'Workout der Woche, geführt mit Timer',
+      '28 Haltungen und 8 Workouts für alle Level',
+      'Signalton und Sprachansage, der Bildschirm bleibt an',
+      'Übungsserie: Wie viele Tage in Folge hast du geübt?',
+      'Funktioniert offline, Fotos von Wikimedia Commons mit Bildnachweis'
+    ]
   }
   // Weitere Apps hier ergänzen …
 ];

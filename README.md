@@ -41,3 +41,23 @@ damit installierte Apps die neuen Dateien laden.
 - Zwischenstopps beim Einrichten oder später über „+ Zwischenstopp“ hinzufügen.
 - Fortschrittsbalken mit Markierungen, hervorgehobener nächster Zwischenstopp, Konfetti beim Erreichen.
 - Alle Daten liegen nur im `localStorage` des Geräts.
+
+## Yoga-App (`apps/yoga/`)
+
+- **Haltung des Tages** (wechselt um Mitternacht) und **Workout der Woche** (wechselt montags).
+- 28 Haltungen und 8 Workouts. Die Inhalte stehen in `apps/yoga/data.js`.
+- Geführter Player mit Timer, Signalton, optionaler Sprachansage und Wake Lock (der Bildschirm bleibt an).
+
+### Fotos
+
+Die Fotos kommen von **Wikimedia Commons**, nur unter freien Lizenzen (CC0, gemeinfrei, CC BY, CC BY-SA).
+Urheber und Lizenz stehen unter jedem Bild und auf der Info-Seite.
+
+```bash
+cd apps/yoga
+python3 tools/fetch_images.py                        # fehlende Fotos laden
+python3 tools/fetch_images.py --candidates vrksasana # Vorschläge für eine Haltung ansehen
+```
+
+Ein bestimmtes Foto legst du in `tools/image_search.json` fest, zum Beispiel mit `"file": "File:Name.jpg"`.
+Danach `--only <id> --force` ausführen und in `sw.js` die Cache-Version erhöhen.

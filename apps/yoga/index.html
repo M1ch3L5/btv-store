@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Yoga am Morgen</title>
+  <meta name="description" content="Jeden Morgen eine neue Yoga-Haltung und jede Woche ein geführtes Workout.">
+  <meta name="theme-color" content="#4f7d6b">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Yoga">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/">
+      <img src="icons/icon.svg" alt="" width="32" height="32">
+      <span>Yoga am Morgen</span>
+    </a>
+    <button id="installBtn" class="btn btn-soft btn-sm" hidden>⬇ Installieren</button>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <nav class="tabbar" aria-label="Hauptnavigation">
+    <a href="#/" data-tab="heute">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      <span>Heute</span>
+    </a>
+    <a href="#/workouts" data-tab="workouts">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>
+      <span>Workouts</span>
+    </a>
+    <a href="#/haltungen" data-tab="haltungen">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2.2"/><path d="M12 8v6M6 10.5l6 2 6-2M8.5 21l3.5-7 3.5 7"/></svg>
+      <span>Haltungen</span>
+    </a>
+    <a href="#/info" data-tab="info">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></svg>
+      <span>Info</span>
+    </a>
+  </nav>
+
+  <!-- Geführter Player -->
+  <section id="player" class="player" hidden aria-label="Workout-Player">
+    <div class="player-top">
+      <button class="icon-btn" id="pClose" aria-label="Workout beenden">✕</button>
+      <div class="player-progress">
+        <div class="pp-label"><span id="pTitle"></span><span id="pCount"></span></div>
+        <div class="pp-bar"><div id="pBar"></div></div>
+      </div>
+      <button class="icon-btn" id="pVoice" aria-label="Sprachansage ein/aus" title="Sprachansage">🗣</button>
+      <button class="icon-btn" id="pSound" aria-label="Signalton ein/aus" title="Signalton">🔔</button>
+    </div>
+
+    <div class="player-main">
+      <div class="player-photo" id="pPhoto"></div>
+      <div class="player-info">
+        <p class="phase" id="pPhase"></p>
+        <h2 id="pName"></h2>
+        <p class="side" id="pSide"></p>
+        <div class="ring-wrap">
+          <svg class="ring" viewBox="0 0 120 120" aria-hidden="true">
+            <circle class="ring-bg" cx="60" cy="60" r="52"/>
+            <circle class="ring-fg" id="pRing" cx="60" cy="60" r="52"/>
+          </svg>
+          <div class="ring-text" id="pTime" aria-live="off">0</div>
+        </div>
+        <div class="controls">
+          <button class="ctl" id="pPrev" aria-label="Zurück">⏮</button>
+          <button class="ctl ctl-main" id="pPlay" aria-label="Pause">⏸</button>
+          <button class="ctl" id="pNext" aria-label="Weiter">⏭</button>
+        </div>
+        <details class="howto-mini">
+          <summary>Anleitung</summary>
+          <ol id="pSteps"></ol>
+        </details>
+        <p class="next-up" id="pNextUp"></p>
+      </div>
+    </div>
+
+    <div class="player-done" id="pDone" hidden>
+      <div class="done-emoji">🙏</div>
+      <h2>Namasté</h2>
+      <p id="pDoneText"></p>
+      <button class="btn btn-primary" id="pDoneBtn">Fertig</button>
+    </div>
+  </section>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="data.js"></script>
+  <script src="img/credits.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
