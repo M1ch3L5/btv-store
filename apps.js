@@ -75,6 +75,29 @@ window.APPS = [
       'Export und Import zum Abgleichen zwischen beiden Partnern',
       'Funktioniert offline, alle Daten bleiben auf dem Gerät'
     ]
+  },
+  {
+    id: 'relax',
+    name: 'Relax',
+    tagline: 'Naturklänge & Musik mit Timer',
+    category: 'Gesundheit',
+    icon: 'apps/relax/icons/icon.svg',
+    url: 'apps/relax/',
+    version: '1.0',
+    size: '≈ 60 KB',
+    offline: true,
+    color: '#5b6fd6',
+    description:
+      'Regen, Meeresrauschen, Lagerfeuer, Vogelgezwitscher, Klangschale und mehr: Mische Klänge nach deiner Stimmung und stelle einen Timer, der am Ende sanft ausblendet. ' +
+      'Die Klänge entstehen live in der App und funktionieren auch ohne Internet. Eigene Musikdateien kannst du ebenfalls hinzufügen.',
+    features: [
+      '11 Natur- und Entspannungsklänge, beliebig mischbar',
+      '7 Stimmungen wie Regennacht, Am Meer oder Meditation',
+      'Timer von 5 Minuten bis 2 Stunden mit sanftem Ausblenden und Gong',
+      'Eigene Lautstärke für jeden Klang',
+      'Eigene Musikdateien hinzufügen (bleiben auf dem Gerät)',
+      'Funktioniert offline'
+    ]
   }
   // Weitere Apps hier ergänzen …
 ];

@@ -68,3 +68,16 @@ Danach `--only <id> --force` ausführen und in `sw.js` die Cache-Version erhöhe
 - Die Checkliste mit über 80 Aufgaben steht in `templates.js`. Fälligkeiten werden vom jeweiligen Termin zurückgerechnet (`offset` = Tage vorher).
 - Gästeliste mit Einladungen pro Termin, Budget mit Dienstleistern und ein Tagesablauf für jeden Termin.
 - Die Daten bleiben lokal. Über Einstellungen → Export/Import lassen sie sich zwischen beiden Partnern austauschen.
+
+## Relax (`apps/relax/`)
+
+- 11 Klänge werden live im Browser erzeugt (`synth.js`, Web Audio API): Regen, Gewitter, Meer, Wind, Bach, Lagerfeuer, Vögel, Grillen, Klangschale, Klangteppich und braunes Rauschen. Dafür braucht es keine Audiodateien und keine Lizenzen.
+- Alle Klänge sind mischbar, jeweils mit eigener Lautstärke. Dazu kommen Stimmungen als Presets und ein Timer mit 30 Sekunden Ausblenden und optionalem Gong.
+- Eigene Audiodateien werden in IndexedDB gespeichert und bleiben auf dem Gerät.
+- Echte Aufnahmen und freie Musik von Wikimedia Commons (CC0, gemeinfrei, CC BY, CC BY-SA):
+
+```bash
+cd apps/relax
+python3 tools/fetch_sounds.py                     # Aufnahmen laden, Katalog + Nachweise schreiben
+python3 tools/fetch_sounds.py --candidates sea-real
+```

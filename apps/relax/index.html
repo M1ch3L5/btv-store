@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Relax</title>
+  <meta name="description" content="Naturklänge und Entspannungsmusik mischen, mit Timer zum Einschlafen.">
+  <meta name="theme-color" content="#141a33">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Relax">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <div class="sky" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <header class="topbar">
+    <div class="brand"><img src="icons/icon.svg" alt="" width="32" height="32"><span>Relax</span></div>
+    <div class="top-actions">
+      <button id="installBtn" class="chip-btn" hidden>⬇ Installieren</button>
+      <button id="infoBtn" class="round" aria-label="Info und Bildnachweise">i</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <h1>Atme durch.</h1>
+      <p>Wähle einen oder mehrere Klänge und mische sie, wie es dir gefällt.</p>
+    </section>
+
+    <section aria-labelledby="hPresets">
+      <h2 id="hPresets">Stimmungen</h2>
+      <div class="presets" id="presets"></div>
+    </section>
+
+    <section aria-labelledby="hNatur">
+      <h2 id="hNatur">Natur</h2>
+      <div class="grid" id="gridNatur"></div>
+    </section>
+
+    <section aria-labelledby="hMusik">
+      <h2 id="hMusik">Musik & Klang</h2>
+      <div class="grid" id="gridMusik"></div>
+      <p class="hint" id="netHint">Echte Naturaufnahmen und freie Musik aus dem Internet kommen in einem Update dazu. Bis dahin erzeugt die App alle Klänge selbst, ganz ohne Internet.</p>
+    </section>
+
+    <section aria-labelledby="hEigene">
+      <h2 id="hEigene">Eigene Musik</h2>
+      <div class="grid" id="gridEigene"></div>
+    </section>
+  </main>
+
+  <!-- Player -->
+  <div class="player" role="region" aria-label="Wiedergabe">
+    <p class="now" id="nowPlaying"></p>
+    <div class="player-row">
+      <button id="timerBtn" class="timer-btn" aria-label="Timer einstellen"></button>
+      <button id="playBtn" class="play" aria-label="Abspielen">▶</button>
+      <label class="master"><span aria-hidden="true">🔊</span><input id="masterVol" type="range" min="0" max="1" step="0.01" aria-label="Gesamtlautstärke"></label>
+    </div>
+  </div>
+
+  <!-- Timer -->
+  <dialog id="timerDlg" aria-labelledby="hTimer">
+    <div class="dlg">
+      <div class="dlg-head"><h2 id="hTimer">Timer</h2><button class="round" data-close aria-label="Schließen">✕</button></div>
+      <p class="muted">Wie lange soll es laufen? In den letzten 30 Sekunden wird sanft ausgeblendet.</p>
+      <div class="timer-grid">
+        <button data-min="5">5 Min.</button><button data-min="10">10 Min.</button><button data-min="15">15 Min.</button>
+        <button data-min="20">20 Min.</button><button data-min="30">30 Min.</button><button data-min="45">45 Min.</button>
+        <button data-min="60">1 Std.</button><button data-min="90">1,5 Std.</button><button data-min="120">2 Std.</button>
+      </div>
+      <form id="customForm" class="custom">
+        <input id="customMin" type="number" min="1" max="600" inputmode="numeric" placeholder="Eigene Minuten" aria-label="Eigene Dauer in Minuten">
+        <button class="chip-btn">Stellen</button>
+      </form>
+      <button class="no-timer" data-min="0">Ohne Timer: endlos abspielen</button>
+      <label class="check"><input type="checkbox" id="gongCheck"> Sanfter Gong am Ende</label>
+    </div>
+  </dialog>
+
+  <!-- Info -->
+  <dialog id="infoDlg" aria-labelledby="hInfo">
+    <div class="dlg">
+      <div class="dlg-head"><h2 id="hInfo">Über Relax</h2><button class="round" data-close aria-label="Schließen">✕</button></div>
+      <p>Die Klänge mit dem Hinweis <b>„erzeugt“</b> entstehen live in deinem Browser. Sie wiederholen sich nie exakt und funktionieren auch offline.</p>
+      <p><b>Eigene Dateien</b> werden nur auf diesem Gerät gespeichert und nirgendwo hochgeladen.</p>
+      <p><b>Tipp:</b> Lass die App zum Einschlafen geöffnet. Manche Handys, vor allem iPhones, pausieren Klänge, wenn der Bildschirm gesperrt wird oder du die App wechselst.</p>
+      <h3>Aufnahmen aus dem Internet</h3>
+      <ul class="credits" id="credits"></ul>
+      <p class="muted small"><a href="../../">← Zurück zum App-Store</a></p>
+    </div>
+  </dialog>
+
+  <input type="file" id="fileInput" accept="audio/*" multiple hidden>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="synth.js"></script>
+  <script src="sounds/catalog.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

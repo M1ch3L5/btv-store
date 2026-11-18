@@ -1,0 +1,12 @@
+{
+  "_hinweis": "Suchbegriffe pro Aufnahme. group: natur oder musik. Mit \"file\": \"File:Name.ogg\" lässt sich eine bestimmte Commons-Datei festlegen.",
+  "rain-real":    { "name": "Regen (Aufnahme)",       "icon": "☔", "group": "natur", "terms": ["rain sound recording", "Regen Geräusch", "rain ambience"] },
+  "sea-real":     { "name": "Brandung (Aufnahme)",    "icon": "🐚", "group": "natur", "terms": ["ocean waves sound", "sea waves recording", "Meeresrauschen"] },
+  "forest-real":  { "name": "Wald am Morgen",         "icon": "🌳", "group": "natur", "terms": ["forest birds ambience", "dawn chorus recording", "birdsong forest"] },
+  "stream-real":  { "name": "Gebirgsbach",            "icon": "💧", "group": "natur", "terms": ["stream water sound", "brook recording", "creek ambience"] },
+  "thunder-real": { "name": "Donner (Aufnahme)",      "icon": "🌩️", "group": "natur", "terms": ["thunderstorm recording", "thunder sound"] },
+  "fire-real":    { "name": "Kaminfeuer",             "icon": "🪵", "group": "natur", "terms": ["fireplace crackling sound", "campfire sound"] },
+  "music-1":      { "name": "Ruhige Klaviermusik",    "icon": "🎹", "group": "musik", "terms": ["calm piano music", "relaxing piano", "Gymnopédie"] },
+  "music-2":      { "name": "Ambient-Musik",          "icon": "🌌", "group": "musik", "terms": ["ambient music relaxing", "meditation music"] },
+  "music-3":      { "name": "Gitarre",                "icon": "🎸", "group": "musik", "terms": ["acoustic guitar calm", "classical guitar"] }
+}
