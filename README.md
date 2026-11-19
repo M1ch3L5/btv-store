@@ -125,3 +125,11 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - Bei drei trüben Tagen in Folge erscheint ein behutsamer Hinweis mit der Nummer der TelefonSeelsorge.
 - Erinnerung als täglich wiederkehrender Kalendertermin (`.ics`), Sicherung als JSON (mit Import) und Tabelle als CSV.
 
+## Serienmarathon (`apps/serien/`)
+
+- **Serie:** Suche über die TVmaze-API (`api.tvmaze.com`, ohne Schlüssel, Daten CC BY-SA) mit Staffeln, Folgen und Laufzeiten; alternativ von Hand anlegen (Staffeln × Folgen × Minuten). Nach dem Anlegen liegen alle Daten lokal.
+- **Anbieter:** Auswahl deutscher Streamingdienste mit Vorschlag aus dem Ursprungssender (`data.js`, Feld `match`) und Link zur JustWatch-Suche. Aktuelle Verfügbarkeit und Preise gibt es nicht als freie Daten, daher trägt man die Abo-Kosten selbst ein.
+- **Zeitplan:** Folgenbereich wählen, Start, Stunden pro Tag, Pause nach X Folgen und Pausenlänge; die App verteilt die Folgen auf Tage und zeigt Uhrzeiten und das Ende.
+- **Checkliste und Einkauf:** Vorschläge in fünf Bereichen (erweiterbar), Einkaufsliste mit Richtwerten pro Person und Stunde (`data.js`, `shopping`).
+- **Schauen:** nächste Folge, Fortschritt, Abhaken und Pausen-Timer nach dem eingestellten Rhythmus.
+

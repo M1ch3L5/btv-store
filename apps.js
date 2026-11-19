@@ -196,6 +196,30 @@ window.APPS = [
       'Tägliche Erinnerung über den Kalender, Export als JSON und CSV',
       'Funktioniert offline, alle Daten bleiben auf dem Gerät'
     ]
+  },
+  {
+    id: 'serien',
+    name: 'Serienmarathon',
+    tagline: 'Binge-Watching richtig planen',
+    category: 'Freizeit',
+    icon: 'apps/serien/icons/icon.svg',
+    url: 'apps/serien/',
+    version: '1.0',
+    size: '≈ 70 KB',
+    offline: true,
+    color: '#ff4d6d',
+    description:
+      'Plane deinen Serienmarathon von A bis Z: Serie suchen, Staffeln und Folgen auswählen, Streaming-Anbieter festhalten und einen Zeitplan mit Pausen berechnen lassen. ' +
+      'Dazu gibt es eine Checkliste für Technik, Gemütlichkeit und Gesellschaft sowie eine Einkaufsliste, deren Mengen sich an Personenzahl und Dauer anpassen. Beim Schauen hakst du Folgen ab, und ein Pausen-Timer erinnert dich ans Aufstehen.',
+    features: [
+      'Seriensuche mit Staffeln, Folgen und Laufzeiten (TVmaze)',
+      'Anbieter wählen, mit Vorschlag und Link zu JustWatch',
+      'Zeitplan über mehrere Tage mit Pausen und Endzeit',
+      'Checkliste (Technik, Gemütlichkeit, Gesellschaft, Gesundheit, Danach)',
+      'Einkaufsliste mit Mengen für Personen und Dauer',
+      'Schau-Modus mit Fortschritt und Pausen-Timer',
+      'Funktioniert nach dem Anlegen offline'
+    ]
   }
   // Weitere Apps hier ergänzen …
 ];
