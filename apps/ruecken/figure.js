@@ -3,6 +3,7 @@
    Eine Pose besteht aus Hüfte, Schulter (oder Rumpfwinkel) und
    Hand-/Fußpositionen; Knie und Ellenbogen werden berechnet (inverse Kinematik).
    Zwei Posen (A und B) werden weich ineinander überblendet.
+   Dargestellt wird eine Frau mit kurzer schwarzer Hose und schwarz-grünem T-Shirt.
 
    Pose-Felder:
      hip: [x,y]            Hüftgelenk
@@ -88,27 +89,65 @@ self.FIG = (() => {
 
   function svg(P, { mat = true } = {}) {
     const J = joints(P);
-    const far = 'var(--fig-far)', shirt = 'var(--fig-shirt)', pants = 'var(--fig-pants)', skin = 'var(--fig-skin)', shoe = 'var(--fig-shoe)';
-    const legSvg = (l, shade) => line(J.hip, l.knee, 18, shade || pants) + line(l.knee, l.ankle, 14, shade || pants) + line(l.ankle, l.toe, 9, shade || shoe);
-    const armSvg = (a, shade) => line(J.sh, a.elbow, 12, shade || shirt) + line(a.elbow, a.hand, 10, shade || skin) + `<circle cx="${n(a.hand[0])}" cy="${n(a.hand[1])}" r="5.5" fill="${shade || skin}"/>`;
-    // Rumpf als gebogene Linie: Rundung zeigt zur Rückseite
+    /* Farben: Frau mit kurzer schwarzer Hose und schwarz-grünem T-Shirt.
+       Arm und Bein auf der abgewandten Seite etwas dunkler (…-far) für Tiefe. */
+    const C = (far) => ({
+      skin: far ? 'var(--fig-skin-far)' : 'var(--fig-skin)',
+      shorts: far ? 'var(--fig-shorts-far)' : 'var(--fig-shorts)',
+      green: far ? 'var(--fig-green-far)' : 'var(--fig-green)',
+      shoe: far ? 'var(--fig-shoe-far)' : 'var(--fig-shoe)'
+    });
+    const along = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
+    const outline = (a, b, w) => line(a, b, w + 2.5, 'var(--fig-outline)');
+    const legSvg = (l, far) => {
+      const c = C(far);
+      const hem = along(J.hip, l.knee, 0.42); // kurze Hose endet etwa auf halber Oberschenkelhöhe
+      return line(J.hip, l.knee, 16, c.skin) + line(l.knee, l.ankle, 12.5, c.skin) +
+        outline(J.hip, hem, 19) + line(J.hip, hem, 19, c.shorts) +
+        line(l.ankle, l.toe, 10, 'var(--fig-shoe-line)') + line(l.ankle, l.toe, 8, c.shoe);
+    };
+    const armSvg = (a, far) => {
+      const c = C(far);
+      const sleeve = along(J.sh, a.elbow, 0.5); // kurzer Ärmel in Grün
+      return line(J.sh, a.elbow, 10, c.skin) + line(J.sh, sleeve, 13, c.green) +
+        line(a.elbow, a.hand, 8.5, c.skin) + `<circle cx="${n(a.hand[0])}" cy="${n(a.hand[1])}" r="5" fill="${c.skin}"/>`;
+    };
+    // Rumpf: schwarzes Shirt mit grüner Schulterpartie (gebogen: Rundung zeigt zur Rückseite)
     const mid = [(J.hip[0] + J.sh[0]) / 2, (J.hip[1] + J.sh[1]) / 2];
     const ctrl = pt(mid, J.front + 180, J.c * 2);
-    const trunk = `<path d="M${n(J.hip[0])},${n(J.hip[1])} Q${n(ctrl[0])},${n(ctrl[1])} ${n(J.sh[0])},${n(J.sh[1])}" fill="none" stroke="${shirt}" stroke-width="25" stroke-linecap="round"/>`;
-    const pelvis = `<circle cx="${n(J.hip[0])}" cy="${n(J.hip[1])}" r="11" fill="${pants}"/>`;
-    const neck = line(J.sh, pt(J.sh, J.t + (P.h || 0), L.neck + 2), 9, skin);
-    const nose = pt(J.head, J.front + (P.h || 0), L.head);
-    const eye = pt(pt(J.head, J.front + (P.h || 0), 6), J.t + (P.h || 0), 3);
-    const head = `<circle cx="${n(J.head[0])}" cy="${n(J.head[1])}" r="${L.head}" fill="${skin}"/>` +
-      `<circle cx="${n(nose[0])}" cy="${n(nose[1])}" r="3" fill="${skin}"/>` +
+    const q = (k) => { const u = 1 - k; return [u * u * J.hip[0] + 2 * u * k * ctrl[0] + k * k * J.sh[0], u * u * J.hip[1] + 2 * u * k * ctrl[1] + k * k * J.sh[1]]; };
+    const trunkPath = `M${n(J.hip[0])},${n(J.hip[1])} Q${n(ctrl[0])},${n(ctrl[1])} ${n(J.sh[0])},${n(J.sh[1])}`;
+    const p62 = q(0.74), p81 = q(0.87);
+    const yoke = `M${n(p62[0])},${n(p62[1])} Q${n(p81[0])},${n(p81[1])} ${n(J.sh[0])},${n(J.sh[1])}`;
+    const trunk = `<path d="${trunkPath}" fill="none" stroke="var(--fig-outline)" stroke-width="25.5" stroke-linecap="round"/>` +
+      `<path d="${trunkPath}" fill="none" stroke="var(--fig-shirt)" stroke-width="23" stroke-linecap="round"/>` +
+      `<path d="${yoke}" fill="none" stroke="var(--fig-green)" stroke-width="23" stroke-linecap="round"/>`;
+    const pelvis = `<circle cx="${n(J.hip[0])}" cy="${n(J.hip[1])}" r="11.5" fill="var(--fig-shorts)" stroke="var(--fig-outline)" stroke-width="1.2"/>`;
+    const neck = line(J.sh, pt(J.sh, J.t + (P.h || 0), L.neck + 2), 8, 'var(--fig-skin)');
+    // Kopf mit Haaren und Pferdeschwanz
+    const ht = J.t + (P.h || 0), hf = J.front + (P.h || 0), back = hf + 180;
+    const hairC = pt(pt(J.head, back, 2.2), ht, 1.6);
+    const tieP = pt(pt(J.head, back, L.head * 0.85), ht, 3);
+    const tail1 = pt(tieP, ht + 180 + 28 * J.f, 10);
+    const tail2 = pt(tail1, ht + 180 + 8 * J.f, 10);
+    const nose = pt(J.head, hf, L.head - 0.5);
+    const eye = pt(pt(J.head, hf, 6), ht, 2.5);
+    const lash = pt(eye, hf + 180 - 30 * J.f, 2.4);
+    const head =
+      `<path d="M${n(tieP[0])},${n(tieP[1])} Q${n(tail1[0])},${n(tail1[1])} ${n(tail2[0])},${n(tail2[1])}" fill="none" stroke="var(--fig-hair)" stroke-width="7.5" stroke-linecap="round"/>` +
+      `<circle cx="${n(hairC[0])}" cy="${n(hairC[1])}" r="${L.head + 1.6}" fill="var(--fig-hair)"/>` +
+      `<circle cx="${n(pt(J.head, hf, 1.4)[0])}" cy="${n(pt(J.head, hf, 1.4)[1])}" r="${L.head - 1}" fill="var(--fig-skin)"/>` +
+      `<path d="M${n(pt(J.head, ht, L.head + 1)[0])},${n(pt(J.head, ht, L.head + 1)[1])} Q${n(pt(pt(J.head, ht, L.head), hf, 8)[0])},${n(pt(pt(J.head, ht, L.head), hf, 8)[1])} ${n(pt(pt(J.head, hf, L.head - 2), ht, 5)[0])},${n(pt(pt(J.head, hf, L.head - 2), ht, 5)[1])}" fill="none" stroke="var(--fig-hair)" stroke-width="4.5" stroke-linecap="round"/>` +
+      `<circle cx="${n(tieP[0])}" cy="${n(tieP[1])}" r="2.6" fill="var(--fig-green)"/>` +
+      `<circle cx="${n(nose[0])}" cy="${n(nose[1])}" r="2.6" fill="var(--fig-skin)"/>` +
       `<circle cx="${n(eye[0])}" cy="${n(eye[1])}" r="1.6" fill="var(--fig-eye)"/>` +
-      `<path d="M${n(pt(J.head, J.front + 180 + (P.h || 0), L.head)[0])},${n(pt(J.head, J.front + 180 + (P.h || 0), L.head)[1])} A${L.head},${L.head} 0 0 ${J.f > 0 ? 1 : 0} ${n(pt(J.head, J.t + (P.h || 0), L.head)[0])},${n(pt(J.head, J.t + (P.h || 0), L.head)[1])}" fill="none" stroke="var(--fig-hair)" stroke-width="6" stroke-linecap="round"/>`;
+      line(eye, lash, 1.1, 'var(--fig-eye)');
     return `<svg viewBox="0 -16 300 228" class="fig" role="img">
       ${mat ? `<rect x="20" y="${FLOOR}" width="260" height="6" rx="3" fill="var(--mat)"/>` : `<line x1="10" x2="290" y1="${FLOOR}" y2="${FLOOR}" stroke="var(--mat)" stroke-width="3"/>`}
       ${props(P.prop)}${P.prop === 'band' ? `<path d="M282,${FLOOR - 104} L${n(J.a1.hand[0])},${n(J.a1.hand[1])}" stroke="var(--band)" stroke-width="3"/>` : ''}
-      ${legSvg(J.l2, far)}${armSvg(J.a2, far)}
+      ${legSvg(J.l2, true)}${armSvg(J.a2, true)}
       ${trunk}${pelvis}${neck}${head}
-      ${legSvg(J.l1)}${armSvg(J.a1)}
+      ${legSvg(J.l1, false)}${armSvg(J.a1, false)}
     </svg>`;
   }
 
