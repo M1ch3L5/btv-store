@@ -244,6 +244,30 @@ window.APPS = [
       'Grundlagen: Tape-Arten, Regeln, Abnehmen, wann zum Arzt',
       'Komplett offline nutzbar'
     ]
+  },
+  {
+    id: 'ruecken',
+    name: 'Rückenschule',
+    tagline: 'Täglich 15 Minuten für deinen Rücken',
+    category: 'Gesundheit',
+    icon: 'apps/ruecken/icons/icon.svg',
+    url: 'apps/ruecken/',
+    version: '1.0',
+    size: '≈ 90 KB',
+    offline: true,
+    color: '#2f9e8f',
+    description:
+      '41 Übungen der Rückenschule aus Mobilisation, Kräftigung, Dehnung und Entspannung, jede mit animierter Figur, die die Bewegung vormacht. ' +
+      'Jeden Tag gibt es eine Übung des Tages und ein neues 15-Minuten-Workout, jeden Montag ein 30-Minuten-Workout der Woche. Eigene Workouts stellst du dir mit wenigen Klicks zusammen. Der Player führt dich mit Timer, Signalton und Sprachansage durch alle Übungen.',
+    features: [
+      '41 Übungen mit animierter Figur und Schritt-für-Schritt-Anleitung',
+      'Übung des Tages',
+      'Workout des Tages: jeden Tag neu, genau 15 Minuten',
+      'Workout der Woche: jeden Montag neu, genau 30 Minuten',
+      'Eigene Workouts: Übungen auswählen, sortieren, Dauer festlegen',
+      'Player mit Timer, Signalton, Sprachansage; Bildschirm bleibt an',
+      'Trainingsserie und Statistik, funktioniert offline'
+    ]
   }
   // Weitere Apps hier ergänzen …
 ];

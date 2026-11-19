@@ -143,3 +143,11 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - **Videos:** Link zur YouTube-Suche je Technik statt fester Videos (die nicht geprüft werden können und offline gehen können).
 - Grundlagen mit PECH-Regel, Tape-Arten, Sicherheitsregeln, Warnzeichen für einen Arztbesuch und Abnehmen.
 
+## Rückenschule (`apps/ruecken/`)
+
+- **41 Übungen** in `data.js` (Mobilisation, Kräftigung, Dehnung, Entspannung/Haltung) mit Anleitung, Tempo, Nutzen und Hinweisen.
+- **Animierte Figur** (`figure.js`): Mensch in Seitenansicht, gezeichnet aus Hüfte, Schulter sowie Hand- und Fußpositionen; Knie und Ellenbogen berechnet eine inverse Kinematik. Jede Übung hat eine Start- und Endpose, die Figur bewegt sich weich dazwischen. Hilfsmittel wie Stuhl, Wand, Kiste und Theraband werden mitgezeichnet.
+- **Übung des Tages:** reihum durch alle Übungen. **Workout des Tages** (genau 15 Min.) und **Workout der Woche** (genau 30 Min., wechselt montags) werden mit einem festen Zufallsstartwert aus Tag bzw. Woche zusammengestellt: Mobilisation → Kräftigung → Dehnung → Entspannung, Haltezeiten 20–90 s, inklusive 5 s Vorbereitung pro Übung/Seite.
+- **Eigene Workouts:** Übungen hinzufügen, sortieren, Dauer wählen; Tages- und Wochenworkout lassen sich als eigenes Workout kopieren.
+- **Player:** Vorbereitung und Haltephase mit Countdown, Seitenwechsel, Signalton, Sprachansage, Wake Lock; Serie und Gesamtminuten werden gespeichert.
+
