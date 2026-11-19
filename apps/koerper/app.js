@@ -36,7 +36,10 @@ const wdIndex = (s) => (parse(s).getDay() + 6) % 7; // 0 = Montag
 /* ---------------- Speicher ---------------- */
 const KEY = 'koerper.v1';
 let state = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
-state.profile = { birth: '', fit: 'normal', height: '', weight: '', bmi: '', ...(state.profile || {}) };
+state.profile = { birth: '', fit: 'normal', height: '', weight: '', ...(state.profile || {}) };
+delete state.profile.bmi;
+/* Ziele: WHO-Empfehlung oder eigene Werte */
+state.goals = { mode: 'who', minutes: 150, max: 300, strength: 2, balance: 0, ...(state.goals || {}) };
 state.plan = state.plan || [[], [], [], [], [], [], []];
 state.days = state.days || {};
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { toast('Speichern nicht möglich'); } }
@@ -50,13 +53,15 @@ function age() {
   if (n.getMonth() < d.getMonth() || (n.getMonth() === d.getMonth() && n.getDate() < d.getDate())) a--;
   return a;
 }
+const num = (v) => parseFloat(String(v ?? '').replace(',', '.'));
+const validHeight = () => { const h = num(state.profile.height); return h >= 100 && h <= 230; };
+const validWeight = () => { const w = num(state.profile.weight); return w >= 25 && w <= 300; };
+/* BMI = Gewicht (kg) / Größe (m)² – wird automatisch aus dem Profil berechnet */
 function bmi() {
-  const p = state.profile;
-  const h = parseFloat(String(p.height).replace(',', '.')), w = parseFloat(String(p.weight).replace(',', '.'));
-  if (h > 100 && w > 25) return w / ((h / 100) ** 2);
-  const direct = parseFloat(String(p.bmi).replace(',', '.'));
-  return direct > 10 && direct < 70 ? direct : null;
+  if (!validHeight() || !validWeight()) return null;
+  return num(state.profile.weight) / ((num(state.profile.height) / 100) ** 2);
 }
+const profileComplete = () => !!state.profile.birth && validHeight() && validWeight();
 const FIT = { sportlich: { f: 1.2, cap: 1.4, label: 'Sportlich', long: 120 }, normal: { f: 1, cap: 1, label: 'Normal', long: 75 }, unsportlich: { f: 0.85, cap: 0.7, label: 'Unsportlich', long: 45 } };
 function bmiFactor() {
   const b = bmi();
@@ -78,7 +83,18 @@ const youth = () => (age() ?? 40) < 18;
 const senior = () => (age() ?? 0) >= 65;
 /* Tagesobergrenze und Tagesziel in Belastungspunkten */
 const dailyCap = () => Math.round(240 * FIT[state.profile.fit].cap * ageFactor() * bmiFactor() * (youth() ? 1.3 : 1));
-const dailyTarget = () => (youth() ? 120 : 43); // 60 Min. moderat bzw. 150 Min./Woche ≈ 21 Min. moderat pro Tag
+/* Aktive Wochenziele: WHO-Empfehlung (abhängig vom Alter) oder eigene Werte */
+function whoGoals() {
+  if (youth()) return { minutes: 420, max: 420, strength: 3, balance: 0 };
+  return { minutes: 150, max: 300, strength: 2, balance: senior() ? 3 : 0 };
+}
+function goals() {
+  if (state.goals.mode !== 'custom') return { ...whoGoals(), custom: false };
+  const g = state.goals;
+  return { minutes: g.minutes, max: Math.max(g.max || 0, g.minutes), strength: g.strength, balance: g.balance, custom: true };
+}
+/* Tagesziel in Punkten: Wochenminuten verteilt auf 7 Tage, moderate Minute = 2 Punkte */
+const dailyTarget = () => Math.max(10, Math.round(goals().minutes / 7 * 2));
 
 /* ---------------- Aktivität bewerten ---------------- */
 const ZONES = [
@@ -164,7 +180,7 @@ function status(key) {
   const yesterday = addDays(key, -1);
   const ratio = loadRatio(key);
   const ws = weekStats(key);
-  const weekGoal = youth() ? 420 : 150;
+  const weekGoal = goals().minutes;
   const notes = [];
   if (ratio && ratio > 1.5) notes.push(`Deine Belastung der letzten 7 Tage ist ${fmt1(ratio)}-mal so hoch wie im Schnitt der Wochen davor. Steigere dich lieber langsam (höchstens etwa 10–20 % pro Woche).`);
   if (ws.vigorousDays >= 5 && !youth()) notes.push('Du hattest diese Woche schon viele intensive Tage. Mindestens ein bis zwei ruhige Tage pro Woche helfen deinem Körper, stärker zu werden.');
@@ -211,9 +227,11 @@ function itemRow(item) {
 }
 
 function viewHome() {
-  if (!state.profile.birth) {
+  if (!profileComplete()) {
+    const missing = [!state.profile.birth && 'Geburtsdatum', !validHeight() && 'Körpergröße', !validWeight() && 'Gewicht'].filter(Boolean);
     return `<section class="card welcome"><div class="big">🧭</div><h1>Willkommen!</h1>
-      <p>Damit die App einschätzen kann, was dir guttut, trag zuerst dein Geburtsdatum, deine Fitness und auf Wunsch deinen BMI ein. Dort kannst du auch deine festen Sporttermine pro Wochentag hinterlegen.</p>
+      <p>Damit die App einschätzen kann, was dir guttut, braucht sie ein paar Angaben zu dir. Aus Größe und Gewicht berechnet sie deinen BMI automatisch.</p>
+      <p class="small"><b>Noch offen:</b> ${missing.join(', ')}</p>
       <a class="btn btn-primary btn-block" href="#/einstellungen">Zu den Einstellungen</a></section>`;
   }
   if (viewDay === today()) ensurePlanned(viewDay);
@@ -221,7 +239,7 @@ function viewHome() {
   const d = day(viewDay);
   const isToday = viewDay === today();
   const ws = weekStats(viewDay);
-  const goal = youth() ? 420 : 150, goalMax = youth() ? 420 : 300;
+  const G = goals();
   const pts = dayPoints(viewDay), cap = dailyCap();
   return `<div class="daynav"><button class="icon-btn" data-day="-1" aria-label="Vorheriger Tag">‹</button><b>${esc(dateLabel(viewDay))}</b>
       <button class="icon-btn" data-day="1" aria-label="Nächster Tag" ${isToday ? 'disabled' : ''}>›</button></div>
@@ -242,10 +260,10 @@ function viewHome() {
     </section>
 
     <section class="card">
-      <h2>Diese Woche <span class="muted small">(WHO-Empfehlung)</span></h2>
-      ${goalRow('🏃', youth() ? 'Bewegung (moderat/intensiv)' : 'Ausdauer: moderate Minuten', ws.modEq, goal, goalMax, 'Min.', youth() ? 'Ziel: im Schnitt 60 Min. pro Tag' : 'Ziel 150–300 Min.; intensive Minuten zählen doppelt')}
-      ${goalRow('🏋️', 'Muskelkräftigung', ws.strength, youth() ? 3 : 2, null, 'Tage', youth() ? 'Ziel: an 3 Tagen' : 'Ziel: an mindestens 2 Tagen')}
-      ${senior() ? goalRow('⚖️', 'Gleichgewicht & Koordination', ws.balance, 3, null, 'Tage', 'Ziel ab 65: an 3 Tagen, beugt Stürzen vor') : ''}
+      <h2>Diese Woche <span class="muted small">(${G.custom ? 'eigene Ziele' : 'WHO-Empfehlung'})</span></h2>
+      ${goalRow('🏃', youth() && !G.custom ? 'Bewegung (moderat/intensiv)' : 'Ausdauer: moderate Minuten', ws.modEq, G.minutes, G.max > G.minutes ? G.max : null, 'Min.', G.custom ? `Dein Ziel: ${G.minutes}${G.max > G.minutes ? `–${G.max}` : ''} Min.; intensive Minuten zählen doppelt` : youth() ? 'Ziel: im Schnitt 60 Min. pro Tag' : 'Ziel 150–300 Min.; intensive Minuten zählen doppelt')}
+      ${G.strength ? goalRow('🏋️', 'Muskelkräftigung', ws.strength, G.strength, null, 'Tage', `Ziel: an ${G.strength} ${G.strength === 1 ? 'Tag' : 'Tagen'}`) : ''}
+      ${G.balance ? goalRow('⚖️', 'Gleichgewicht & Koordination', ws.balance, G.balance, null, 'Tage', G.custom ? `Ziel: an ${G.balance} ${G.balance === 1 ? 'Tag' : 'Tagen'}` : 'Ziel ab 65: an 3 Tagen, beugt Stürzen vor') : ''}
     </section>
     ${chart()}`;
 }
@@ -300,13 +318,16 @@ function viewSettings() {
       <p class="label">Wie sportlich bist du?</p>
       <div class="seg">${Object.entries(FIT).map(([k, f]) => `<button data-fit="${k}" aria-pressed="${p.fit === k}">${f.label}</button>`).join('')}</div>
       <p class="small muted">${p.fit === 'sportlich' ? 'Du trainierst regelmäßig mehrmals pro Woche.' : p.fit === 'unsportlich' ? 'Du bewegst dich wenig und machst kaum Sport.' : 'Du bewegst dich ab und zu, aber nicht regelmäßig intensiv.'}</p>
-      <p class="label">BMI (optional)</p>
-      <div class="grid2"><label class="field">Größe (cm)<input id="pHeight" inputmode="decimal" value="${esc(p.height)}" placeholder="z. B. 172"></label>
-        <label class="field">Gewicht (kg)<input id="pWeight" inputmode="decimal" value="${esc(p.weight)}" placeholder="z. B. 68"></label></div>
-      <label class="field">… oder BMI direkt<input id="pBmi" inputmode="decimal" value="${esc(p.bmi)}" placeholder="z. B. 23,5"></label>
-      ${b ? `<p class="small">Dein BMI: <b>${fmt1(b)}</b> (${bmiCat}). ${b >= 25 || b < 18.5 ? 'Fließt in die Berechnung ein: Belastungen werden etwas vorsichtiger eingestuft.' : 'Keine Anpassung nötig.'}</p>` : ''}
-      ${a !== null ? `<p class="small muted">Geschätzte Leistungsgrenze: ${fmt1(metMax())} MET · Tagesgrenze: ${dailyCap()} Punkte</p>` : ''}
+      <p class="label">Größe und Gewicht <span class="req">Pflicht</span></p>
+      <div class="grid2"><label class="field">Größe (cm)<input id="pHeight" inputmode="decimal" value="${esc(p.height)}" placeholder="z. B. 172" required aria-invalid="${!validHeight() && p.height !== ''}"></label>
+        <label class="field">Gewicht (kg)<input id="pWeight" inputmode="decimal" value="${esc(p.weight)}" placeholder="z. B. 68" required aria-invalid="${!validWeight() && p.weight !== ''}"></label></div>
+      ${b ? `<div class="bmi"><div><span class="muted small">Dein BMI (automatisch berechnet)</span><b>${fmt1(b)}</b><span class="small">${bmiCat}</span></div>
+          <div class="bmi-scale" aria-hidden="true"><i style="left:${Math.min(100, Math.max(0, (b - 15) / 25 * 100))}%"></i></div>
+          <p class="small muted" style="margin:6px 0 0">${b >= 25 || b < 18.5 ? 'Fließt in die Berechnung ein: Belastungen werden etwas vorsichtiger eingestuft.' : 'Im Normalbereich, keine Anpassung nötig.'}</p></div>`
+        : `<p class="small muted">${p.height || p.weight ? 'Bitte gültige Werte eintragen (Größe 100–230 cm, Gewicht 25–300 kg).' : 'Aus Größe und Gewicht wird dein BMI automatisch berechnet.'}</p>`}
+      ${profileComplete() ? `<p class="small muted">Geschätzte Leistungsgrenze: ${fmt1(metMax())} MET · Tagesgrenze: ${dailyCap()} Punkte</p>` : ''}
     </section>
+    ${goalSettings()}
 
     <section class="card">
       <h2>Wöchentliche Sportaktivitäten</h2>
@@ -322,6 +343,26 @@ function viewSettings() {
     </section>
     <p class="center"><a href="../../">← Zurück zum App-Store</a></p>`;
 }
+function goalSettings() {
+  const W = whoGoals(), g = state.goals, custom = g.mode === 'custom';
+  const num = (id, label, val, min, max, step, unit) => `<label class="field">${label}<span class="numrow"><input type="number" id="${id}" value="${val}" min="${min}" max="${max}" step="${step}" inputmode="numeric"><span class="muted small">${unit}</span></span></label>`;
+  const below = custom && (g.minutes < W.minutes || g.strength < W.strength);
+  return `<section class="card">
+      <h2>Wochenziele</h2>
+      <div class="seg"><button data-goalmode="who" aria-pressed="${!custom}">WHO-Empfehlung</button><button data-goalmode="custom" aria-pressed="${custom}">Eigene Ziele</button></div>
+      ${custom ? `
+        <div class="grid2">
+          ${num('gMin', 'Ausdauer pro Woche', g.minutes, 10, 1500, 10, 'Min.')}
+          ${num('gMax', 'Obergrenze (opt.)', g.max || '', 0, 2000, 10, 'Min.')}
+          ${num('gStr', 'Kräftigung', g.strength, 0, 7, 1, 'Tage')}
+          ${num('gBal', 'Gleichgewicht', g.balance, 0, 7, 1, 'Tage')}
+        </div>
+        <p class="small muted">Moderate Minuten zählen einfach, intensive doppelt. Dein Tagesziel ergibt sich aus dem Wochenziel: ${dailyTarget()} Punkte (≈ ${Math.round(g.minutes / 7)} moderate Minuten pro Tag). 0 Tage blendet ein Ziel aus.</p>
+        ${below ? `<p class="note">Zum Vergleich empfiehlt die WHO für dein Alter mindestens ${W.minutes} Minuten Ausdauer${W.strength ? ` und Kräftigung an ${W.strength} Tagen` : ''} pro Woche.</p>` : ''}`
+      : `<p class="small">Für dein Alter: <b>${W.minutes === W.max ? `${W.minutes}` : `${W.minutes}–${W.max}`} Minuten</b> moderate Bewegung pro Woche, Kräftigung an <b>${W.strength} Tagen</b>${W.balance ? `, Gleichgewicht an <b>${W.balance} Tagen</b>` : ''}.</p>
+        <p class="small muted">Wechsle zu „Eigene Ziele“, wenn du andere Werte möchtest, zum Beispiel nach Absprache mit deiner Ärztin oder für ein Trainingsziel.</p>`}
+    </section>`;
+}
 function planSummary() {
   let modEq = 0, strength = 0, pts = 0, maxDay = 0;
   state.plan.forEach((list) => {
@@ -331,10 +372,10 @@ function planSummary() {
     if (list.some((p) => ACT[p.type].s)) strength++;
   });
   if (!pts) return '';
-  const goal = youth() ? 420 : 150;
+  const G = goals();
   const msgs = [];
-  msgs.push(modEq >= goal ? `Dein Plan erfüllt das Ausdauer-Ziel (${modEq} von ${goal} Min.).` : `Dein Plan bringt ${modEq} von ${goal} empfohlenen Minuten. Ergänze noch Alltagsbewegung oder eine weitere Einheit.`);
-  msgs.push(strength >= 2 ? `Kräftigung an ${strength} Tagen – sehr gut.` : 'Tipp: Plane an 2 Tagen Kräftigung ein (z. B. Gymnastik, Krafttraining).');
+  msgs.push(modEq >= G.minutes ? `Dein Plan erfüllt das Ausdauer-Ziel (${modEq} von ${G.minutes} Min.).` : `Dein Plan bringt ${modEq} von ${G.minutes} Minuten deines Ziels. Ergänze noch Alltagsbewegung oder eine weitere Einheit.`);
+  if (G.strength) msgs.push(strength >= G.strength ? `Kräftigung an ${strength} Tagen – sehr gut.` : `Tipp: Plane an ${G.strength} Tagen Kräftigung ein (z. B. Gymnastik, Krafttraining).`);
   if (maxDay > dailyCap()) msgs.push('Achtung: An mindestens einem Tag liegt dein Plan über deiner persönlichen Tagesgrenze.');
   const restDays = state.plan.filter((l) => !l.length).length;
   if (restDays === 0) msgs.push('Gönn dir mindestens einen trainingsfreien Tag pro Woche.');
@@ -349,7 +390,7 @@ function viewInfo() {
       <p class="small">Die App schätzt deine maximale Leistungsfähigkeit. Sie sinkt mit dem Alter um etwa 1 MET pro Jahrzehnt und hängt stark vom Training ab (sportlich +20 %, unsportlich −20 %). Bei Über- oder Untergewicht wird sie etwas niedriger angesetzt. Das Verhältnis ergibt die Zone:</p>
       <ul class="small"><li><b>leicht</b>: unter 40 % deiner Leistungsgrenze</li><li><b>moderat</b>: 40–59 %</li><li><b>intensiv</b>: 60–84 %</li><li><b>sehr intensiv</b>: ab 85 %</li></ul></section>
     <section class="card"><h2>3. Genug, passend oder zu viel?</h2><ul class="small">
-      <li><b>Wochenziel</b> nach WHO: 150–300 Minuten moderate Bewegung (intensive Minuten zählen doppelt), Kräftigung an 2 Tagen, ab 65 zusätzlich Gleichgewichtstraining an 3 Tagen. Kinder und Jugendliche: im Schnitt 60 Minuten täglich.</li>
+      <li><b>Wochenziel</b> – wahlweise eigene Ziele (Einstellungen) oder nach WHO: 150–300 Minuten moderate Bewegung (intensive Minuten zählen doppelt), Kräftigung an 2 Tagen, ab 65 zusätzlich Gleichgewichtstraining an 3 Tagen. Kinder und Jugendliche: im Schnitt 60 Minuten täglich.</li>
       <li><b>Tagesbelastung</b> in Punkten: Minuten × Zone (1–4). Deine persönliche Tagesgrenze hängt von Fitness, Alter und BMI ab.</li>
       <li><b>Erholung</b>: nach zwei harten Tagen oder einem Tag nahe der Grenze empfiehlt die App lockere Bewegung.</li>
       <li><b>Steigerung</b>: Ist deine Belastung der letzten 7 Tage mehr als 1,5-mal so hoch wie im Schnitt der 4 Wochen davor, warnt die App. Plötzliche Steigerungen erhöhen das Verletzungsrisiko.</li></ul></section>
@@ -418,6 +459,10 @@ view.addEventListener('click', (e) => {
   else if (b.dataset.done) { const it = d.items.find((i) => i.id === b.dataset.done); it.done = true; save(); route(); }
   else if (b.dataset.del) { d.items = d.items.filter((i) => i.id !== b.dataset.del); save(); route(); }
   else if (b.dataset.fit) { state.profile.fit = b.dataset.fit; save(); route(); }
+  else if (b.dataset.goalmode) {
+    if (b.dataset.goalmode === 'custom' && state.goals.mode !== 'custom' && !state.goals.edited) Object.assign(state.goals, whoGoals()); // mit WHO-Werten vorbelegen
+    state.goals.mode = b.dataset.goalmode; save(); route();
+  }
   else if (b.dataset.addplan !== undefined) {
     const i = +b.dataset.addplan;
     addDialog((it) => { state.plan[i].push({ type: it.type, min: it.min, feel: 2 }); syncToday(); save(); route(); }, { title: `Regelmäßig am ${WD[i]}`, withFeel: false });
@@ -437,7 +482,16 @@ function syncToday() {
   d.planned = false;
 }
 view.addEventListener('change', (e) => {
-  const map = { pBirth: 'birth', pHeight: 'height', pWeight: 'weight', pBmi: 'bmi' };
+  const gmap = { gMin: 'minutes', gMax: 'max', gStr: 'strength', gBal: 'balance' };
+  if (gmap[e.target.id]) {
+    const lim = { minutes: [10, 1500], max: [0, 2000], strength: [0, 7], balance: [0, 7] }[gmap[e.target.id]];
+    const v = Math.round(num(e.target.value) || 0);
+    state.goals[gmap[e.target.id]] = Math.min(lim[1], Math.max(lim[0], v));
+    state.goals.edited = true;
+    save(); route(); toast('Ziel gespeichert');
+    return;
+  }
+  const map = { pBirth: 'birth', pHeight: 'height', pWeight: 'weight' };
   const k = map[e.target.id];
   if (!k) return;
   state.profile[k] = e.target.value.trim();

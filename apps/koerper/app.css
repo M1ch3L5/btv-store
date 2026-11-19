@@ -139,3 +139,15 @@ dialog::backdrop { background: rgba(30, 15, 5, .5); }
 .chips button[aria-pressed="true"] { background: var(--text); color: var(--bg); border-color: var(--text); }
 .preview { background: var(--surface-2); border-radius: 12px; padding: 10px 12px; margin: 12px 0; font-size: .88rem; }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom)); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: .9rem; max-width: calc(100vw - 32px); z-index: 40; }
+
+/* Pflichtfelder, BMI, Ziele */
+.req { font-size: .68rem; font-weight: 700; color: var(--brand); background: var(--surface-2); padding: 1px 7px; border-radius: 99px; margin-left: 4px; vertical-align: 1px; }
+label.field input[aria-invalid="true"] { border-color: #c23b3b; }
+.bmi { background: var(--surface-2); border-radius: 14px; padding: 12px 14px; margin: 0 0 12px; }
+.bmi > div:first-child { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.bmi b { font-size: 1.6rem; }
+.bmi-scale { position: relative; height: 8px; border-radius: 99px; margin-top: 8px;
+  background: linear-gradient(90deg, var(--z1) 0 14%, color-mix(in srgb, var(--ok) 55%, var(--surface)) 14% 40%, var(--z2) 40% 60%, var(--z3) 60% 100%); }
+.bmi-scale i { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--text); }
+.numrow { display: flex; align-items: center; gap: 6px; }
+.numrow input { flex: 1; }

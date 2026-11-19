@@ -276,19 +276,19 @@ window.APPS = [
     category: 'Gesundheit',
     icon: 'apps/koerper/icons/icon.svg',
     url: 'apps/koerper/',
-    version: '1.0',
+    version: '1.1',
     size: '≈ 60 KB',
     offline: true,
     color: '#d9632b',
     description:
       'Trag deine Aktivitäten des Tages ein, und die App sagt dir, ob die Intensität zu deinem Alter, deiner Fitness und deinem BMI passt, ob du noch mehr machen kannst oder dich ausruhen solltest. ' +
-      'Regelmäßige Sporttermine hinterlegst du einmal im Wochenplan, sie erscheinen dann automatisch am richtigen Tag. Die Wochenziele orientieren sich an den Empfehlungen der WHO.',
+      'Regelmäßige Sporttermine hinterlegst du einmal im Wochenplan, sie erscheinen dann automatisch am richtigen Tag. Die Wochenziele orientieren sich an den Empfehlungen der WHO oder an deinen eigenen Vorgaben.',
     features: [
-      'Profil mit Geburtsdatum, Fitness (sportlich, normal, unsportlich) und BMI',
+      'Profil mit Geburtsdatum, Fitness, Größe und Gewicht, BMI wird automatisch berechnet',
       'Wochenplan mit festen Sportterminen pro Wochentag',
       '33 Aktivitäten mit Intensitätswerten, Bewertung relativ zu deinem Profil',
       'Tagesempfehlung: mehr bewegen, gut ausgelastet, Erholung oder Ruhe',
-      'WHO-Wochenziele für Ausdauer, Kräftigung und ab 65 Gleichgewicht',
+      'Wochenziele nach WHO oder eigene Ziele für Ausdauer, Kräftigung und Gleichgewicht',
       'Warnung bei zu schneller Steigerung, Belastungsverlauf über 14 Tage',
       'Funktioniert offline, Daten bleiben auf dem Gerät'
     ]
