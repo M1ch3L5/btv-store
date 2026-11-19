@@ -101,3 +101,12 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - Für Frühgeborene lässt sich das korrigierte Alter (ab errechnetem Termin) verwenden.
 - Alle Angaben sind Durchschnittswerte und ersetzen keine Beratung durch Hebamme oder Arzt.
 
+## Blitzer-Warner (`apps/blitzer/`)
+
+- **Daten:** feste Blitzer (`highway=speed_camera`) aus OpenStreetMap über die Overpass-API, Lizenz ODbL. Gespeichert kompakt in IndexedDB (`data.js`, von App und Service Worker gemeinsam genutzt). Mobile Blitzer sind nicht enthalten.
+- **Aktualisierung:** beim Öffnen (wenn älter als 24 h), beim Ereignis `online` und beim Wechsel ins WLAN (Network Information API, nur Chrome/Android), per Background Sync nach fehlgeschlagenem Laden und per Periodic Background Sync (nur installierte App in Chrome/Android). Einstellung „nur im WLAN“ überspringt automatische Updates über mobile Daten, soweit der Browser den Verbindungstyp meldet. Angezeigt wird, wie viele Blitzer neu, entfernt oder korrigiert wurden.
+- **Grenzen einer Web-App:** Ein Browser kann nicht zuverlässig im Hintergrund auf „WLAN verbunden“ reagieren; auf dem iPhone gibt es keine Hintergrundaktualisierung. Die Warnung funktioniert nur mit eingeschaltetem Bildschirm und geöffneter App (Wake Lock).
+- **Warnung:** GPS-Position, Fahrtrichtung aus GPS oder Bewegung, Umkreissuche über ein Raster; gewarnt wird bei Blitzern im Winkel von ±35° vor dem Fahrzeug, Abstand automatisch nach Tempo (50 km/h → 500 m) oder fest.
+- **Rechtliches:** Für Fahrzeugführer ist die Nutzung während der Fahrt in Deutschland verboten (§ 23 Abs. 1c StVO). Die App verlangt vor jedem Start die Bestätigung, dass man nicht selbst fährt.
+- Kartenbibliothek Leaflet 1.9.4 liegt in `vendor/leaflet/` (BSD-2-Lizenz), Kartenkacheln von tile.openstreetmap.org.
+

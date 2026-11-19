@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Blitzer-Warner</title>
+  <meta name="description" content="Feste Blitzer aus OpenStreetMap auf der Karte und als Warnung für Beifahrer.">
+  <meta name="theme-color" content="#14181f">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Blitzer">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><img src="icons/icon.svg" alt="" width="30" height="30"><span>Blitzer-Warner</span></div>
+    <span id="dataBadge" class="badge"></span>
+  </header>
+
+  <!-- Warner -->
+  <main id="v-warner" class="view">
+    <section id="radar" class="radar idle">
+      <div class="r-state" id="rState">Bereit</div>
+      <div class="r-main">
+        <div class="sign" id="rSign" hidden><span id="rLimit">50</span></div>
+        <div class="r-dist" id="rDist">–</div>
+      </div>
+      <div class="r-sub" id="rSub">Starte die Warnung, um feste Blitzer auf deinem Weg angesagt zu bekommen.</div>
+    </section>
+
+    <section class="speed-row">
+      <div class="speed"><b id="spd">–</b><span>km/h</span></div>
+      <div class="gps"><span id="gpsAcc">GPS aus</span><span id="nearInfo"></span></div>
+    </section>
+
+    <button id="startBtn" class="btn btn-go btn-block">▶ Warnung starten</button>
+    <p class="fine">Nur für Beifahrer: Für Fahrerinnen und Fahrer ist die Nutzung während der Fahrt in Deutschland verboten (§ 23 Abs. 1c StVO). Bildschirm anlassen, die App muss im Vordergrund bleiben.</p>
+  </main>
+
+  <!-- Karte -->
+  <main id="v-karte" class="view" hidden>
+    <div id="map"></div>
+    <button id="locateBtn" class="map-btn" aria-label="Mein Standort">◎</button>
+  </main>
+
+  <!-- Daten & Einstellungen -->
+  <main id="v-daten" class="view" hidden>
+    <section class="card">
+      <h2>Blitzerdaten</h2>
+      <p id="dataInfo" class="muted">–</p>
+      <p id="dataDiff" class="muted small"></p>
+      <button id="updateBtn" class="btn btn-soft btn-block">⟳ Jetzt aktualisieren</button>
+      <p id="bgInfo" class="muted small"></p>
+    </section>
+    <section class="card">
+      <h2>Warnung</h2>
+      <label class="row"><span>Warnton</span><input type="checkbox" id="setSound"></label>
+      <label class="row"><span>Sprachansage</span><input type="checkbox" id="setVoice"></label>
+      <label class="row"><span>Vibration</span><input type="checkbox" id="setVibrate"></label>
+      <label class="row"><span>Warnabstand</span>
+        <select id="setDistance">
+          <option value="auto">automatisch (nach Tempo)</option>
+          <option value="300">300 m</option>
+          <option value="500">500 m</option>
+          <option value="800">800 m</option>
+          <option value="1000">1000 m</option>
+        </select>
+      </label>
+      <label class="row"><span>Automatisch nur im WLAN aktualisieren</span><input type="checkbox" id="setWifi"></label>
+      <button id="demoBtn" class="btn btn-soft btn-block">🚗 Testfahrt simulieren</button>
+      <p class="muted small">Die Testfahrt fährt am Bildschirm etwa eine Minute lang mit 50 km/h auf einen Blitzer zu, so kannst du Ton und Anzeige zu Hause ausprobieren.</p>
+    </section>
+    <section class="card">
+      <h2>Gut zu wissen</h2>
+      <ul class="small">
+        <li><b>Rechtliches:</b> Wer ein Fahrzeug führt, darf in Deutschland keine Blitzer-Warnfunktion betreiben oder nutzen (§ 23 Abs. 1c StVO, 75 € und 1 Punkt). Die Karte zur Planung vor der Fahrt ist erlaubt. In Österreich und der Schweiz gelten eigene, teils strengere Regeln.</li>
+        <li><b>Welche Blitzer?</b> Nur fest installierte Anlagen, die in OpenStreetMap eingetragen sind. Mobile Blitzer sind nicht enthalten. Die Daten können unvollständig oder veraltet sein.</li>
+        <li><b>Aktualisierung:</b> Beim Öffnen mit Internet (höchstens einmal am Tag), sobald das Gerät wieder online geht oder ins WLAN wechselt, und, wo der Browser es erlaubt (Chrome auf Android, installierte App), auch gelegentlich im Hintergrund.</li>
+        <li><b>Fehler gefunden?</b> Jeder Blitzer auf der Karte hat einen Link zu OpenStreetMap. Dort kann jede und jeder Einträge korrigieren; die App übernimmt sie bei der nächsten Aktualisierung.</li>
+        <li><b>Datenschutz:</b> Dein Standort wird nur auf dem Gerät verarbeitet und nirgendwohin gesendet.</li>
+      </ul>
+      <p class="muted small">Blitzerdaten und Karte © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> (ODbL). Kartenbibliothek: Leaflet (BSD-2).</p>
+    </section>
+    <p class="center"><a href="../../">← Zurück zum App-Store</a></p>
+  </main>
+
+  <nav class="tabbar" aria-label="Hauptnavigation">
+    <a href="#/" data-tab=""><span aria-hidden="true">📡</span>Warner</a>
+    <a href="#/karte" data-tab="karte"><span aria-hidden="true">🗺️</span>Karte</a>
+    <a href="#/daten" data-tab="daten"><span aria-hidden="true">⚙️</span>Daten</a>
+  </nav>
+
+  <dialog id="passengerDlg">
+    <form method="dialog">
+      <h2>Bevor es losgeht</h2>
+      <p>Die Warnung während der Fahrt darf in Deutschland nur nutzen, wer <b>nicht selbst fährt</b>.</p>
+      <label class="check"><input type="checkbox" id="passengerCheck" required> <span>Ich bin Beifahrerin bzw. Beifahrer und fahre nicht selbst.</span></label>
+      <div class="dlg-actions">
+        <button class="btn btn-soft" value="cancel" formnovalidate>Abbrechen</button>
+        <button class="btn btn-go" value="ok">Starten</button>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

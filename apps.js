@@ -124,6 +124,31 @@ window.APPS = [
       'Korrigiertes Alter für Frühgeborene',
       'Funktioniert offline, Daten bleiben auf dem Gerät'
     ]
+  },
+  {
+    id: 'blitzer',
+    name: 'Blitzer-Warner',
+    tagline: 'Feste Blitzer auf Karte & als Warnung',
+    category: 'Unterwegs',
+    icon: 'apps/blitzer/icons/icon.svg',
+    url: 'apps/blitzer/',
+    version: '1.0',
+    size: '≈ 200 KB + ca. 1 MB Daten',
+    offline: true,
+    color: '#e63946',
+    description:
+      'Zeigt alle fest installierten Blitzer aus OpenStreetMap auf einer Karte und warnt per GPS mit Ton, Sprachansage und Vibration, wenn ein Blitzer in Fahrtrichtung naht – inklusive Tempolimit und deiner aktuellen Geschwindigkeit. ' +
+      'Die Daten werden automatisch aktualisiert und korrigiert: beim Öffnen, sobald das Handy wieder online geht oder ins WLAN wechselt und (Chrome/Android) gelegentlich im Hintergrund. ' +
+      'Hinweis: In Deutschland dürfen Fahrerinnen und Fahrer Blitzer-Warner während der Fahrt nicht nutzen (§ 23 Abs. 1c StVO). Die Warnfunktion ist für Beifahrer gedacht, die Karte zur Planung vor der Fahrt.',
+    features: [
+      'Warnung in Fahrtrichtung mit Entfernung, Tempolimit und Signalton',
+      'Sprachansage und Vibration, Warnabstand automatisch nach Tempo',
+      'Karte mit allen festen Blitzern in Deutschland',
+      'Automatische Aktualisierung beim Online-Gehen und im WLAN, zeigt neue, entfernte und korrigierte Blitzer',
+      'Testfahrt zum Ausprobieren zu Hause',
+      'Funktioniert offline, Standort bleibt auf dem Gerät',
+      'Daten: OpenStreetMap-Mitwirkende (ODbL), nur feste Anlagen, keine mobilen Blitzer'
+    ]
   }
   // Weitere Apps hier ergänzen …
 ];
