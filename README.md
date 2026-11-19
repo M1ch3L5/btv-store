@@ -117,3 +117,11 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - **Pünktliche Erinnerung:** Eine Web-App ohne Server kann keine Benachrichtigung zu einer festen Uhrzeit garantieren. Deshalb erzeugt die App eine Kalenderdatei (`.ics`) mit einem Termin plus Erinnerung pro Tag für alle 373 Tage. Zusätzlich: Benachrichtigung, wenn die App zur Uhrzeit offen ist, und per Periodic Background Sync (Chrome/Android, installierte App) gelegentlich im Hintergrund.
 - Favoriten, Sammlung der bisherigen Sprüche, Teilen über das Teilen-Menü des Handys.
 
+## Stimmungstagebuch (`apps/stimmung/`)
+
+- Ein Eintrag pro Tag: Stimmung 1–5 (😞 bis 😄), optionale Stichworte und Notiz. Vergangene Tage lassen sich nachtragen oder ändern.
+- **Verlauf:** Liniendiagramm für 7 und 30 Tage (Lücken an Tagen ohne Eintrag) und 12 Monatsdurchschnitte, mit Tooltip; Monatskalender in einer divergierenden Farbskala (Rot → Grau → Blau, zusätzlich Emoji und Text); Auswertung „Was dir guttut“ je Stichwort; Liste aller Einträge.
+- **Aufmunterung:** Liegen die letzten N Tage (Standard 3) alle auf oder über dem Grenzwert (Standard „Gut“), erscheint eine Nachricht mit Konfetti, danach bei jeder weiteren vollen Woche der Serie. Jede Etappe nur einmal.
+- Bei drei trüben Tagen in Folge erscheint ein behutsamer Hinweis mit der Nummer der TelefonSeelsorge.
+- Erinnerung als täglich wiederkehrender Kalendertermin (`.ics`), Sicherung als JSON (mit Import) und Tabelle als CSV.
+

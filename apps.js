@@ -172,6 +172,30 @@ window.APPS = [
       'Favoriten, Sammlung und Teilen',
       'Funktioniert offline, Daten bleiben auf dem Gerät'
     ]
+  },
+  {
+    id: 'stimmung',
+    name: 'Stimmungstagebuch',
+    tagline: 'Wie geht es dir heute?',
+    category: 'Gesundheit',
+    icon: 'apps/stimmung/icons/icon.svg',
+    url: 'apps/stimmung/',
+    version: '1.0',
+    size: '≈ 50 KB',
+    offline: true,
+    color: '#2a78d6',
+    description:
+      'Halte einmal am Tag in Sekunden fest, wie es dir geht: von 😞 bis 😄, auf Wunsch mit Stichworten und Notiz. Im Verlauf siehst du deine Stimmung über 7 Tage, 30 Tage und 12 Monate, dazu einen Kalender und welche Dinge dir guttun. ' +
+      'Hast du mehrere Tage in Folge gute Laune, bekommst du eine aufmunternde Nachricht. Wie viele Tage und ab welcher Stimmung, stellst du selbst ein.',
+    features: [
+      'Ein Eintrag pro Tag mit 5 Stimmungsstufen, Stichworten und Notiz',
+      'Verlauf als Diagramm für 7 Tage, 30 Tage und 12 Monate',
+      'Kalenderansicht mit Farben für jeden Tag',
+      '„Was dir guttut“: Stimmung je Stichwort',
+      'Aufmunternde Nachricht bei einer Serie guter Tage (Grenzwert einstellbar)',
+      'Tägliche Erinnerung über den Kalender, Export als JSON und CSV',
+      'Funktioniert offline, alle Daten bleiben auf dem Gerät'
+    ]
   }
   // Weitere Apps hier ergänzen …
 ];
