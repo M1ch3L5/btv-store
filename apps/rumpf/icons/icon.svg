@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#7471ee"/>
+      <stop offset="1" stop-color="#3b37a8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- Figur im Einbeinstand -->
+  <g stroke-linecap="round" fill="none">
+    <circle cx="256" cy="112" r="38" fill="#fff" stroke="none"/>
+    <path d="M256,160 L256,290" stroke="#fff" stroke-width="54"/>
+    <path d="M256,300 L248,420" stroke="#fff" stroke-width="34"/>
+    <path d="M256,300 L330,318 L322,392" stroke="#ffd166" stroke-width="30"/>
+    <path d="M232,182 L170,236 M280,182 L342,236" stroke="#fff" stroke-width="24"/>
+  </g>
+  <!-- Uhr: 5 Minuten -->
+  <circle cx="402" cy="112" r="56" fill="#ffd166"/>
+  <path d="M402,78 L402,112 L426,124" stroke="#3b37a8" stroke-width="12" stroke-linecap="round" fill="none"/>
+</svg>

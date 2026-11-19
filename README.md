@@ -159,3 +159,10 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - **Wochenziele:** wahlweise eigene Ziele (Ausdauerminuten pro Woche mit optionaler Obergrenze, Kräftigungs- und Gleichgewichtstage; das Tagesziel ergibt sich daraus) oder nach WHO: 150–300 moderate Minuten (intensive zählen doppelt), Kräftigung an 2 Tagen, ab 65 Gleichgewicht an 3 Tagen; unter 18: 60 Minuten täglich.
 - Grobe Orientierung, keine medizinische Diagnose; Hinweise auf Warnzeichen in „So rechnet die App“.
 
+## Rumpf & Beine (`apps/rumpf/`)
+
+- Baut auf der Rückenschule auf (gleicher Figuren-Zeichner `figure.js` und Player).
+- **43 Übungen** in `data.js`, jeweils mit `zone` (Rumpf/Beine) und `cat` (Mobilisation/Stabilisation): 28 aus der Rückenschule übernommen und eingeordnet, 15 neue, vor allem für die Beine (Einbeinstand, Standwaage, Zehenstand, tiefe Hocke, Beinpendeln, Wadendehnung, Brücke mit Marschieren, Bärenstand, Schiffchen, Bergsteiger …).
+- **Workout des Tages** (`buildDaily` in `app.js`): fester Zufallsstartwert aus dem Datum, Reihenfolge Mobilisation Rumpf → Mobilisation Beine → Stabilisation Rumpf/Beine im Wechsel, höchstens 300 Sekunden inklusive 5 s Vorbereitung je Übung/Seite; Restzeit wird auf die Stabilisationsübungen verteilt (bis 45 s). Anspruchsvolle Übungen (Level 3) nur in eigenen Workouts.
+- **Eigene Workouts** aus allen Übungen, das Tagesworkout lässt sich als Vorlage kopieren.
+

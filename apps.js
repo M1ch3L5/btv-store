@@ -292,6 +292,29 @@ window.APPS = [
       'Warnung bei zu schneller Steigerung, Belastungsverlauf über 14 Tage',
       'Funktioniert offline, Daten bleiben auf dem Gerät'
     ]
+  },
+  {
+    id: 'rumpf',
+    name: 'Rumpf & Beine',
+    tagline: 'Täglich 5 Minuten mobilisieren und stabilisieren',
+    category: 'Gesundheit',
+    icon: 'apps/rumpf/icons/icon.svg',
+    url: 'apps/rumpf/',
+    version: '1.0',
+    size: '≈ 90 KB',
+    offline: true,
+    color: '#5b5bd6',
+    description:
+      'Jeden Tag ein neues Workout von höchstens 5 Minuten: erst Rumpf und Beine mobilisieren, dann stabilisieren. Jede Übung zeigt eine animierte Figur, auch während des Trainings. ' +
+      'Aus 43 Übungen für Rumpf und Beine stellst du dir außerdem eigene Workouts zusammen.',
+    features: [
+      'Workout des Tages: jeden Tag neu, nie länger als 5 Minuten',
+      'Erst Mobilisation, dann Stabilisation, Rumpf und Beine im Wechsel',
+      '43 Übungen mit animierter Figur, filterbar nach Rumpf/Beine und Mobilisation/Stabilisation',
+      'Eigene Workouts: Übungen auswählen, sortieren, Dauer festlegen',
+      'Player zeigt immer die aktuelle Übung, mit Timer, Signalton und Sprachansage',
+      'Trainingsserie und Statistik, funktioniert offline'
+    ]
   }
   // Weitere Apps hier ergänzen …
 ];
