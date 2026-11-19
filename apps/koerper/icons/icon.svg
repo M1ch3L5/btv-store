@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f08a4b"/>
+      <stop offset="1" stop-color="#b8471c"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- Herz -->
+  <path d="M256,420 C150,350 92,292 92,214 C92,160 132,122 180,122 C214,122 240,140 256,166 C272,140 298,122 332,122 C380,122 420,160 420,214 C420,292 362,350 256,420 Z" fill="#fff"/>
+  <!-- Puls -->
+  <polyline points="120,256 196,256 222,206 254,306 284,226 304,256 392,256" fill="none" stroke="#d9632b" stroke-width="20" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

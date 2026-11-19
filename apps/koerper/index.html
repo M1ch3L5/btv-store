@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Achte auf deinen Körper</title>
+  <meta name="description" content="Aktivitäten eintragen und erfahren, ob die Belastung zu Alter und Fitness passt, ob noch mehr geht oder Ruhe angesagt ist.">
+  <meta name="theme-color" content="#d9632b">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Körper">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/"><img src="icons/icon.svg" alt="" width="30" height="30"><span>Achte auf deinen Körper</span></a>
+  </header>
+  <main id="view"></main>
+  <nav class="tabbar" aria-label="Hauptnavigation">
+    <a href="#/" data-tab=""><span aria-hidden="true">🧭</span>Heute</a>
+    <a href="#/einstellungen" data-tab="einstellungen"><span aria-hidden="true">⚙️</span>Einstellungen</a>
+    <a href="#/info" data-tab="info"><span aria-hidden="true">ℹ️</span>So rechnet die App</a>
+  </nav>
+  <dialog id="dlg"></dialog>
+  <div id="tip" class="tip" role="tooltip" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

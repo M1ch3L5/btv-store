@@ -151,3 +151,11 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - **Eigene Workouts:** Übungen hinzufügen, sortieren, Dauer wählen; Tages- und Wochenworkout lassen sich als eigenes Workout kopieren.
 - **Player:** Vorbereitung und Haltephase mit Countdown, Seitenwechsel, Signalton, Sprachansage, Wake Lock; Serie und Gesamtminuten werden gespeichert.
 
+## Achte auf deinen Körper (`apps/koerper/`)
+
+- **Profil:** Geburtsdatum, Fitness (sportlich / normal / unsportlich), BMI aus Größe und Gewicht oder direkt. **Wochenplan:** feste Aktivitäten pro Wochentag, die am jeweiligen Tag automatisch erscheinen und abgehakt werden.
+- **Bewertung** (`app.js`): MET-Wert der Aktivität (`data.js`, nach dem Compendium of Physical Activities) × gefühlte Anstrengung, geteilt durch die geschätzte maximale Leistungsfähigkeit (14,5 − 0,105 × Alter, angepasst an Fitness und BMI) → relative Intensität: leicht < 40 %, moderat 40–59 %, intensiv 60–84 %, sehr intensiv ≥ 85 %.
+- **Tagesempfehlung:** Belastungspunkte (Minuten × Zone 1–4) gegen Tagesziel und persönliche Tagesgrenze; Erholung nach zwei harten Tagen; Warnung, wenn die 7-Tage-Belastung mehr als 1,5-mal so hoch ist wie der 4-Wochen-Schnitt.
+- **Wochenziele nach WHO:** 150–300 moderate Minuten (intensive zählen doppelt), Kräftigung an 2 Tagen, ab 65 Gleichgewicht an 3 Tagen; unter 18: 60 Minuten täglich.
+- Grobe Orientierung, keine medizinische Diagnose; Hinweise auf Warnzeichen in „So rechnet die App“.
+

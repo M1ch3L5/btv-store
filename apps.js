@@ -268,6 +268,30 @@ window.APPS = [
       'Player mit Timer, Signalton, Sprachansage; Bildschirm bleibt an',
       'Trainingsserie und Statistik, funktioniert offline'
     ]
+  },
+  {
+    id: 'koerper',
+    name: 'Achte auf deinen Körper',
+    tagline: 'Passt die Belastung zu dir?',
+    category: 'Gesundheit',
+    icon: 'apps/koerper/icons/icon.svg',
+    url: 'apps/koerper/',
+    version: '1.0',
+    size: '≈ 60 KB',
+    offline: true,
+    color: '#d9632b',
+    description:
+      'Trag deine Aktivitäten des Tages ein, und die App sagt dir, ob die Intensität zu deinem Alter, deiner Fitness und deinem BMI passt, ob du noch mehr machen kannst oder dich ausruhen solltest. ' +
+      'Regelmäßige Sporttermine hinterlegst du einmal im Wochenplan, sie erscheinen dann automatisch am richtigen Tag. Die Wochenziele orientieren sich an den Empfehlungen der WHO.',
+    features: [
+      'Profil mit Geburtsdatum, Fitness (sportlich, normal, unsportlich) und BMI',
+      'Wochenplan mit festen Sportterminen pro Wochentag',
+      '33 Aktivitäten mit Intensitätswerten, Bewertung relativ zu deinem Profil',
+      'Tagesempfehlung: mehr bewegen, gut ausgelastet, Erholung oder Ruhe',
+      'WHO-Wochenziele für Ausdauer, Kräftigung und ab 65 Gleichgewicht',
+      'Warnung bei zu schneller Steigerung, Belastungsverlauf über 14 Tage',
+      'Funktioniert offline, Daten bleiben auf dem Gerät'
+    ]
   }
   // Weitere Apps hier ergänzen …
 ];
