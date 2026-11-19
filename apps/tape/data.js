@@ -36,6 +36,17 @@ self.TAPE.bodies = {
     <path ${SKIN} d="M116,62 C150,36 202,50 207,92 C211,122 204,150 196,176 C192,216 190,256 188,300 L118,300 C116,256 112,212 108,176 C100,140 100,96 116,62 Z"/>
     <path d="M108,92 C118,70 182,66 198,98 C190,130 170,170 152,198 C134,170 114,130 108,92 Z" fill="none" stroke="var(--skin-line)" stroke-width="1.8" stroke-dasharray="5 4" opacity=".7"/>
     <text x="250" y="130" text-anchor="middle" class="lbl">Deltamuskel</text><path d="M228,128 L190,128" class="lbl-line"/>`,
+  /* Rücken von hinten mit Nacken */
+  back: `<path ${SKIN} d="M128,0 L172,0 C172,20 174,36 180,46 C210,52 250,56 262,74 C270,100 262,130 250,150 C240,170 226,190 222,215 C224,245 232,270 236,300 L64,300 C68,270 76,245 78,215 C74,190 60,170 50,150 C38,130 30,100 38,74 C50,56 90,52 120,46 C126,36 128,20 128,0 Z"/>
+    <path d="M150,22 L150,292" stroke="var(--skin-line)" stroke-width="2" stroke-dasharray="3 6" opacity=".7"/>
+    <path d="M92,86 C110,80 124,92 124,120 C122,146 108,160 92,156 M208,86 C190,80 176,92 176,120 C178,146 192,160 208,156" fill="none" stroke="var(--skin-line)" stroke-width="1.5" opacity=".45"/>
+    <text x="252" y="252" text-anchor="middle" class="lbl">Wirbelsäule</text><path d="M232,248 L156,248" class="lbl-line"/>`,
+  /* Rechtes Bein von hinten (Oberschenkel, Kniekehle, Wade) */
+  legback: `<path ${SKIN} d="M94,0 L206,0 C206,50 204,105 198,150 C204,175 202,210 192,240 C184,262 176,278 172,300 L128,300 C124,278 116,262 108,240 C98,210 96,175 102,150 C96,105 94,50 94,0 Z"/>
+    <path d="M110,150 C130,158 170,158 190,150" fill="none" stroke="var(--skin-line)" stroke-width="1.8" opacity=".6"/>
+    <path d="M150,170 C148,200 148,225 150,248" fill="none" stroke="var(--skin-line)" stroke-width="1.4" opacity=".35"/>
+    <text x="250" y="154" text-anchor="middle" class="lbl">Kniekehle</text><path d="M228,151 L196,151" class="lbl-line"/>
+    <text x="250" y="210" text-anchor="middle" class="lbl">Wade</text><path d="M234,207 L200,207" class="lbl-line"/>`,
   /* Rechter Unterarm von oben (Ellenbogen links, Hand rechts) */
   forearm: `<path ${SKIN} d="M10,108 C30,100 50,104 62,110 C110,112 170,122 230,132 C250,128 275,126 292,132 L292,172 C275,178 250,176 230,172 C170,180 110,190 62,192 C45,198 25,196 10,190 Z"/>
     <circle cx="56" cy="118" r="8" fill="none" stroke="var(--skin-line)" stroke-width="2" opacity=".8"/>
@@ -180,6 +191,141 @@ self.TAPE.techniques = [
       { t: 'Entlastungs-Streifen', d: 'Einen kurzen Streifen in der Mitte einreißen und mit etwa 50 % Zug quer über die Muskeln kleben, etwa zwei Finger breit unterhalb des Ellenbogenknochens.',
         tape: [{ d: 'M98,108 L98,192', w: 18, k: 'kinesio' }] },
       { t: 'Anreiben', d: 'Gut anreiben. Das Tape hält mehrere Tage, auch beim Duschen. Danach trocken tupfen, nicht föhnen.', tape: [] }
+    ]
+  },
+  /* ---------- Kinesio-Unterstützungstapes ---------- */
+  {
+    id: 'ruecken', joint: 'Rücken', title: 'Unteren Rücken entlasten', sub: 'Verspannung im Lendenbereich', body: 'back', emoji: '🧍',
+    kind: 'kinesio', level: 'Einfach', time: '5 Min.',
+    material: ['Kinesio-Tape 5 cm (2 Streifen à ca. 25 cm)', 'Schere', 'Eine zweite Person zum Kleben'],
+    when: 'Zur Unterstützung bei muskulären Verspannungen im unteren Rücken, etwa nach Überlastung beim Sport. Bei ausstrahlenden Schmerzen ins Bein, Taubheit oder Lähmungsgefühl sofort ärztlich abklären.',
+    video: 'Kinesio Tape unterer Rücken Anleitung',
+    steps: [
+      { t: 'Vorbereitung', d: 'Zwei Streifen abmessen: vom Kreuzbein bis etwa zur Mitte des Rückens, Ecken rund schneiden. Die zu tapende Person beugt sich im Stehen weit nach vorn, so ist die Muskulatur gedehnt.', tape: [] },
+      { t: 'Erster Streifen', d: 'Die Basis ohne Zug links neben der Wirbelsäule auf Höhe des Kreuzbeins kleben. Den Streifen mit leichtem Zug (etwa 25 %) parallel zur Wirbelsäule nach oben führen, das Ende ohne Zug.',
+        tape: [{ d: 'M130,290 L130,170', w: 18, k: 'kinesio' }] },
+      { t: 'Zweiter Streifen', d: 'Genauso rechts neben der Wirbelsäule kleben. Die Wirbelsäule selbst bleibt frei.',
+        tape: [{ d: 'M170,290 L170,170', w: 18, k: 'kinesio' }] },
+      { t: 'Querstreifen (optional)', d: 'Über der schmerzhaftesten Stelle einen kurzen Streifen in der Mitte einreißen und mit etwa 50 % Zug quer kleben, die Enden ohne Zug.',
+        tape: [{ d: 'M100,246 L200,246', w: 16, k: 'kinesio' }] },
+      { t: 'Anreiben', d: 'Aufrichten und das Tape gut anreiben. Im Stehen wirft es leichte Wellen, das ist richtig so.', tape: [] }
+    ]
+  },
+  {
+    id: 'nacken', joint: 'Rücken', title: 'Nacken entspannen', sub: 'Verspannung in Nacken und Schultern', body: 'back', emoji: '🙆',
+    kind: 'kinesio', level: 'Einfach', time: '5 Min.',
+    material: ['Kinesio-Tape 5 cm (ca. 25 cm, für Schultern 2 weitere Streifen)', 'Schere', 'Eine zweite Person zum Kleben'],
+    when: 'Bei verspanntem Nacken, zum Beispiel nach einseitiger Belastung. Nach einem Sturz oder Schlag auf den Kopf, bei Schwindel oder Kribbeln in den Armen nicht tapen, sondern ärztlich abklären.',
+    video: 'Kinesio Tape Nacken Anleitung',
+    steps: [
+      { t: 'Vorbereitung', d: 'Einen Y-Streifen zuschneiden (etwa 25 cm, ab einem Drittel längs einschneiden). Nackenhaare kurz halten oder zur Seite klemmen. Die Person setzt sich hin.', tape: [] },
+      { t: 'Basis zwischen den Schulterblättern', d: 'Die Basis ohne Zug mittig auf die obere Brustwirbelsäule kleben, etwa auf Höhe der Schulterblatt-Oberkante.',
+        tape: [{ d: 'M150,132 L150,98', w: 22, k: 'kinesio' }] },
+      { t: 'Arme am Nacken', d: 'Kinn zur Brust neigen. Beide Arme mit leichtem Zug (etwa 15–25 %) links und rechts neben der Halswirbelsäule bis zum Haaransatz kleben. Enden ohne Zug.',
+        tape: [{ d: 'M150,98 C140,76 138,44 140,8', w: 15, k: 'kinesio' }, { d: 'M150,98 C160,76 162,44 160,8', w: 15, k: 'kinesio' }] },
+      { t: 'Schulterstreifen (optional)', d: 'Bei verspannten Schultern zusätzlich je einen Streifen vom Nacken über den oberen Schulterrand nach außen kleben, mit leichtem Zug.',
+        tape: [{ d: 'M142,60 C110,64 80,68 52,78', w: 15, k: 'kinesio' }, { d: 'M158,60 C190,64 220,68 248,78', w: 15, k: 'kinesio' }] },
+      { t: 'Anreiben', d: 'Kopf wieder aufrichten und gut anreiben.', tape: [] }
+    ]
+  },
+  {
+    id: 'sprung-kinesio', joint: 'Sprunggelenk', title: 'Sprunggelenk unterstützen', sub: 'Kinesio nach Umknicken', body: 'foot', emoji: '🦶',
+    kind: 'kinesio', level: 'Einfach', time: '5 Min.',
+    material: ['Kinesio-Tape 5 cm', 'Schere'],
+    when: 'Als leichtere, bewegliche Alternative zum starren Tape: zur Unterstützung im Alltag oder beim lockeren Training nach einer abgeklungenen Verstauchung. Für Sportarten mit Sprüngen und Richtungswechseln stabilisiert starres Tape besser.',
+    video: 'Sprunggelenk Kinesio tapen Außenband',
+    steps: [
+      { t: 'Vorbereitung', d: 'Fuß im rechten Winkel halten. Einen langen Streifen von der Innenseite des Unterschenkels unter der Ferse bis zur Außenseite abmessen.', tape: [] },
+      { t: 'Steigbügel', d: 'Die Basis ohne Zug innen etwa eine Handbreit über dem Knöchel kleben, unter der Ferse durchführen und an der Außenseite mit mittlerem Zug (etwa 50 %) über den Außenknöchel nach oben ziehen. Dabei den Fuß leicht nach außen kippen. Ende ohne Zug.',
+        tape: [{ d: 'M142,256 C142,222 140,180 138,96', w: 18, k: 'kinesio' }] },
+      { t: 'Bandstreifen', d: 'Einen kurzen Streifen in der Mitte einreißen und mit starkem Zug (etwa 75 %) direkt über die Außenbänder unterhalb und vor dem Außenknöchel kleben. Die Enden ohne Zug.',
+        tape: [{ d: 'M118,214 L190,200', w: 16, k: 'kinesio' }] },
+      { t: 'Achter (optional)', d: 'Für mehr Halt: Vom Fußrücken unter der Sohle hindurch und außen schräg nach oben um die Ferse herum kleben, mit leichtem Zug.',
+        tape: [{ d: 'M196,256 C186,234 176,208 162,194 L116,178', w: 15, k: 'kinesio' }] },
+      { t: 'Anreiben', d: 'Gut anreiben. Zehen und Fuß müssen sich frei bewegen lassen.', tape: [] }
+    ]
+  },
+  {
+    id: 'lymph', joint: 'Sprunggelenk', title: 'Schwellung abbauen', sub: 'Lymph-Tape (Fächer)', body: 'foot', emoji: '💧',
+    kind: 'kinesio', level: 'Mittel', time: '7 Min.',
+    material: ['Kinesio-Tape 5 cm', 'Schere'],
+    when: 'Zur Unterstützung beim Abschwellen einige Tage nach einer Verstauchung oder Prellung. Nicht in den ersten Stunden (dann PECH-Regel), nicht bei Verdacht auf Thrombose, bei Entzündung, Fieber oder Herzschwäche.',
+    video: 'Lymphtape Sprunggelenk Kinesio Anleitung',
+    steps: [
+      { t: 'Fächer zuschneiden', d: 'Einen Streifen von der Schienbein-Vorderseite bis über die Schwellung abmessen. Vom einen Ende her dreimal längs einschneiden, sodass vier schmale Streifen entstehen. Die ungeschnittene Basis bleibt etwa 5 cm lang.', tape: [] },
+      { t: 'Basis kleben', d: 'Die Basis ohne Zug vorne am Unterschenkel oberhalb der Schwellung kleben, also in Richtung der Lymphknoten.',
+        tape: [{ d: 'M156,96 L154,132', w: 22, k: 'kinesio' }] },
+      { t: 'Fächer über die Schwellung', d: 'Die schmalen Streifen fast ohne Zug (höchstens 10–15 %) leicht auseinanderlaufend über die Schwellung um den Knöchel legen. Sie dürfen sich nicht überkreuzen.',
+        tape: [{ d: 'M148,132 C136,160 120,186 108,212', w: 7, k: 'kinesio' }, { d: 'M152,132 C146,168 136,200 128,232', w: 7, k: 'kinesio' },
+               { d: 'M156,132 C158,170 156,206 152,240', w: 7, k: 'kinesio' }, { d: 'M160,132 C170,166 176,196 178,224', w: 7, k: 'kinesio' }] },
+      { t: 'Zweiter Fächer (optional)', d: 'Bei großer Schwellung einen zweiten Fächer von der anderen Seite kleben, sodass ein Gitter entsteht.', tape: [] },
+      { t: 'Anreiben und Pause', d: 'Vorsichtig anreiben. Das Tape kann drei bis fünf Tage bleiben. Zwischen zwei Lymph-Tapes einen Tag Pause für die Haut einlegen.', tape: [] }
+    ]
+  },
+  {
+    id: 'knie-seiten', joint: 'Knie', title: 'Knie seitlich stabilisieren', sub: 'Innen- und Außenband (Kinesio)', body: 'knee', emoji: '🦵',
+    kind: 'kinesio', level: 'Mittel', time: '7 Min.',
+    material: ['Kinesio-Tape 5 cm (2 Streifen à ca. 20 cm)', 'Schere'],
+    when: 'Zur Unterstützung nach einer leichten, ärztlich abgeklärten Seitenbandzerrung, zum Beispiel beim Wiedereinstieg ins Training. Bei Instabilität („das Knie knickt weg“), Blockaden oder starker Schwellung: ärztlich abklären.',
+    video: 'Knie Innenband Kinesio tapen Anleitung',
+    steps: [
+      { t: 'Vorbereitung', d: 'Knie leicht gebeugt (etwa 30°) halten, zum Beispiel auf der Bettkante sitzend mit dem Fuß auf einer Kiste.', tape: [] },
+      { t: 'Innenband', d: 'Einen Streifen in der Mitte einreißen. Die Mitte mit starkem Zug (etwa 75 %) senkrecht über den Gelenkspalt an der Knie-Innenseite kleben, dann die Enden nach oben und unten ohne Zug anlegen.',
+        tape: [{ d: 'M112,92 C108,140 110,180 116,222', w: 18, k: 'kinesio' }] },
+      { t: 'Außenband', d: 'Genauso auf der Außenseite des Knies.',
+        tape: [{ d: 'M188,92 C192,140 190,180 184,222', w: 18, k: 'kinesio' }] },
+      { t: 'Kniescheibe (optional)', d: 'Zusätzlich kann der Y-Streifen um die Kniescheibe geklebt werden (siehe „Kniescheibe führen“).',
+        tape: [{ d: 'M150,100 C126,112 122,178 146,202', w: 12, k: 'kinesio' }, { d: 'M150,100 C174,112 178,178 154,202', w: 12, k: 'kinesio' }] },
+      { t: 'Anreiben', d: 'Gut anreiben und das Knie einige Male beugen und strecken.', tape: [] }
+    ]
+  },
+  {
+    id: 'wade', joint: 'Bein', title: 'Wade unterstützen', sub: 'nach Zerrung oder bei Krämpfen', body: 'legback', emoji: '🏃',
+    kind: 'kinesio', level: 'Einfach', time: '5 Min.',
+    material: ['Kinesio-Tape 5 cm (ca. 30 cm)', 'Schere'],
+    when: 'Zur Unterstützung der Wadenmuskulatur nach einer leichten Zerrung oder bei Neigung zu Krämpfen. Bei plötzlichem, stechendem Schmerz mit Delle im Muskel (Faserriss), starker Schwellung oder Rötung der Wade ärztlich abklären.',
+    video: 'Wade Kinesio tapen Zerrung Anleitung',
+    steps: [
+      { t: 'Vorbereitung', d: 'Y-Streifen von der Ferse bis unter die Kniekehle abmessen, ab einem Drittel längs einschneiden. Bauchlage, Fuß über die Liegenkante, Fußspitze zum Schienbein ziehen.', tape: [] },
+      { t: 'Basis an der Ferse', d: 'Die Basis ohne Zug über der Ferse auf die Achillessehne kleben.',
+        tape: [{ d: 'M150,292 L150,250', w: 22, k: 'kinesio' }] },
+      { t: 'Arme um die Wade', d: 'Die Arme mit leichtem Zug (etwa 15–25 %) links und rechts entlang der beiden Wadenmuskelbäuche nach oben führen. Die Enden ohne Zug unterhalb der Kniekehle, die Kniekehle selbst bleibt frei.',
+        tape: [{ d: 'M150,250 C128,232 112,200 118,166', w: 15, k: 'kinesio' }, { d: 'M150,250 C172,232 188,200 182,166', w: 15, k: 'kinesio' }] },
+      { t: 'Anreiben', d: 'Gut anreiben. Beim Aufstehen und Gehen sollte nichts ziehen.', tape: [] }
+    ]
+  },
+  {
+    id: 'oberschenkel', joint: 'Bein', title: 'Oberschenkel hinten unterstützen', sub: 'nach Zerrung der Beuger', body: 'legback', emoji: '🦿',
+    kind: 'kinesio', level: 'Mittel', time: '7 Min.',
+    material: ['Kinesio-Tape 5 cm (ca. 40 cm)', 'Schere', 'Eine zweite Person zum Kleben'],
+    when: 'Zur Unterstützung der hinteren Oberschenkelmuskulatur nach einer leichten Zerrung. Bei plötzlichem Schmerz beim Sprint mit Bluterguss oder Delle (Faserriss) erst ärztlich abklären.',
+    video: 'Oberschenkel hinten Kinesio tapen Zerrung',
+    steps: [
+      { t: 'Vorbereitung', d: 'Y-Streifen von oberhalb der Kniekehle bis unter die Gesäßfalte abmessen. Stehend mit gestrecktem Knie weit nach vorn beugen, so ist die Muskulatur gedehnt.', tape: [] },
+      { t: 'Basis über der Kniekehle', d: 'Die Basis ohne Zug mittig etwa eine Handbreit über der Kniekehle kleben.',
+        tape: [{ d: 'M150,132 L150,104', w: 22, k: 'kinesio' }] },
+      { t: 'Arme nach oben', d: 'Die beiden Arme mit leichtem Zug entlang der inneren und äußeren Beugemuskeln nach oben bis kurz unter die Gesäßfalte kleben. Enden ohne Zug.',
+        tape: [{ d: 'M150,104 C128,84 118,50 120,10', w: 15, k: 'kinesio' }, { d: 'M150,104 C172,84 182,50 180,10', w: 15, k: 'kinesio' }] },
+      { t: 'Querstreifen (optional)', d: 'Über der schmerzhaften Stelle einen Streifen mit etwa 50 % Zug quer kleben, Enden ohne Zug.',
+        tape: [{ d: 'M104,62 L196,62', w: 16, k: 'kinesio' }] },
+      { t: 'Anreiben', d: 'Aufrichten und gut anreiben.', tape: [] }
+    ]
+  },
+  {
+    id: 'fusssohle', joint: 'Fuß', title: 'Fußsohle entlasten', sub: 'Fersensporn / Plantarfaszie', body: 'foot', emoji: '👣',
+    kind: 'kinesio', level: 'Einfach', time: '5 Min.',
+    material: ['Kinesio-Tape 5 cm', 'Schere'],
+    when: 'Zur Unterstützung bei Schmerzen unter der Ferse und im Fußgewölbe, zum Beispiel bei gereizter Sehnenplatte (Plantarfaszie). Das Tape hält an der Sohle weniger lange und muss öfter erneuert werden.',
+    video: 'Plantarfasziitis Kinesio tapen Anleitung',
+    steps: [
+      { t: 'Vorbereitung', d: 'Einen Streifen von der Ferse bis zu den Zehengrundgelenken abmessen, vom vorderen Ende her vier- bis fünfmal einschneiden (Fächer für die Zehen). Zehen nach oben ziehen, so spannt sich die Fußsohle.', tape: [] },
+      { t: 'Basis an der Ferse', d: 'Die Basis ohne Zug an der Rückseite der Ferse kleben und unter die Ferse führen.',
+        tape: [{ d: 'M104,226 C98,246 108,254 132,254', w: 18, k: 'kinesio' }] },
+      { t: 'Entlang der Fußsohle', d: 'Mit leichtem Zug (etwa 25 %) die Fußsohle entlang bis zum Ballen kleben. Die Fächerstreifen ohne Zug zu den Zehengrundgelenken führen.',
+        tape: [{ d: 'M132,254 L244,254', w: 18, k: 'kinesio' }] },
+      { t: 'Querstreifen am Gewölbe', d: 'Einen kurzen Streifen mit mittlerem Zug quer unter das Fußgewölbe kleben, Enden ohne Zug an den Fußseiten.',
+        tape: [{ d: 'M182,212 L182,256', w: 16, k: 'kinesio' }] },
+      { t: 'Anreiben', d: 'Gut anreiben und eine Weile warten, bevor du Socken anziehst.', tape: [] }
     ]
   }
 ];

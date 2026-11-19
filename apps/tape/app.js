@@ -44,12 +44,17 @@ function preview(t) {
 
 /* ---------------- Ansichten ---------------- */
 let filter = 'Alle';
+let kindFilter = 'alle';
 function viewHome() {
-  const joints = ['Alle', ...new Set(techniques.map((t) => t.joint))];
-  const list = techniques.filter((t) => filter === 'Alle' || t.joint === filter);
+  const byKind = techniques.filter((t) => kindFilter === 'alle' || t.kind === kindFilter);
+  const joints = ['Alle', ...new Set(byKind.map((t) => t.joint))];
+  if (!joints.includes(filter)) filter = 'Alle';
+  const list = byKind.filter((t) => filter === 'Alle' || t.joint === filter);
+  const n = (k) => techniques.filter((t) => k === 'alle' || t.kind === k).length;
   return `<h1>Was möchtest du tapen?</h1>
     <p class="muted small">Wähle eine Technik für eine bebilderte Schritt-für-Schritt-Anleitung mit Videos.</p>
-    <div class="filters" role="group" aria-label="Gelenk">${joints.map((j) => `<button data-filter="${esc(j)}" aria-pressed="${filter === j}">${esc(j)}</button>`).join('')}</div>
+    <div class="seg" role="group" aria-label="Tape-Art">${[['alle', 'Alle'], ['rigid', 'Starres Tape'], ['kinesio', 'Kinesio-Tape']].map(([k, l]) => `<button data-kind="${k}" aria-pressed="${kindFilter === k}">${l} <small>${n(k)}</small></button>`).join('')}</div>
+    <div class="filters" role="group" aria-label="Körperstelle">${joints.map((j) => `<button data-filter="${esc(j)}" aria-pressed="${filter === j}">${esc(j)}</button>`).join('')}</div>
     <div class="grid">${list.map((t) => `<a class="tile" href="#/t/${t.id}">${preview(t)}
       <div class="tb"><h3>${t.emoji} ${esc(t.title)}</h3><p>${esc(t.sub)}</p><span class="badge ${t.kind}">${KIND[t.kind]}</span></div></a>`).join('')}</div>
     <div class="notice" style="margin-top:16px"><b>Wichtig:</b> Tapen ersetzt keine Untersuchung. Frische Verletzungen zuerst nach der PECH-Regel versorgen und ärztlich abklären lassen. <a href="#/grundlagen">Mehr in den Grundlagen</a></div>`;
@@ -131,6 +136,7 @@ view.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
   if (b.dataset.filter) { filter = b.dataset.filter; route(); }
+  else if (b.dataset.kind) { kindFilter = b.dataset.kind; route(); }
   else if (b.dataset.step !== undefined) goStep(+b.dataset.step);
 });
 
