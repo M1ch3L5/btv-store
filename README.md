@@ -53,6 +53,14 @@ damit installierte Apps die neuen Dateien laden.
 Die Fotos kommen von **Wikimedia Commons**, nur unter freien Lizenzen (CC0, gemeinfrei, CC BY, CC BY-SA).
 Urheber und Lizenz stehen unter jedem Bild und auf der Info-Seite.
 
+- **Mitgelieferte Fotos** (`img/`, von Hand geprüft) haben Vorrang und funktionieren sofort offline.
+- **Fehlende Fotos sucht die App selbst** im Browser über die Commons-API, mit denselben Suchbegriffen
+  (`tools/image_search.json`) und Lizenzfiltern. Der Fund wird gemerkt und vom Service Worker für offline gespeichert.
+  Passt ein automatisch gefundenes Foto nicht, zeigt „Anderes Foto zeigen“ das nächste passende.
+
+Mit dem Skript lassen sich weitere Fotos fest in die App übernehmen. Wikimedia drosselt Cloud- und Server-Adressen
+stark, daher das Skript am besten auf dem eigenen Rechner ausführen:
+
 ```bash
 cd apps/yoga
 python3 tools/fetch_images.py                        # fehlende Fotos laden
@@ -74,7 +82,9 @@ Danach `--only <id> --force` ausführen und in `sw.js` die Cache-Version erhöhe
 - 11 Klänge werden live im Browser erzeugt (`synth.js`, Web Audio API): Regen, Gewitter, Meer, Wind, Bach, Lagerfeuer, Vögel, Grillen, Klangschale, Klangteppich und braunes Rauschen. Dafür braucht es keine Audiodateien und keine Lizenzen.
 - Alle Klänge sind mischbar, jeweils mit eigener Lautstärke. Dazu kommen Stimmungen als Presets und ein Timer mit 30 Sekunden Ausblenden und optionalem Gong.
 - Eigene Audiodateien werden in IndexedDB gespeichert und bleiben auf dem Gerät.
-- Echte Aufnahmen und freie Musik von Wikimedia Commons (CC0, gemeinfrei, CC BY, CC BY-SA):
+- Echte Aufnahmen und freie Musik von Wikimedia Commons (CC0, gemeinfrei, CC BY, CC BY-SA): Mit Internetverbindung
+  sucht die App sie selbst (Suchbegriffe in `tools/sound_search.json`) und spielt die MP3-Fassung direkt von Wikimedia ab
+  (Kachel „Aufnahme · online“, Nachweise im Info-Dialog). Fest mitliefern lassen sie sich mit dem Skript:
 
 ```bash
 cd apps/relax

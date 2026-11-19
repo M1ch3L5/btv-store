@@ -36,8 +36,8 @@ window.APPS = [
     category: 'Gesundheit',
     icon: 'apps/yoga/icons/icon.svg',
     url: 'apps/yoga/',
-    version: '1.0',
-    size: '≈ 3 MB',
+    version: '1.1',
+    size: '≈ 1,5 MB',
     offline: true,
     color: '#4f7d6b',
     description:
@@ -83,18 +83,19 @@ window.APPS = [
     category: 'Gesundheit',
     icon: 'apps/relax/icons/icon.svg',
     url: 'apps/relax/',
-    version: '1.0',
+    version: '1.1',
     size: '≈ 60 KB',
     offline: true,
     color: '#5b6fd6',
     description:
       'Regen, Meeresrauschen, Lagerfeuer, Vogelgezwitscher, Klangschale und mehr: Mische Klänge nach deiner Stimmung und stelle einen Timer, der am Ende sanft ausblendet. ' +
-      'Die Klänge entstehen live in der App und funktionieren auch ohne Internet. Eigene Musikdateien kannst du ebenfalls hinzufügen.',
+      'Die Klänge entstehen live in der App und funktionieren auch ohne Internet. Mit Internetverbindung kommen echte Naturaufnahmen und freie Musik von Wikimedia Commons dazu. Eigene Musikdateien kannst du ebenfalls hinzufügen.',
     features: [
       '11 Natur- und Entspannungsklänge, beliebig mischbar',
       '7 Stimmungen wie Regennacht, Am Meer oder Meditation',
       'Timer von 5 Minuten bis 2 Stunden mit sanftem Ausblenden und Gong',
       'Eigene Lautstärke für jeden Klang',
+      'Echte Naturaufnahmen und freie Musik von Wikimedia Commons (online)',
       'Eigene Musikdateien hinzufügen (bleiben auf dem Gerät)',
       'Funktioniert offline'
     ]

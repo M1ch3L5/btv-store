@@ -214,3 +214,7 @@ main > * { min-width: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* „Anderes Foto“ unter automatisch gefundenen Fotos */
+.link { background: none; border: 0; padding: 6px 0 0; color: var(--muted, #888); text-decoration: underline; cursor: pointer; font: inherit; }
+.link.small { font-size: .8rem; }

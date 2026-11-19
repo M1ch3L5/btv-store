@@ -9,7 +9,10 @@
    ========================================================= */
 
 const SYN = self.SYNTHS;
-const CATALOG = self.SOUND_CATALOG || [];
+const LOCAL_CATALOG = self.SOUND_CATALOG || [];
+let REMOTE_SOUNDS = (() => { try { return JSON.parse(localStorage.getItem('relax.net')) || {}; } catch { return {}; } })();
+// Mitgelieferte Aufnahmen haben Vorrang, sonst die im Browser auf Wikimedia Commons gefundenen
+const catalog = () => [...LOCAL_CATALOG, ...Object.values(REMOTE_SOUNDS).filter((r) => r.url && !LOCAL_CATALOG.some((l) => l.id === r.id))];
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const FADE_SECS = 30;
@@ -41,7 +44,7 @@ let timer = { remaining: 0, endAt: 0, fading: false, tick: null };
 function channels() {
   const list = [];
   Object.entries(SYN).forEach(([id, s]) => list.push({ id: 'syn:' + id, name: s.name, icon: s.icon, group: s.group, kind: 'synth' }));
-  CATALOG.forEach((c) => list.push({ id: 'net:' + c.id, name: c.name, icon: c.icon || '🎧', group: c.group, kind: 'file', url: 'sounds/' + c.file, credit: c }));
+  catalog().forEach((c) => list.push({ id: 'net:' + c.id, name: c.name, icon: c.icon || '🎧', group: c.group, kind: 'file', url: c.url || 'sounds/' + c.file, remote: !!c.url, credit: c }));
   ownFiles.forEach((f) => list.push({ id: 'own:' + f.id, name: f.name, icon: '🎵', group: 'eigene', kind: 'file', url: f.url }));
   return list;
 }
@@ -72,12 +75,13 @@ function startChannel(id) {
     stop = SYN[id.slice(4)].start(ctx, gain);
   } else {
     const el = new Audio();
+    if (ch.remote) el.crossOrigin = 'anonymous'; // nötig, damit Wikimedia-Audio durch die Web-Audio-Kette läuft
     el.src = ch.url;
     el.loop = true;
     el.preload = 'auto';
     const src = ctx.createMediaElementSource(el);
     src.connect(gain);
-    el.play().catch(() => toast('Datei konnte nicht abgespielt werden'));
+    el.play().catch(() => toast(ch.remote && !navigator.onLine ? 'Diese Aufnahme braucht eine Internetverbindung' : 'Datei konnte nicht abgespielt werden'));
     stop = () => { el.pause(); el.removeAttribute('src'); el.load(); src.disconnect(); };
     active.set(id, { gain, stop, el });
     return;
@@ -227,7 +231,7 @@ function setVolume(id, v) {
 function tile(ch) {
   const on = prefs.mix.includes(ch.id);
   const vol = prefs.vol[ch.id] ?? 0.7;
-  const label = ch.kind === 'synth' ? 'erzeugt' : ch.id.startsWith('own:') ? 'eigene Datei' : 'Aufnahme';
+  const label = ch.kind === 'synth' ? 'erzeugt' : ch.id.startsWith('own:') ? 'eigene Datei' : ch.remote ? 'Aufnahme · online' : 'Aufnahme';
   return `<div class="tile ${on ? 'on' : ''}" data-id="${esc(ch.id)}">
     <button class="tile-hit" data-action="toggle" aria-pressed="${on}" aria-label="${esc(ch.name)} ${on ? 'ausschalten' : 'einschalten'}">
       <span class="tile-icon">${ch.icon}</span>
@@ -244,7 +248,7 @@ function render() {
   const natur = all.filter((c) => c.group === 'natur');
   const musik = all.filter((c) => c.group === 'musik');
   const eigene = all.filter((c) => c.group === 'eigene');
-  const netCount = CATALOG.length;
+  const netCount = catalog().length;
   $('presets').innerHTML = PRESETS.map((p, i) => {
     const on = JSON.stringify(Object.keys(p.mix).sort()) === JSON.stringify([...prefs.mix].sort());
     return `<button class="preset ${on ? 'on' : ''}" data-preset="${i}"><span>${p.icon}</span>${esc(p.name)}</button>`;
@@ -314,8 +318,9 @@ $('gongCheck').addEventListener('change', (e) => { prefs.gong = e.target.checked
 
 /* Info-Dialog */
 $('infoBtn').addEventListener('click', () => {
-  $('credits').innerHTML = CATALOG.length
-    ? CATALOG.map((c) => `<li><b>${esc(c.name)}</b>: <a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.title || 'Quelle')}</a> von ${esc(c.author || 'unbekannt')}, ${c.licenseUrl ? `<a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener">${esc(c.license)}</a>` : esc(c.license)}</li>`).join('')
+  const cat = catalog();
+  $('credits').innerHTML = cat.length
+    ? cat.map((c) => `<li><b>${esc(c.name)}</b>: <a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.title || 'Quelle')}</a> von ${esc(c.author || 'unbekannt')}, ${c.licenseUrl ? `<a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener">${esc(c.license)}</a>` : esc(c.license)}</li>`).join('')
     : '<li>Noch keine Aufnahmen aus dem Internet vorhanden.</li>';
   $('infoDlg').showModal();
 });
@@ -405,8 +410,71 @@ if (new URLSearchParams(location.search).has('install') && !isStandalone && isIO
 }
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 
+/* ---------------- Aufnahmen von Wikimedia Commons ----------------
+   Fehlt eine Aufnahme in sounds/catalog.js, sucht die App sie im Browser auf
+   Wikimedia Commons (nur CC0, gemeinfrei, CC BY, CC BY-SA) und spielt die
+   MP3-Fassung direkt von dort ab. Das Ergebnis wird 30 Tage gemerkt. */
+const COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
+const MIN_SECS = 45, MAX_SECS = 1200;
+function licenseOk(name) {
+  const n = (name || '').toLowerCase();
+  if (!n || /\b(nc|nd)\b|-nc|-nd/.test(n)) return false;
+  return n.startsWith('cc0') || n.includes('public domain') || n.startsWith('pd') || n.startsWith('cc by') || n.startsWith('cc-by');
+}
+const plainText = (s) => new DOMParser().parseFromString(s || '', 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
+async function commonsAudio(params) {
+  const q = new URLSearchParams({
+    origin: '*', action: 'query', format: 'json', prop: 'videoinfo',
+    viprop: 'url|size|mime|extmetadata|derivatives', viextmetadatafilter: 'LicenseShortName|LicenseUrl|Artist', ...params
+  });
+  const res = await fetch(COMMONS_API + '?' + q);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const data = await res.json();
+  return Object.values((data.query && data.query.pages) || {})
+    .sort((a, b) => (a.index || 0) - (b.index || 0))
+    .map((page) => {
+      const vi = (page.videoinfo || [{}])[0];
+      const m = vi.extmetadata || {};
+      const mp3 = vi.mime === 'audio/mpeg' ? vi.url
+        : ((vi.derivatives || []).find((d) => /mpeg/.test(d.type || '') || d.transcodekey === 'mp3') || {}).src;
+      const lic = (m.LicenseShortName || {}).value || '';
+      return {
+        title: page.title, url: mp3, source: vi.descriptionurl, duration: +vi.duration || 0,
+        license: lic, licenseUrl: (m.LicenseUrl || {}).value || '', author: plainText((m.Artist || {}).value), ok: licenseOk(lic)
+      };
+    });
+}
+async function findRemoteSounds() {
+  if (!navigator.onLine) return;
+  let cfg;
+  try { cfg = await fetch('tools/sound_search.json').then((r) => r.json()); } catch { return; }
+  const now = Date.now();
+  for (const [id, c] of Object.entries(cfg)) {
+    if (id.startsWith('_') || LOCAL_CATALOG.some((l) => l.id === id)) continue;
+    const known = REMOTE_SOUNDS[id];
+    if (known && known.checked > now - 30 * 864e5) continue;
+    const taken = new Set(Object.values(REMOTE_SOUNDS).filter((r) => r.id !== id).map((r) => r.title));
+    let hit = null;
+    try {
+      if (c.file) hit = (await commonsAudio({ titles: c.file })).find((x) => x.ok && x.url);
+      for (const term of c.terms) {
+        if (hit) break;
+        const list = await commonsAudio({ generator: 'search', gsrsearch: term + ' filetype:audio', gsrnamespace: 6, gsrlimit: 25 });
+        hit = list.find((x) => x.ok && x.url && x.duration >= MIN_SECS && x.duration <= MAX_SECS && !taken.has(x.title));
+      }
+    } catch { return; } // Wikimedia nicht erreichbar: beim nächsten Öffnen erneut versuchen
+    REMOTE_SOUNDS[id] = hit
+      ? { id, name: c.name, icon: c.icon, group: c.group, url: hit.url, title: hit.title.replace(/^File:/, ''), author: hit.author,
+          license: hit.license, licenseUrl: hit.licenseUrl, source: hit.source, duration: Math.round(hit.duration), checked: now }
+      : { id, checked: now };
+    try { localStorage.setItem('relax.net', JSON.stringify(REMOTE_SOUNDS)); } catch { /* egal */ }
+    render();
+  }
+}
+
 /* Gespeicherte Auswahl bereinigen (gelöschte Quellen) und starten */
 loadOwn().then(() => {
   prefs.mix = prefs.mix.filter((id) => channelById(id));
   render();
+  findRemoteSounds();
 });

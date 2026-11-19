@@ -53,24 +53,43 @@ function workoutSeconds(w) {
 const minutes = (s) => Math.max(1, Math.round(s / 60));
 const levelClass = (l) => ({ Einsteiger: 'lv1', Mittel: 'lv2', Fortgeschritten: 'lv3' }[l] || 'lv1');
 
-/* ---------------- Fotos ---------------- */
+/* ---------------- Fotos ----------------
+   1. Fotos, die mit der App ausgeliefert werden (img/credits.js).
+   2. Fehlt ein Foto, sucht die App es im Browser auf Wikimedia Commons
+      (nur freie Lizenzen: CC0, gemeinfrei, CC BY, CC BY-SA) und merkt sich
+      den Fund samt Bildnachweis. Der Service Worker speichert das Bild für offline. */
+const COMMONS_API = 'https://commons.wikimedia.org/w/api.php';
+const BAD_WORDS = /(drawing|illustration|diagram|icon|logo|svg|stamp|statue|sculpture|cartoon|clipart|poster|chart|sketch|relief|temple|painting|manuscript|book|page|cover|map)/i;
+let REMOTE = store('photos', {});
+let searchCfg = null;
+let photoQueue = [];
+let photoBusy = false;
+
+function creditOf(id) {
+  if (CREDITS[id]) return { ...CREDITS[id], url: 'img/' + CREDITS[id].file, local: true };
+  const r = REMOTE[id];
+  return r && r.url ? r : null;
+}
 function photoUrl(id) {
-  const c = CREDITS[id];
-  return c ? 'img/' + c.file : null;
+  const c = creditOf(id);
+  if (!c) queueMicrotask(() => ensurePhoto(id));
+  return c ? c.url : null;
 }
 function credit(id) {
-  const c = CREDITS[id];
+  const c = creditOf(id);
   if (!c) return '';
   const lic = c.licenseUrl ? `<a href="${esc(c.licenseUrl)}" target="_blank" rel="noopener">${esc(c.license)}</a>` : esc(c.license);
   return `Foto: <a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.author || 'Wikimedia Commons')}</a> · ${lic}`;
 }
-/* Bild mit Nachweis. Ohne Foto (noch nicht geladen) erscheint ein neutraler Platzhalter. */
-function photo(p, { cls = '', caption = true } = {}) {
+/* Bild mit Nachweis. Ohne Foto erscheint ein neutraler Platzhalter. */
+function photo(p, opts = {}) {
+  const { cls = '', caption = true } = opts;
   const url = photoUrl(p.id);
-  const ph = `<div class="ph"><span>🧘</span><small>Foto folgt</small></div>`;
-  if (!url) return `<figure class="photo missing ${cls}">${ph}</figure>`;
-  return `<figure class="photo ${cls}">
-    <img src="${esc(url)}" alt="${esc(p.name)} (${esc(p.sanskrit)})" loading="lazy"
+  const data = `data-photo="${p.id}" data-opts='${esc(JSON.stringify(opts))}'`;
+  const ph = `<div class="ph"><span>🧘</span><small>${navigator.onLine ? 'Foto wird gesucht …' : 'Foto folgt'}</small></div>`;
+  if (!url) return `<figure class="photo missing ${cls}" ${data}>${ph}</figure>`;
+  return `<figure class="photo ${cls}" ${data}>
+    <img src="${esc(url)}"${url.startsWith('http') ? ' crossorigin="anonymous"' : ''} alt="${esc(p.name)} (${esc(p.sanskrit)})" loading="lazy"
          onerror="this.parentNode.classList.add('missing')">
     ${ph}
     ${caption ? `<figcaption>${credit(p.id)}</figcaption>` : ''}
@@ -79,8 +98,103 @@ function photo(p, { cls = '', caption = true } = {}) {
 function thumb(p) {
   const url = photoUrl(p.id);
   return url
-    ? `<img class="thumb" src="${esc(url)}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'thumb thumb-ph',textContent:'🧘'}))">`
-    : `<span class="thumb thumb-ph">🧘</span>`;
+    ? `<img class="thumb" data-photo="${p.id}" data-kind="thumb" src="${esc(url)}"${url.startsWith('http') ? ' crossorigin="anonymous"' : ''} alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'thumb thumb-ph',textContent:'🧘'}))">`
+    : `<span class="thumb thumb-ph" data-photo="${p.id}" data-kind="thumb">🧘</span>`;
+}
+function refreshPhotos(id) {
+  document.querySelectorAll(`[data-photo="${id}"]`).forEach((el) => {
+    el.outerHTML = el.dataset.kind === 'thumb' ? thumb(POSE[id]) : photo(POSE[id], JSON.parse(el.dataset.opts || '{}'));
+  });
+  const other = $('otherPhoto');
+  if (other) other.hidden = !(REMOTE[id] && REMOTE[id].url && other.dataset.id === id);
+}
+
+function licenseOk(name) {
+  const n = (name || '').toLowerCase();
+  if (!n || /\b(nc|nd)\b|-nc|-nd/.test(n)) return false;
+  return n.startsWith('cc0') || n.includes('public domain') || n.startsWith('pd') || n.startsWith('cc by') || n.startsWith('cc-by');
+}
+const plainText = (s) => new DOMParser().parseFromString(s || '', 'text/html').body.textContent.replace(/\s+/g, ' ').trim();
+
+async function commons(params) {
+  const q = new URLSearchParams({
+    origin: '*', action: 'query', format: 'json', prop: 'imageinfo',
+    iiprop: 'url|size|mime|extmetadata', iiurlwidth: 960,
+    iiextmetadatafilter: 'LicenseShortName|LicenseUrl|Artist', ...params
+  });
+  const res = await fetch(COMMONS_API + '?' + q);
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  const data = await res.json();
+  return Object.values((data.query && data.query.pages) || {})
+    .sort((a, b) => (a.index || 0) - (b.index || 0))
+    .map((page) => {
+      const ii = (page.imageinfo || [{}])[0];
+      const m = ii.extmetadata || {};
+      const lic = (m.LicenseShortName || {}).value || '';
+      return {
+        title: page.title, url: ii.thumburl || ii.url, source: ii.descriptionurl,
+        license: lic, licenseUrl: (m.LicenseUrl || {}).value || '', author: plainText((m.Artist || {}).value),
+        width: ii.width || 0, height: ii.height || 0, mime: ii.mime || '', ok: licenseOk(lic)
+      };
+    });
+}
+
+async function findPhoto(id) {
+  searchCfg = searchCfg || await fetch('tools/image_search.json').then((r) => r.json());
+  const cfg = searchCfg[id];
+  if (!cfg) return null;
+  // Kein Foto doppelt verwenden und abgelehnte Fotos überspringen
+  const skip = new Set([
+    ...((REMOTE[id] && REMOTE[id].skip) || []),
+    ...Object.values(CREDITS).map((c) => c.title),
+    ...Object.entries(REMOTE).filter(([k, v]) => k !== id && v.title).map(([, v]) => v.title)
+  ]);
+  if (cfg.file && !skip.has(cfg.file)) {
+    const [c] = await commons({ titles: cfg.file });
+    if (c && c.ok && c.url) return c;
+  }
+  for (const term of cfg.terms) {
+    const list = await commons({ generator: 'search', gsrsearch: term + ' filetype:bitmap', gsrnamespace: 6, gsrlimit: 20 });
+    const c = list.find((c) => c.ok && c.url && ['image/jpeg', 'image/png'].includes(c.mime)
+      && c.width >= 700 && c.height >= 500 && !BAD_WORDS.test(c.title) && !skip.has(c.title));
+    if (c) return c;
+  }
+  return null;
+}
+
+function ensurePhoto(id) {
+  if (!navigator.onLine || creditOf(id) || photoQueue.includes(id)) return;
+  const r = REMOTE[id];
+  if (r && r.retryAt > Date.now()) return; // zuletzt nichts gefunden: erst morgen wieder suchen
+  photoQueue.push(id);
+  pumpPhotos();
+}
+async function pumpPhotos() {
+  if (photoBusy) return;
+  photoBusy = true;
+  while (photoQueue.length) {
+    const id = photoQueue.shift();
+    try {
+      const c = await findPhoto(id);
+      const skip = REMOTE[id] && REMOTE[id].skip;
+      REMOTE[id] = c
+        ? { title: c.title, url: c.url, author: c.author, license: c.license, licenseUrl: c.licenseUrl, source: c.source, skip }
+        : { retryAt: Date.now() + 864e5, skip };
+      persist('photos', REMOTE);
+      refreshPhotos(id);
+    } catch {
+      photoQueue = []; // offline oder Wikimedia nicht erreichbar: beim nächsten Öffnen erneut
+    }
+  }
+  photoBusy = false;
+}
+/* „Anderes Foto“: das aktuelle überspringen und das nächste passende suchen */
+function nextPhoto(id) {
+  const r = REMOTE[id];
+  if (!r || !r.url) return;
+  REMOTE[id] = { skip: [...(r.skip || []), r.title] };
+  persist('photos', REMOTE);
+  refreshPhotos(id);
 }
 
 /* ---------------- Übungsprotokoll / Serie ---------------- */
@@ -221,6 +335,7 @@ function viewPose(id) {
   return `
     <a class="back" href="javascript:history.back()">‹ Zurück</a>
     ${photo(p, { cls: 'big' })}
+    <button class="link small" id="otherPhoto" data-id="${p.id}" ${REMOTE[p.id] && REMOTE[p.id].url ? '' : 'hidden'}>Foto passt nicht? Anderes Foto zeigen</button>
     <h1>${esc(p.name)}</h1>
     <p class="sanskrit">${esc(p.sanskrit)}</p>
     <div class="chips">${chips(p)}</div>
@@ -242,7 +357,7 @@ function viewPose(id) {
 }
 
 function viewInfo() {
-  const credited = poses.filter((p) => CREDITS[p.id]);
+  const credited = poses.filter((p) => creditOf(p.id));
   return `
     <h1>Info</h1>
     <section class="card">
@@ -261,7 +376,7 @@ function viewInfo() {
     <section class="card">
       <h2>Bildnachweise</h2>
       ${credited.length
-        ? `<p class="muted small">Alle Fotos stammen von Wikimedia Commons und stehen unter freien Lizenzen.</p>
+        ? `<p class="muted small">Alle Fotos stammen von Wikimedia Commons und stehen unter freien Lizenzen. Fehlende Fotos sucht die App bei bestehender Internetverbindung direkt auf Wikimedia Commons; dein Gerät ruft dazu Wikimedia direkt auf, ohne Daten aus der App mitzuschicken.</p>
            <ul class="credits">${credited.map((p) => `<li><b>${esc(p.name)}</b> – ${credit(p.id)}</li>`).join('')}</ul>`
         : '<p class="muted">Die Fotos werden noch hinzugefügt.</p>'}
     </section>
@@ -287,6 +402,7 @@ function route() {
 window.addEventListener('hashchange', route);
 
 view.addEventListener('click', (e) => {
+  if (e.target.id === 'otherPhoto') { nextPhoto(e.target.dataset.id); return; }
   const t = e.target.closest('[data-practice],[data-workout],[data-filter]');
   if (!t) return;
   if (t.dataset.practice) {
