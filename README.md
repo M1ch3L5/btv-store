@@ -91,3 +91,13 @@ cd apps/relax
 python3 tools/fetch_sounds.py                     # Aufnahmen laden, Katalog + Nachweise schreiben
 python3 tools/fetch_sounds.py --candidates sea-real
 ```
+
+## Babyphasen (`apps/baby/`)
+
+- Einrichtung mit errechnetem Geburtstermin, dem ersten Tag der letzten Periode (Termin = + 280 Tage) oder direkt mit dem Geburtsdatum.
+- **Schwangerschaft:** aktuelle Woche als „SSW 22+3“, Fortschritt, Größenvergleich mit Länge und Gewicht, Entwicklung des Babys, Infos für die Mutter und eine abhakbare Liste mit Vorsorge- und Organisationshinweisen (Inhalte in `data.js`, Wochen 4 bis 41).
+- **Ultraschallbilder:** Mit Internetverbindung sucht die App ab der 6. Woche ein frei lizenziertes Beispielbild auf Wikimedia Commons, dessen Titel Ultraschall und genau diese Woche nennt (keine NC-/ND-Lizenzen), mit Bildnachweis und Knopf „anderes Bild“.
+- **Nach der Geburt:** 25 Monatsporträts (Bewegung, Sprache, Gefühle & Kontakt, Tipp), Wachstumsschübe, Phasen wie Schreiphase, Fremdeln, Trennungsangst und Autonomiephase sowie U-Untersuchungen und Impftermine auf einer Zeitleiste.
+- Für Frühgeborene lässt sich das korrigierte Alter (ab errechnetem Termin) verwenden.
+- Alle Angaben sind Durchschnittswerte und ersetzen keine Beratung durch Hebamme oder Arzt.
+

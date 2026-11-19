@@ -99,6 +99,31 @@ window.APPS = [
       'Eigene Musikdateien hinzufügen (bleiben auf dem Gerät)',
       'Funktioniert offline'
     ]
+  },
+  {
+    id: 'baby',
+    name: 'Babyphasen',
+    tagline: 'Schwangerschaft & die ersten 2 Jahre',
+    category: 'Familie',
+    icon: 'apps/baby/icons/icon.svg',
+    url: 'apps/baby/',
+    version: '1.0',
+    size: '≈ 80 KB',
+    offline: true,
+    color: '#3f8f8a',
+    description:
+      'Gib den errechneten Geburtstermin ein und erfahre jede Woche, wie groß dein Baby gerade ist, was sich entwickelt und was bei dir passiert. Dazu gibt es Hinweise zu Vorsorge und Organisatorischem und, mit Internet, Beispiel-Ultraschallbilder. ' +
+      'Nach der Geburt begleitet dich die App durch die ersten zwei Lebensjahre: Monat für Monat mit Entwicklung, Wachstumsschüben, Phasen wie Fremdeln oder Autonomiephase sowie Vorsorge- und Impfterminen.',
+    features: [
+      'Schwangerschaftswoche (SSW) mit Größenvergleich, Länge und Gewicht',
+      'Jede Woche neu: Entwicklung des Babys und Infos für dich',
+      'Vorsorge-Hinweise und Checkliste (Ultraschall, Mutterschutz, Kliniktasche …)',
+      'Beispiel-Ultraschallbilder von Wikimedia Commons (online)',
+      '25 Monatsporträts von der Geburt bis zum 2. Geburtstag',
+      'Wachstumsschübe, Phasen und U-Untersuchungen auf einer Zeitleiste',
+      'Korrigiertes Alter für Frühgeborene',
+      'Funktioniert offline, Daten bleiben auf dem Gerät'
+    ]
   }
   // Weitere Apps hier ergänzen …
 ];
