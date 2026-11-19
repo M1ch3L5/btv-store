@@ -133,3 +133,10 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - **Checkliste und Einkauf:** Vorschläge in fünf Bereichen (erweiterbar), Einkaufsliste mit Richtwerten pro Person und Stunde (`data.js`, `shopping`).
 - **Schauen:** nächste Folge, Fortschritt, Abhaken und Pausen-Timer nach dem eingestellten Rhythmus.
 
+## Tape-Anleitung (`apps/tape/`)
+
+- Acht Techniken in `data.js`: Sprunggelenk (starr, Außenband), Achillessehne, Knie/Kniescheibe, Handgelenk, Daumen (Skidaumen), Finger (Buddy-Taping), Schulter (Deltamuskel), Tennisarm. Jede mit Schritten, Material, Einsatzzweck und Videosuche.
+- **Bilder:** eigene schematische SVG-Zeichnungen (`bodies`); jeder Schritt fügt Streifen als SVG-Pfad hinzu. Der aktuelle Streifen wird hervorgehoben und „aufgeklebt“ animiert, frühere bleiben blass sichtbar. Dadurch keine Bildlizenzen und komplett offline.
+- **Videos:** Link zur YouTube-Suche je Technik statt fester Videos (die nicht geprüft werden können und offline gehen können).
+- Grundlagen mit PECH-Regel, Tape-Arten, Sicherheitsregeln, Warnzeichen für einen Arztbesuch und Abnehmen.
+

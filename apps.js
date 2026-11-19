@@ -220,6 +220,29 @@ window.APPS = [
       'Schau-Modus mit Fortschritt und Pausen-Timer',
       'Funktioniert nach dem Anlegen offline'
     ]
+  },
+  {
+    id: 'tape',
+    name: 'Tape-Anleitung',
+    tagline: 'Gelenke nach Sportverletzungen tapen',
+    category: 'Gesundheit',
+    icon: 'apps/tape/icons/icon.svg',
+    url: 'apps/tape/',
+    version: '1.0',
+    size: '≈ 50 KB',
+    offline: true,
+    color: '#0f6f6a',
+    description:
+      'Wähle das Gelenk und folge der bebilderten Schritt-für-Schritt-Anleitung: Jeder Schritt zeigt, wo der nächste Streifen hinkommt. ' +
+      'Acht Techniken für Sprunggelenk, Achillessehne, Knie, Handgelenk, Daumen, Finger, Schulter und Tennisarm, mit starrem Tape und Kinesio-Tape. Zu jeder Technik gibt es Videos, dazu Grundlagen und Warnzeichen.',
+    features: [
+      '8 Techniken mit bebilderten Schritten (Wischen oder Tippen zum Weiterblättern)',
+      'Aktueller Streifen hervorgehoben, bereits geklebte Streifen blass',
+      'Video-Link zu jeder Technik',
+      'Material, Einsatzzweck und Warnhinweise je Technik',
+      'Grundlagen: Tape-Arten, Regeln, Abnehmen, wann zum Arzt',
+      'Komplett offline nutzbar'
+    ]
   }
   // Weitere Apps hier ergänzen …
 ];
