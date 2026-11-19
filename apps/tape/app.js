@@ -18,14 +18,25 @@ const KIND = { rigid: 'Starres Tape', kinesio: 'Kinesio-Tape' };
    Zeigt die Körperstelle mit allen Streifen bis zum Schritt "upto".
    Streifen des aktuellen Schritts sind kräftig (und werden „aufgeklebt“),
    frühere blass. */
+const DEFS = `<defs>
+  <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
+  <filter id="tsh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.8"/></filter>
+</defs>`;
 function drawing(t, upto, { animate = false, small = false } = {}) {
   const strip = (p, cls) => {
     const edge = `var(--${p.k}-edge)`, core = `var(--${p.k})`;
     const hl = cls === 'tape-now' && !small
       ? `<path d="${p.d}" fill="none" stroke="var(--hl)" stroke-width="${p.w + 12}" stroke-opacity=".6" stroke-linejoin="round"/>` : '';
+    const anim = animate ? 'pathLength="1" style="--len:1;stroke-dasharray:1"' : '';
+    /* flacher Streifen: weicher Schatten, Kante, Fläche; Kinesio mit feiner Längsstruktur, starres Tape mit Gewebe-Kante */
+    const texture = p.k === 'kinesio'
+      ? `<path d="${p.d}" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="1" stroke-dasharray="6 4" stroke-linejoin="round"/>`
+      : `<path d="${p.d}" fill="none" stroke="var(--rigid-edge)" stroke-opacity=".18" stroke-width="${p.w - 4}" stroke-dasharray="1 2.5" stroke-linejoin="round"/>`;
     return `<g class="${cls}">${hl}
-      <path d="${p.d}" fill="none" stroke="${edge}" stroke-width="${p.w + 3}" stroke-linejoin="round"/>
-      <path class="core" d="${p.d}" fill="none" stroke="${core}" stroke-width="${p.w}" stroke-linejoin="round" ${animate ? 'pathLength="1" style="--len:1;stroke-dasharray:1"' : ''}/>
+      <path d="${p.d}" fill="none" stroke="#000" stroke-opacity=".2" stroke-width="${p.w + 1}" stroke-linejoin="round" transform="translate(1.2 2)" filter="url(#tsh)"/>
+      <path d="${p.d}" fill="none" stroke="${edge}" stroke-width="${p.w + 2}" stroke-linejoin="round"/>
+      <path class="core" d="${p.d}" fill="none" stroke="${core}" stroke-width="${p.w}" stroke-linejoin="round" ${anim}/>
+      ${small ? '' : texture}
     </g>`;
   };
   let out = '';
@@ -33,7 +44,7 @@ function drawing(t, upto, { animate = false, small = false } = {}) {
     if (i > upto) return;
     s.tape.forEach((p) => { out += strip(p, i === upto ? 'tape-now' : 'tape-prev'); });
   });
-  return `<svg viewBox="0 0 300 300" role="img" aria-label="${esc(t.title)}, Schritt ${upto + 1}">${bodies[t.body]}${out}</svg>`;
+  return `<svg viewBox="0 0 300 300" role="img" aria-label="${esc(t.title)}, Schritt ${upto + 1}">${DEFS}${bodies[t.body]}${out}</svg>`;
 }
 /* Für Vorschaubilder: alle Streifen kräftig */
 function preview(t) {

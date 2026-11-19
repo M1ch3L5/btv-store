@@ -139,7 +139,7 @@ python3 tools/fetch_sounds.py --candidates sea-real
   - Starres Tape: Sprunggelenk (Außenband), Handgelenk, Daumen (Skidaumen), Finger (Buddy-Taping).
   - Kinesio-Unterstützungstapes: Achillessehne, Kniescheibe, Knie-Seitenbänder, Sprunggelenk, Lymph-Tape bei Schwellung, unterer Rücken, Nacken, Schulter, Tennisarm, Wade, Oberschenkel hinten, Fußsohle.
 - Auf der Startseite filterbar nach Tape-Art (starr / Kinesio) und Körperstelle.
-- **Bilder:** eigene schematische SVG-Zeichnungen (`bodies`); jeder Schritt fügt Streifen als SVG-Pfad hinzu. Der aktuelle Streifen wird hervorgehoben und „aufgeklebt“ animiert, frühere bleiben blass sichtbar. Dadurch keine Bildlizenzen und komplett offline.
+- **Bilder:** eigene SVG-Zeichnungen (`bodies`) mit weicher Randschattierung (Hilfsfunktionen `shape`, `fine`, `glow`, `finger` in `data.js`), Knochenvorsprüngen, Sehnen, Muskelkonturen und Fingernägeln; jeder Schritt fügt Streifen als SVG-Pfad hinzu, gezeichnet mit Schatten und Tape-Struktur. Der aktuelle Streifen wird hervorgehoben und „aufgeklebt“ animiert, frühere bleiben blass sichtbar. Dadurch keine Bildlizenzen und komplett offline.
 - **Videos:** Link zur YouTube-Suche je Technik statt fester Videos (die nicht geprüft werden können und offline gehen können).
 - Grundlagen mit PECH-Regel, Tape-Arten, Sicherheitsregeln, Warnzeichen für einen Arztbesuch und Abnehmen.
 

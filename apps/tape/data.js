@@ -7,51 +7,100 @@
    ========================================================= */
 self.TAPE = {};
 
-const SKIN = 'fill="var(--skin)" stroke="var(--skin-line)" stroke-width="2.5" stroke-linejoin="round"';
+/* Bausteine für realistischere Zeichnungen:
+   shape(): Hautfläche mit weicher Schattierung am Rand (wirkt rund) und Kontur
+   fine():  feine Linie für Sehnen, Falten, Muskelkonturen
+   glow():  weicher heller Fleck für Knochenvorsprünge und Muskelbäuche
+   finger(): Finger mit Nagel und Gelenkfalten */
+const shape = (id, d) => `<clipPath id="c-${id}"><path d="${d}"/></clipPath>
+  <path d="${d}" fill="var(--skin)"/>
+  <g clip-path="url(#c-${id})"><path d="${d}" fill="none" stroke="var(--skin-shade)" stroke-width="26" opacity=".6" filter="url(#soft)"/></g>
+  <path d="${d}" fill="none" stroke="var(--skin-line)" stroke-width="2" stroke-linejoin="round"/>`;
+const fine = (d, o = 0.35, w = 1.6) => `<path d="${d}" fill="none" stroke="var(--skin-line)" stroke-width="${w}" opacity="${o}" stroke-linecap="round"/>`;
+const glow = (cx, cy, rx, ry, o = 0.7) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="var(--skin-light)" opacity="${o}" filter="url(#soft)"/>`;
+const finger = (id, cx, w, top, bottom) => {
+  const l = cx - w / 2, r = cx + w / 2, tl = cx - w * 0.43, tr = cx + w * 0.43;
+  const d = `M${l},${bottom} L${tl},${top + w * 0.55} C${tl},${top + w * 0.1} ${cx - w * 0.22},${top} ${cx},${top} C${cx + w * 0.22},${top} ${tr},${top + w * 0.1} ${tr},${top + w * 0.55} L${r},${bottom} Z`;
+  const len = bottom - top, dip = top + len * 0.28, pip = top + len * 0.55;
+  const crease = (y, o) => fine(`M${cx - w * 0.3},${y} C${cx - w * 0.1},${y + 3} ${cx + w * 0.1},${y + 3} ${cx + w * 0.3},${y}`, o, 1.3);
+  return shape(id, d) + glow(cx, pip, w * 0.32, 6, 0.6) +
+    `<rect x="${cx - w * 0.3}" y="${top + 4}" width="${w * 0.6}" height="${w * 0.72}" rx="${w * 0.24}" fill="var(--nail)" stroke="var(--skin-line)" stroke-width="1" opacity=".9"/>` +
+    crease(dip, 0.35) + crease(pip - 2, 0.4) + crease(pip + 2, 0.28);
+};
+
 self.TAPE.bodies = {
   /* Rechter Fuß mit Unterschenkel von außen (Zehen zeigen nach rechts) */
-  foot: `<path ${SKIN} d="M110,0 L170,0 C168,80 162,150 164,190 C180,205 230,222 272,238 C285,243 288,258 276,262 L120,262 C100,262 92,245 96,228 C100,210 112,195 116,180 C114,130 112,70 110,0 Z"/>
-    <circle cx="140" cy="190" r="9" fill="none" stroke="var(--skin-line)" stroke-width="2" opacity=".7"/>
-    <text x="140" y="294" text-anchor="middle" class="lbl">Außenknöchel</text><path d="M140,282 L140,202" class="lbl-line"/>`,
+  foot: shape('foot', 'M100,0 L172,0 C171,45 168,100 166,145 C165,168 166,184 170,196 C188,206 214,216 238,225 C254,231 266,235 276,239 C286,243 291,249 288,256 C285,262 274,264 262,263 C230,263 170,264 124,264 C106,264 95,256 93,242 C91,226 97,212 106,200 C110,192 111,182 110,168 C109,140 106,110 103,80 C101,50 100,25 100,0 Z') +
+    glow(140, 188, 12, 13, 0.85) + fine('M128,201 C136,207 147,207 154,199', 0.35) + fine('M130,180 C136,174 146,174 151,182', 0.25) +
+    glow(122, 160, 5, 30, 0.6) + fine('M114,118 C117,150 118,176 112,198', 0.3) +
+    glow(110, 238, 13, 14, 0.6) + glow(198, 252, 12, 6, 0.6) + fine('M182,262 C190,256 206,256 214,262', 0.25) +
+    fine('M176,204 C200,214 230,226 262,238', 0.18) + fine('M178,213 C205,223 232,233 258,245', 0.14) +
+    fine('M106,40 C118,70 122,95 118,120', 0.18) + fine('M160,12 C158,70 158,120 160,160', 0.14) +
+    fine('M262,241 C266,248 266,256 262,262', 0.35) + fine('M272,243 C276,250 276,257 273,262', 0.3) +
+    `<path d="M278,244 C284,243 288,248 285,252 C281,253 278,250 278,244 Z" fill="var(--nail)" stroke="var(--skin-line)" stroke-width="1"/>` +
+    `<text x="140" y="294" text-anchor="middle" class="lbl">Außenknöchel</text><path d="M140,282 L140,202" class="lbl-line"/>`,
+
   /* Rechtes Knie von vorn */
-  knee: `<path ${SKIN} d="M92,0 L208,0 C206,60 204,110 202,140 C201,165 194,185 190,205 C188,240 188,270 190,300 L110,300 C112,270 112,240 110,205 C106,185 99,165 98,140 C96,110 94,60 92,0 Z"/>
-    <ellipse cx="150" cy="150" rx="26" ry="32" fill="none" stroke="var(--skin-line)" stroke-width="2" opacity=".8"/>
-    <text x="250" y="154" text-anchor="middle" class="lbl">Kniescheibe</text><path d="M226,150 L178,150" class="lbl-line"/>`,
+  knee: shape('knee', 'M90,0 L210,0 C209,45 207,90 204,122 C202,146 200,164 196,178 C194,190 197,206 196,226 C195,252 192,278 190,300 L112,300 C110,278 106,252 104,226 C103,206 104,192 100,180 C92,166 88,148 89,126 C90,92 90,45 90,0 Z') +
+    glow(108, 120, 13, 20, 0.6) + fine('M96,94 C104,118 118,128 130,124', 0.35) + fine('M204,60 C196,96 186,116 174,124', 0.25) +
+    glow(150, 104, 11, 16, 0.5) + glow(150, 148, 22, 26, 0.85) +
+    fine('M150,118 C168,118 178,134 176,152 C174,168 162,182 150,184 C138,182 126,168 124,152 C122,134 132,118 150,118 Z', 0.45, 1.8) +
+    fine('M143,185 C144,193 145,200 146,206', 0.3) + fine('M157,185 C156,193 155,200 154,206', 0.3) +
+    glow(150, 210, 9, 7, 0.7) + fine('M142,214 C146,218 154,218 158,214', 0.3) +
+    fine('M101,180 C108,186 116,188 122,186', 0.3) + fine('M196,180 C190,186 182,188 176,186', 0.3) + glow(192, 200, 6, 8, 0.55) +
+    fine('M152,224 C151,250 150,275 150,300', 0.2) + fine('M106,216 C110,240 112,262 114,290', 0.14) +
+    `<text x="250" y="154" text-anchor="middle" class="lbl">Kniescheibe</text><path d="M226,150 L178,150" class="lbl-line"/>`,
+
   /* Rechte Hand von oben (Handrücken), Finger nach oben */
-  hand: `<g ${SKIN}>
-      <rect x="102" y="40" width="23" height="110" rx="11"/>
-      <rect x="128" y="24" width="23" height="126" rx="11"/>
-      <rect x="154" y="34" width="23" height="116" rx="11"/>
-      <rect x="180" y="64" width="20" height="90" rx="10"/>
-      <rect x="62" y="122" width="26" height="92" rx="13" transform="rotate(-38 75 168)"/>
-      <path d="M112,300 L114,232 C104,215 98,190 100,160 C100,140 104,130 112,126 L192,126 C200,132 202,145 201,165 C200,195 196,215 186,232 L188,300 Z"/>
-    </g>
-    <g stroke="var(--skin-line)" stroke-width="1.5" opacity=".45" fill="none">
-      <path d="M106,92 h15 M132,90 h15 M158,95 h15 M184,104 h12 M106,62 h15 M132,55 h15 M158,62 h15"/>
-      <path d="M113,232 C135,238 165,238 187,232"/>
-    </g>`,
+  hand: finger('f1', 113.5, 23, 40, 150) + finger('f2', 139.5, 23, 24, 150) + finger('f3', 165.5, 23, 34, 150) + finger('f4', 190, 20, 64, 154) +
+    `<g transform="rotate(-38 75 168)">${finger('f0', 75, 26, 122, 214)}</g>` +
+    shape('palm', 'M112,300 L114,232 C104,214 98,190 99,162 C100,146 103,134 110,128 C122,124 182,124 192,128 C200,134 203,148 202,166 C201,196 196,216 186,232 L188,300 Z') +
+    glow(113, 134, 8, 6, 0.8) + glow(139, 132, 8, 6, 0.8) + glow(165, 133, 8, 6, 0.8) + glow(190, 138, 7, 6, 0.8) +
+    fine('M113,140 C120,180 134,210 142,232', 0.18) + fine('M139,138 C141,180 145,210 148,232', 0.18) +
+    fine('M165,139 C162,180 157,210 155,232', 0.18) + fine('M190,143 C182,180 168,210 160,232', 0.18) +
+    fine('M113,232 C135,238 165,238 187,232', 0.4) + glow(186, 250, 7, 8, 0.7) + fine('M112,262 C116,280 116,292 114,300', 0.12),
+
   /* Rechte Schulter und Oberarm von außen */
-  shoulder: `<path ${SKIN} d="M0,74 C40,52 90,44 132,50 L132,300 L0,300 Z"/>
-    <path d="M60,60 C70,90 72,120 66,150" fill="none" stroke="var(--skin-line)" stroke-width="1.5" opacity=".4"/>
-    <path ${SKIN} d="M116,62 C150,36 202,50 207,92 C211,122 204,150 196,176 C192,216 190,256 188,300 L118,300 C116,256 112,212 108,176 C100,140 100,96 116,62 Z"/>
-    <path d="M108,92 C118,70 182,66 198,98 C190,130 170,170 152,198 C134,170 114,130 108,92 Z" fill="none" stroke="var(--skin-line)" stroke-width="1.8" stroke-dasharray="5 4" opacity=".7"/>
-    <text x="250" y="130" text-anchor="middle" class="lbl">Deltamuskel</text><path d="M228,128 L190,128" class="lbl-line"/>`,
+  shoulder: shape('torso', 'M0,22 C22,24 44,32 64,42 C86,52 108,54 128,54 L136,300 L0,300 Z') +
+    fine('M60,62 C70,92 72,122 66,152', 0.2) + fine('M104,176 C80,186 50,192 20,190', 0.2) +
+    shape('arm', 'M114,64 C140,36 196,40 208,86 C214,112 208,140 200,166 C196,188 196,214 194,240 C192,262 190,282 190,300 L118,300 C116,280 114,258 112,236 C108,210 104,184 104,160 C102,130 100,96 114,64 Z') +
+    glow(154, 112, 34, 42, 0.7) + glow(150, 54, 15, 6, 0.8) +
+    fine('M108,98 C118,132 136,172 152,200 C168,174 188,138 202,106', 0.38, 1.8) +
+    fine('M154,62 C152,100 152,150 152,196', 0.16) +
+    fine('M192,206 C188,236 188,262 190,292', 0.2) + fine('M118,212 C118,240 120,262 122,292', 0.2) +
+    `<text x="250" y="130" text-anchor="middle" class="lbl">Deltamuskel</text><path d="M228,128 L190,128" class="lbl-line"/>`,
+
   /* Rücken von hinten mit Nacken */
-  back: `<path ${SKIN} d="M128,0 L172,0 C172,20 174,36 180,46 C210,52 250,56 262,74 C270,100 262,130 250,150 C240,170 226,190 222,215 C224,245 232,270 236,300 L64,300 C68,270 76,245 78,215 C74,190 60,170 50,150 C38,130 30,100 38,74 C50,56 90,52 120,46 C126,36 128,20 128,0 Z"/>
-    <path d="M150,22 L150,292" stroke="var(--skin-line)" stroke-width="2" stroke-dasharray="3 6" opacity=".7"/>
-    <path d="M92,86 C110,80 124,92 124,120 C122,146 108,160 92,156 M208,86 C190,80 176,92 176,120 C178,146 192,160 208,156" fill="none" stroke="var(--skin-line)" stroke-width="1.5" opacity=".45"/>
-    <text x="252" y="252" text-anchor="middle" class="lbl">Wirbelsäule</text><path d="M232,248 L156,248" class="lbl-line"/>`,
+  back: shape('back', 'M128,0 L172,0 C172,18 175,32 182,42 C200,52 236,56 256,70 C270,82 274,104 268,128 C264,146 256,160 250,172 C242,190 228,204 224,222 C224,246 232,272 238,300 L62,300 C68,272 76,246 76,222 C72,204 58,190 50,172 C44,160 36,146 32,128 C26,104 30,82 44,70 C64,56 100,52 118,42 C125,32 128,18 128,0 Z') +
+    glow(134, 236, 11, 56, 0.6) + glow(166, 236, 11, 56, 0.6) + fine('M150,36 L150,296', 0.38, 2) +
+    fine('M128,40 C126,70 136,100 150,140 C164,100 174,70 172,40', 0.2) +
+    fine('M96,88 C112,84 126,94 126,118 C124,142 112,158 98,160 C92,140 90,110 96,88 Z', 0.32) + glow(108, 120, 12, 24, 0.55) +
+    fine('M204,88 C188,84 174,94 174,118 C176,142 188,158 202,160 C208,140 210,110 204,88 Z', 0.32) + glow(192, 120, 12, 24, 0.55) +
+    glow(58, 96, 16, 22, 0.55) + glow(242, 96, 16, 22, 0.55) +
+    fine('M60,176 C72,200 80,214 82,226', 0.2) + fine('M240,176 C228,200 220,214 218,226', 0.2) +
+    fine('M127,276 C130,280 134,280 137,276', 0.35) + fine('M163,276 C166,280 170,280 173,276', 0.35) +
+    `<text x="252" y="252" text-anchor="middle" class="lbl">Wirbelsäule</text><path d="M232,248 L156,248" class="lbl-line"/>`,
+
   /* Rechtes Bein von hinten (Oberschenkel, Kniekehle, Wade) */
-  legback: `<path ${SKIN} d="M94,0 L206,0 C206,50 204,105 198,150 C204,175 202,210 192,240 C184,262 176,278 172,300 L128,300 C124,278 116,262 108,240 C98,210 96,175 102,150 C96,105 94,50 94,0 Z"/>
-    <path d="M110,150 C130,158 170,158 190,150" fill="none" stroke="var(--skin-line)" stroke-width="1.8" opacity=".6"/>
-    <path d="M150,170 C148,200 148,225 150,248" fill="none" stroke="var(--skin-line)" stroke-width="1.4" opacity=".35"/>
-    <text x="250" y="154" text-anchor="middle" class="lbl">Kniekehle</text><path d="M228,151 L196,151" class="lbl-line"/>
-    <text x="250" y="210" text-anchor="middle" class="lbl">Wade</text><path d="M234,207 L200,207" class="lbl-line"/>`,
+  legback: shape('legback', 'M92,0 L208,0 C208,48 206,100 200,146 C206,170 206,204 196,236 C188,258 178,276 174,300 L126,300 C122,276 112,258 104,236 C94,204 94,170 100,146 C94,100 92,48 92,0 Z') +
+    glow(124, 60, 18, 50, 0.5) + glow(176, 60, 18, 50, 0.5) + fine('M150,8 C148,60 148,110 150,140', 0.2) +
+    fine('M112,120 C114,134 116,142 118,150', 0.3) + fine('M188,120 C186,134 184,142 182,150', 0.3) +
+    fine('M108,150 C130,158 170,158 192,150', 0.45, 1.8) +
+    glow(126, 198, 15, 30, 0.75) + glow(175, 192, 13, 26, 0.75) +
+    fine('M108,172 C112,206 124,232 146,248', 0.3) + fine('M192,168 C190,200 178,224 156,240', 0.3) +
+    fine('M150,170 C148,200 148,225 150,246', 0.2) +
+    fine('M145,252 C146,270 147,286 147,300', 0.25) + fine('M155,252 C154,270 153,286 153,300', 0.25) +
+    `<text x="250" y="154" text-anchor="middle" class="lbl">Kniekehle</text><path d="M228,151 L196,151" class="lbl-line"/>` +
+    `<text x="250" y="210" text-anchor="middle" class="lbl">Wade</text><path d="M234,207 L200,207" class="lbl-line"/>`,
+
   /* Rechter Unterarm von oben (Ellenbogen links, Hand rechts) */
-  forearm: `<path ${SKIN} d="M10,108 C30,100 50,104 62,110 C110,112 170,122 230,132 C250,128 275,126 292,132 L292,172 C275,178 250,176 230,172 C170,180 110,190 62,192 C45,198 25,196 10,190 Z"/>
-    <circle cx="56" cy="118" r="8" fill="none" stroke="var(--skin-line)" stroke-width="2" opacity=".8"/>
-    <text x="14" y="76" class="lbl">äußerer Ellenbogenknochen</text><path d="M56,82 L56,108" class="lbl-line"/>
-    <text x="262" y="214" text-anchor="middle" class="lbl">Handgelenk</text>`
+  forearm: shape('forearm', 'M8,104 C24,94 46,98 60,108 C104,108 156,116 222,126 C236,124 252,122 266,124 C278,122 290,124 296,128 L296,176 C288,180 278,180 266,178 C252,182 236,180 222,176 C160,182 106,192 60,194 C42,200 22,198 8,190 Z') +
+    glow(56, 118, 9, 8, 0.85) + fine('M48,116 C52,110 60,110 64,116', 0.3) + glow(24, 150, 10, 16, 0.6) +
+    glow(104, 132, 42, 12, 0.6) + fine('M70,128 C110,128 160,134 210,140', 0.18) + fine('M70,172 C110,172 160,166 210,162', 0.16) +
+    glow(224, 170, 6, 6, 0.75) + fine('M226,130 C223,148 223,160 226,176', 0.32) +
+    fine('M236,140 L294,136', 0.15) + fine('M236,152 L294,150', 0.15) + fine('M236,164 L294,164', 0.15) +
+    `<text x="14" y="76" class="lbl">äußerer Ellenbogenknochen</text><path d="M56,82 L56,108" class="lbl-line"/>` +
+    `<text x="262" y="214" text-anchor="middle" class="lbl">Handgelenk</text>`
 };
 
 self.TAPE.techniques = [
