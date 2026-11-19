@@ -110,3 +110,10 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - **Rechtliches:** Für Fahrzeugführer ist die Nutzung während der Fahrt in Deutschland verboten (§ 23 Abs. 1c StVO). Die App verlangt vor jedem Start die Bestätigung, dass man nicht selbst fährt.
 - Kartenbibliothek Leaflet 1.9.4 liegt in `vendor/leaflet/` (BSD-2-Lizenz), Kartenkacheln von tile.openstreetmap.org.
 
+## Mutmacher (`apps/mutmacher/`)
+
+- 373 selbst geschriebene Aufmunterungssprüche in `sprueche.js` (gemischte Reihenfolge, zum Lesen auch in `tools/sprueche-liste.md`). Ab dem Startdatum kommt jeden Tag der nächste Spruch, damit wiederholt sich innerhalb von 373 Tagen keiner.
+- Der neue Spruch erscheint ab der gewählten Uhrzeit (am ersten Tag sofort), vorher sieht man den von gestern und einen Countdown.
+- **Pünktliche Erinnerung:** Eine Web-App ohne Server kann keine Benachrichtigung zu einer festen Uhrzeit garantieren. Deshalb erzeugt die App eine Kalenderdatei (`.ics`) mit einem Termin plus Erinnerung pro Tag für alle 373 Tage. Zusätzlich: Benachrichtigung, wenn die App zur Uhrzeit offen ist, und per Periodic Background Sync (Chrome/Android, installierte App) gelegentlich im Hintergrund.
+- Favoriten, Sammlung der bisherigen Sprüche, Teilen über das Teilen-Menü des Handys.
+

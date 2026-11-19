@@ -149,6 +149,29 @@ window.APPS = [
       'Funktioniert offline, Standort bleibt auf dem Gerät',
       'Daten: OpenStreetMap-Mitwirkende (ODbL), nur feste Anlagen, keine mobilen Blitzer'
     ]
+  },
+  {
+    id: 'mutmacher',
+    name: 'Mutmacher',
+    tagline: 'Jeden Tag ein neuer Aufmunterungsspruch',
+    category: 'Gesundheit',
+    icon: 'apps/mutmacher/icons/icon.svg',
+    url: 'apps/mutmacher/',
+    version: '1.0',
+    size: '≈ 60 KB',
+    offline: true,
+    color: '#e8743b',
+    description:
+      'Wähle eine Uhrzeit, und ab dann wartet jeden Tag ein neuer Aufmunterungsspruch auf dich. 373 Sprüche, keiner wiederholt sich innerhalb eines Jahres. ' +
+      'Für eine pünktliche Erinnerung lädst du alle Sprüche als Kalenderdatei herunter: Jeder Tag bekommt einen Termin mit Erinnerung zu deiner Uhrzeit. Zusätzlich gibt es Benachrichtigungen, Favoriten und eine Sammlung aller bisherigen Sprüche.',
+    features: [
+      '373 eigene Sprüche, ein ganzes Jahr ohne Wiederholung',
+      'Neuer Spruch täglich zur selbst gewählten Uhrzeit',
+      'Kalenderdatei mit Erinnerungen, zuverlässig auf iPhone und Android',
+      'Benachrichtigungen (wenn der Browser es unterstützt)',
+      'Favoriten, Sammlung und Teilen',
+      'Funktioniert offline, Daten bleiben auf dem Gerät'
+    ]
   }
   // Weitere Apps hier ergänzen …
 ];

@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffcf7a"/>
+      <stop offset="1" stop-color="#f0844c"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <g stroke="#fff" stroke-width="22" stroke-linecap="round" opacity=".9">
+    <path d="M256 70v52M256 390v52M70 256h52M390 256h52M124 124l37 37M351 351l37 37M124 388l37-37M351 161l37-37"/>
+  </g>
+  <!-- Sprechblase mit Herz -->
+  <path d="M256 160c-70 0-118 40-118 92 0 30 16 56 42 73l-10 46 46-28c12 3 26 5 40 5 70 0 118-40 118-96s-48-92-118-92z" fill="#fff"/>
+  <path d="M256 296c-30-20-54-38-54-62 0-16 12-28 28-28 11 0 20 6 26 15 6-9 15-15 26-15 16 0 28 12 28 28 0 24-24 42-54 62z" fill="#f0844c"/>
+</svg>

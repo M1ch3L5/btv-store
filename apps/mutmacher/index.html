@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mutmacher</title>
+  <meta name="description" content="Jeden Tag zur gewünschten Uhrzeit ein neuer Aufmunterungsspruch – ein ganzes Jahr ohne Wiederholung.">
+  <meta name="theme-color" content="#f29e4c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Mutmacher">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/"><img src="icons/icon.svg" alt="" width="30" height="30"><span>Mutmacher</span></a>
+  </header>
+  <main id="view"></main>
+  <nav class="tabbar" aria-label="Hauptnavigation" hidden>
+    <a href="#/" data-tab=""><span aria-hidden="true">☀️</span>Heute</a>
+    <a href="#/sammlung" data-tab="sammlung"><span aria-hidden="true">📖</span>Sammlung</a>
+    <a href="#/einstellungen" data-tab="einstellungen"><span aria-hidden="true">⏰</span>Einstellungen</a>
+  </nav>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="sprueche.js"></script>
+  <script src="store.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
