@@ -19,6 +19,7 @@ import re
 import ssl
 import sys
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -39,16 +40,23 @@ def get(url, params=None, binary=False):
         url += '?' + urllib.parse.urlencode(params)
     # Vorschaubilder liegen auch unter upload.wikimedia.org (thumb.wikimedia.org ist oft nicht erreichbar)
     url = url.replace('://thumb.wikimedia.org/', '://upload.wikimedia.org/')
-    for attempt in range(4):
+    for attempt in range(5):
         try:
             req = urllib.request.Request(url, headers={'User-Agent': UA})
             with urllib.request.urlopen(req, context=CTX, timeout=60) as r:
                 data = r.read()
                 return data if binary else json.loads(data)
-        except Exception:  # noqa: BLE001
-            if attempt == 3:
+        except urllib.error.HTTPError as e:
+            if e.code != 429 or attempt == 4:
                 raise
-            time.sleep(10 * (attempt + 1))  # Wikimedia bremst bei zu vielen Anfragen
+            # Wikimedia bremst: die verlangte Wartezeit einhalten (mindestens 60 s)
+            wait = max(60, int(e.headers.get('Retry-After') or 0))
+            print(f'  … Wikimedia bittet um eine Pause, warte {wait} s', flush=True)
+            time.sleep(wait)
+        except Exception:  # noqa: BLE001
+            if attempt == 4:
+                raise
+            time.sleep(10 * (attempt + 1))
 
 
 def license_ok(name):
@@ -172,7 +180,7 @@ def main():
                         'duration': round(c['duration'])}
         print(f'  ✓ {c["title"]} ({c["duration"]:.0f}s, {c["license"]}, {c["author"][:40]})')
         save_catalog(list(catalog.values()))
-        time.sleep(4)
+        time.sleep(20)
 
     save_catalog(list(catalog.values()))
     print(f'\nFertig. {len(catalog)} Aufnahmen im Katalog.')

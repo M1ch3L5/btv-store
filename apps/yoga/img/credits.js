@@ -23,5 +23,21 @@ self.CREDITS = {
     "license": "Public domain",
     "licenseUrl": "",
     "source": "https://commons.wikimedia.org/wiki/File:Yoga_at_Your_Park_-_Bitilasana.jpg"
+  },
+  "navasana": {
+    "file": "navasana.jpg",
+    "title": "File:Paripurna-Navasana Yoga-Asana Nina-Mel.jpg",
+    "author": "Kennguru",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+    "source": "https://commons.wikimedia.org/wiki/File:Paripurna-Navasana_Yoga-Asana_Nina-Mel.jpg"
+  },
+  "urdhva-mukha-svanasana": {
+    "file": "urdhva-mukha-svanasana.jpg",
+    "title": "File:7urdhva mukha shvanasana.JPG",
+    "author": "Joseph RENGER",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+    "source": "https://commons.wikimedia.org/wiki/File:7urdhva_mukha_shvanasana.JPG"
   }
 };
