@@ -315,6 +315,31 @@ window.APPS = [
       'Player zeigt immer die aktuelle Übung, mit Timer, Signalton und Sprachansage',
       'Trainingsserie und Statistik, funktioniert offline'
     ]
+  },
+  {
+    id: 'studikalender',
+    name: 'Studi-Kalender',
+    tagline: 'Vorlesungen, Training & Spiele in einem Kalender',
+    category: 'Planung',
+    icon: 'apps/studikalender/icons/icon.svg',
+    url: 'apps/studikalender/',
+    version: '1.0',
+    size: '≈ 90 KB',
+    offline: true,
+    color: '#3b6fd8',
+    description:
+      'Der Kalender fürs Studium: Trag Vorlesungen, Training, Spiele, Prüfungen, Lerngruppen und Job ein oder abonniere vorhandene Kalender wie deinen Uni-Stundenplan oder den Spielplan deiner Liga. ' +
+      'Dein Wochenende legst du selbst fest (Standard Donnerstag bis Sonntag). Vorlesungen laufen nur in der Vorlesungszeit, Überschneidungen werden angezeigt, und mit dem Export landen alle Termine samt Erinnerung im Handy-Kalender.',
+    features: [
+      '7 Termin-Arten mit passenden Feldern (Raum, Gegner, Treffzeit …)',
+      'Wöchentliche oder 14-tägliche Termine, einzelne Termine ausfallen lassen',
+      'Kalender-Abos (.ics/webcal) mit automatischer Aktualisierung, .ics-Import',
+      'Wochenende frei wählbar, Standard Do–So, farbig hervorgehoben',
+      'Ansichten: Heute & Demnächst, Woche (Stundenplan), Tag, Monat',
+      'Semester mit vorlesungsfreier Zeit, Warnung bei Überschneidungen',
+      'Export als .ics mit Erinnerung, bei Spielen zur Treffzeit',
+      'Funktioniert offline, Daten bleiben auf dem Gerät'
+    ]
   }
   // Weitere Apps hier ergänzen …
 ];

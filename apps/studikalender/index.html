@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Studi-Kalender</title>
+  <meta name="description" content="Kalender für Studierende: Vorlesungen, Training und Spiele, manuell oder per Kalender-Abo, mit frei wählbarem Wochenende.">
+  <meta name="theme-color" content="#3b6fd8">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Studi-Kalender">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/"><img src="icons/icon.svg" alt="" width="30" height="30"><span>Studi-Kalender</span></a>
+  </header>
+  <main id="view"></main>
+  <button id="fab" class="fab" aria-label="Neuer Termin">＋</button>
+  <nav class="tabbar" aria-label="Hauptnavigation">
+    <a href="#/" data-tab="heute"><span aria-hidden="true">📋</span>Heute</a>
+    <a href="#/woche" data-tab="woche"><span aria-hidden="true">🗓️</span>Woche</a>
+    <a href="#/monat" data-tab="monat"><span aria-hidden="true">📅</span>Monat</a>
+    <a href="#/abos" data-tab="abos"><span aria-hidden="true">🔗</span>Abos</a>
+    <a href="#/einstellungen" data-tab="mehr"><span aria-hidden="true">⚙️</span>Einstellungen</a>
+  </nav>
+  <dialog id="dlg"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="ics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

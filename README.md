@@ -166,3 +166,14 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - **Workout des Tages** (`buildDaily` in `app.js`): fester Zufallsstartwert aus dem Datum, Reihenfolge Mobilisation Rumpf → Mobilisation Beine → Stabilisation Rumpf/Beine im Wechsel, höchstens 300 Sekunden inklusive 5 s Vorbereitung je Übung/Seite; Restzeit wird auf die Stabilisationsübungen verteilt (bis 45 s). Anspruchsvolle Übungen (Level 3) nur in eigenen Workouts.
 - **Eigene Workouts** aus allen Übungen, das Tagesworkout lässt sich als Vorlage kopieren.
 
+## Studi-Kalender (`apps/studikalender/`)
+
+- **Termin-Arten:** Vorlesung, Training, Spiel, Prüfung, Lerngruppe, Job, Sonstiges, jeweils mit eigenen Feldern (`TYPES` in `app.js`). Einmalig, wöchentlich oder alle 2 Wochen, mit Enddatum, Ausfallterminen und Option „nur in der Vorlesungszeit“.
+- **Semester:** Vorlesungszeit und vorlesungsfreie Zeiten; gebundene Serien fallen außerhalb automatisch aus.
+- **Wochenende:** beliebige Wochentage wählbar (Standard Do–So), farbig hervorgehoben in allen Ansichten.
+- **Ansichten:** Heute & Demnächst (3 Wochen), Woche als Stundenplan-Raster (überlappende Termine nebeneinander, aktuelle Uhrzeit), Tag, Monat (vorlesungsfreie Tage schraffiert).
+- **Überschneidungen:** werden beim Speichern (nächste 120 Tage) und in allen Ansichten markiert, auch mit Abo-Terminen.
+- **Kalender-Abos:** `ics.js` liest iCalendar inklusive RRULE (DAILY/WEEKLY/MONTHLY/YEARLY, BYDAY, COUNT, UNTIL), EXDATE, geänderter Einzeltermine (RECURRENCE-ID) und abgesagter Termine; Abos werden für −90 bis +400 Tage aufgelöst und alle 6 Stunden bzw. beim Online-Gehen aktualisiert. Abo-Termine sind schreibgeschützt, einzeln ausblendbar.
+- **Abo-Dienst** (`abo-dienst/worker.js`, Anleitung in `abo-dienst/ANLEITUNG.md`): Cloudflare Worker, der .ics-Dateien mit CORS-Kopfzeilen weiterreicht, nichts speichert, interne Adressen sperrt und sich per `ALLOWED_ORIGINS` auf die eigene App-Adresse beschränken lässt. Ohne Dienst versucht die App den direkten Abruf; sonst bleibt der .ics-Import.
+- **Export:** eigene (optional auch Abo-) Termine als .ics mit Erinnerung; bei Spielen auf Wunsch zur Treffzeit.
+
