@@ -340,6 +340,30 @@ window.APPS = [
       'Export als .ics mit Erinnerung, bei Spielen zur Treffzeit',
       'Funktioniert offline, Daten bleiben auf dem Gerät'
     ]
+  },
+  {
+    id: 'fussfit',
+    name: 'Fußfit',
+    tagline: 'Belastung der Füße im Blick',
+    category: 'Gesundheit',
+    icon: 'apps/fussfit/icons/icon.svg',
+    url: 'apps/fussfit/',
+    version: '1.0',
+    size: '≈ 120 KB',
+    offline: true,
+    color: '#0f8a7e',
+    description:
+      'Fußfit zeigt dir die tägliche und wöchentliche Belastung deiner Füße – aus Stehen, Gehen, Sport und Schritten, angepasst an Gewicht, Sportlichkeit, Schuhe, Untergrund und Fußprobleme. ' +
+      'Eine Ampel sagt dir, wann Pause angesagt ist, und die Vorausschau berücksichtigt geplantes Training und Spiele, auch aus dem Studi-Kalender. Dazu: Steh-Timer, Pausentimer, Fußübungen, Fuß-Check und Schuh-Kilometer.',
+    features: [
+      'Belastung aus Aktivitäten, Schritten, Live-Zähler und Wochenplan',
+      'Faktoren: Körpergewicht, Sportlichkeit, Schuhe, Untergrund, Fußprobleme, Schmerzen',
+      'Ampel mit Tipps, Warnung schon beim Eintragen',
+      'Vorausschau mit Studi-Kalender, eigenen Terminen, Kalender-Abos und .ics',
+      'Steh-Timer mit automatischer Fußpause, Pausentimer und geführtem Fußprogramm',
+      'Täglicher Fuß-Check, Verlauf mit Diagrammen, Schuh-Kilometer',
+      'Pausen als Kalender-Erinnerungen, Export für die Physiotherapie'
+    ]
   }
   // Weitere Apps hier ergänzen …
 ];

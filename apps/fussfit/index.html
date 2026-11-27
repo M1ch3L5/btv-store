@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fußfit</title>
+  <meta name="description" content="Tägliche und wöchentliche Belastung der Füße im Blick, mit Pausen-Erinnerungen, Steh-Timer und Fußübungen.">
+  <meta name="theme-color" content="#0f8a7e">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fußfit">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/"><img src="icons/icon.svg" alt="" width="30" height="30"><span>Fußfit</span></a>
+    <a id="liveBadge" class="live-badge" href="#/pause" hidden>● Timer läuft</a>
+  </header>
+  <main id="view"></main>
+  <nav class="tabbar" aria-label="Hauptnavigation">
+    <a href="#/" data-tab=""><span aria-hidden="true">🦶</span>Heute</a>
+    <a href="#/pause" data-tab="pause"><span aria-hidden="true">⏸️</span>Pause</a>
+    <a href="#/plan" data-tab="plan"><span aria-hidden="true">🗓️</span>Planung</a>
+    <a href="#/verlauf" data-tab="verlauf"><span aria-hidden="true">📈</span>Verlauf</a>
+    <a href="#/einstellungen" data-tab="einstellungen"><span aria-hidden="true">⚙️</span>Einstellungen</a>
+  </nav>
+
+  <section id="player" class="player" hidden aria-live="polite">
+    <header class="p-top">
+      <button id="pClose" class="p-icon" aria-label="Schließen">✕</button>
+      <div class="p-title"><b id="pTitle"></b><span id="pCount"></span></div>
+    </header>
+    <div class="p-bar"><div id="pBar"></div></div>
+    <div id="pFig" class="p-fig"></div>
+    <div class="p-info">
+      <div id="pPhase" class="p-phase"></div>
+      <h2 id="pName"></h2>
+      <p id="pSide" class="p-side"></p>
+      <div id="pTime" class="p-time">0:00</div>
+      <p id="pText" class="p-text"></p>
+      <p id="pNext" class="p-next"></p>
+    </div>
+    <div class="p-ctrl">
+      <button id="pPrev" class="p-btn" aria-label="Zurück">⏮</button>
+      <button id="pPlay" class="p-btn big" aria-label="Pause">❚❚</button>
+      <button id="pSkip" class="p-btn" aria-label="Weiter">⏭</button>
+    </div>
+    <div id="pDone" class="p-done" hidden><div class="big">🦶✨</div><h2>Geschafft!</h2><p id="pDoneText"></p><button id="pDoneBtn" class="btn btn-primary">Fertig</button></div>
+  </section>
+
+  <dialog id="dlg"></dialog>
+  <div id="tip" class="tip" role="tooltip" hidden></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="figure.js"></script>
+  <script src="ics.js"></script>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
