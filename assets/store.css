@@ -55,7 +55,7 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
   padding: 6px 14px; color: var(--muted); width: min(340px, 50vw);
 }
 .search input { border: 0; outline: 0; background: transparent; color: var(--text); font: inherit; width: 100%; min-width: 0; }
-@media (max-width: 520px) { .logo span { display: none; } .search { width: auto; flex: 1; } }
+@media (max-width: 520px) { .header-inner { flex-wrap: wrap; row-gap: 10px; } .search { width: 100%; flex: 1 1 100%; } }
 
 /* Hero */
 .hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: 32px; align-items: center; padding: 48px 0 36px; }

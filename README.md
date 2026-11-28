@@ -1,4 +1,4 @@
-# App-Werkstatt – kleiner Store für Progressive Web Apps
+# BTV-App-Store – kleiner Store für Progressive Web Apps
 
 Statische Website ohne Build-Schritt. Einfach alle Dateien auf einen Webserver mit **HTTPS** legen
 (z. B. GitHub Pages, Netlify oder den Schulserver). PWAs lassen sich nur über HTTPS (oder `localhost`) installieren.
