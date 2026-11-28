@@ -39,7 +39,7 @@ const STEPS_PER_MIN = 105;
 const KEY = 'fussfit.v1';
 let state = (() => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } })();
 state.profile = { birth: '', height: '', weight: '', fit: 'normal', problems: [], ...(state.profile || {}) };
-state.settings = { interval: 45, pauseMin: 3, proxy: '', studikal: true, ...(state.settings || {}) };
+state.settings = { interval: 45, pauseMin: 3, proxy: '', studikal: true, limitMode: 'auto', customDay: 0, customWeek: 0, painReduce: true, ...(state.settings || {}) };
 state.plan = state.plan || [[], [], [], [], [], [], []];
 state.days = state.days || {};
 state.future = state.future || [];
@@ -73,8 +73,14 @@ function recentPain(date) {
   return p;
 }
 const painF = (date) => Math.max(0.5, 1 - 0.05 * recentPain(date));
-const capFor = (date = today()) => Math.round(750 * FIT[state.profile.fit].f * ageF() * problemF() * painF(date));
-const weekCapFor = (date = today()) => capFor(date) * 5;
+/* Belastungsgrenze: automatisch berechnet oder selbst festgelegt */
+const autoCap = (date = today()) => Math.round(750 * FIT[state.profile.fit].f * ageF() * problemF() * painF(date));
+const customMode = () => state.settings.limitMode === 'custom' && state.settings.customDay > 0;
+const painAdj = (date) => (state.settings.painReduce ? painF(date) : 1);
+const capFor = (date = today()) => customMode() ? Math.round(state.settings.customDay * painAdj(date)) : autoCap(date);
+const weekCapFor = (date = today()) => customMode() && state.settings.customWeek > 0 ? Math.round(state.settings.customWeek * painAdj(date)) : capFor(date) * 5;
+/* berechnete Werte ohne Schmerz-Absenkung, zum Vergleich */
+const autoBase = () => Math.round(750 * FIT[state.profile.fit].f * ageF() * problemF());
 
 /* ---------------- Belastung ---------------- */
 function itemPoints(it) {
@@ -719,8 +725,9 @@ function viewSettings() {
       <p class="label">Fußprobleme (optional)</p>
       <div class="checks">${PROBLEMS.map((x) => `<label><input type="checkbox" data-prob="${x.id}" ${p.problems.includes(x.id) ? 'checked' : ''}> ${esc(x.name)}</label>`).join('')}</div>
       ${p.problems.length ? `<ul class="tips">${p.problems.map((id) => `<li>${esc(PROBLEMS.find((x) => x.id === id).tip)}</li>`).join('')}</ul>` : ''}
-      ${profileOk() ? `<p class="small muted">Deine Tagesgrenze: <b>${capFor()} FP</b> · Wochengrenze: <b>${weekCapFor()} FP</b>${a !== null ? ` · Alter ${a}` : ''}</p>` : ''}
+      ${profileOk() ? `<p class="small muted">Deine Tagesgrenze: <b>${capFor()} FP</b> · Wochengrenze: <b>${weekCapFor()} FP</b>${a !== null ? ` · Alter ${a}` : ''}${customMode() ? ' (eigene Grenze)' : ''}</p>` : ''}
     </section>
+    ${profileOk() ? limitSettings() : ''}
     <section class="card"><h2>Steh-Timer</h2>
       <label class="field">Länge der Fußpause<select id="sPause">${[2, 3, 5].map((m) => `<option value="${m}" ${state.settings.pauseMin === m ? 'selected' : ''}>${m} Minuten</option>`).join('')}</select></label>
     </section>
@@ -742,10 +749,30 @@ function viewSettings() {
     </section>
     <section class="card"><h2>So rechnet Fußfit</h2>
       <p class="small">Jede Aktivität hat eine Fußbelastung pro Minute (Stehen 1,0 · Gehen 1,2–1,5 · Laufen 3–4 · Springen 4,5 · Radfahren 0,4 · Schwimmen 0,2). Sie wird mit Faktoren für Schuhe, Untergrund und Körpergewicht multipliziert. Schritte rechnet die App mit 105 Schritten pro Gehminute um.</p>
-      <p class="small">Deine Tagesgrenze: 750 Punkte × Sportlichkeit × Alter × Fußprobleme × aktuelle Schmerzen (pro Schmerzpunkt der letzten 3 Tage −5 %). Die Wochengrenze ist das Fünffache, damit Ruhetage bleiben. Die Werte sind Erfahrungs-Schätzungen zur Orientierung.</p>
+      <p class="small">Deine Tagesgrenze: 750 Punkte × Sportlichkeit × Alter × Fußprobleme × aktuelle Schmerzen (pro Schmerzpunkt der letzten 3 Tage −5 %). Die Wochengrenze ist das Fünffache, damit Ruhetage bleiben. Unter „Belastungsgrenze“ kannst du stattdessen eigene Werte festlegen. Die Werte sind Erfahrungs-Schätzungen zur Orientierung.</p>
       <p class="small"><b>Wichtig:</b> Fußfit ersetzt keine ärztliche Untersuchung. Bei anhaltenden Schmerzen, Schwellungen, Wunden, Taubheit oder nach Verletzungen lass dich ärztlich oder physiotherapeutisch beraten.</p>
     </section>
     <p class="center"><a href="../../">← Zurück zum App-Store</a></p>`;
+}
+
+function limitSettings() {
+  const s = state.settings, custom = s.limitMode === 'custom', base = autoBase(), pain = recentPain(today());
+  const day = s.customDay || base, week = s.customWeek || 0;
+  const diff = custom ? Math.round((day / base - 1) * 100) : 0;
+  return `<section class="card"><h2>Belastungsgrenze</h2>
+    <div class="seg"><button data-limit="auto" aria-pressed="${!custom}">Automatisch berechnen</button><button data-limit="custom" aria-pressed="${custom}">Eigene Grenze</button></div>
+    ${custom ? `
+      <div class="grid2">
+        <label class="field">Tagesgrenze (FP)<input type="number" id="lDay" min="50" max="3000" step="10" value="${day}" inputmode="numeric"></label>
+        <label class="field">Wochengrenze (FP)<input type="number" id="lWeek" min="0" max="20000" step="50" value="${week || ''}" placeholder="automatisch ${day * 5}" inputmode="numeric"></label>
+      </div>
+      <p class="small muted">Berechnet wären es <b>${base} FP</b> pro Tag und <b>${base * 5} FP</b> pro Woche${diff ? ` – deine Tagesgrenze liegt ${Math.abs(diff)} % ${diff > 0 ? 'darüber' : 'darunter'}` : ''}. Wochengrenze leer lassen = 5 × Tagesgrenze.</p>
+      ${diff >= 40 ? '<p class="note">Deine Grenze liegt deutlich über dem berechneten Wert. Achte besonders auf Schmerzen, Schwellungen und Ermüdung.</p>' : ''}`
+    : `<p class="small">Berechnet aus Sportlichkeit, Alter und Fußproblemen: <b>${base} FP</b> pro Tag, <b>${base * 5} FP</b> pro Woche.</p>
+      <p class="small muted">Wähle „Eigene Grenze“, wenn du einen anderen Wert möchtest, zum Beispiel nach Absprache mit deiner Physiotherapie.</p>`}
+    <label class="check-field"><input type="checkbox" id="lPain" ${s.painReduce ? 'checked' : ''}> Grenze bei Schmerzen vorübergehend senken (−5 % je Schmerzpunkt der letzten 3 Tage)</label>
+    ${pain && s.painReduce ? `<p class="small muted">Wegen deiner Schmerzangabe (${pain}/10) gilt gerade: <b>${capFor()} FP</b> pro Tag.</p>` : ''}
+  </section>`;
 }
 
 /* ---------------- Abos ---------------- */
@@ -830,6 +857,11 @@ view.addEventListener('click', async (e) => {
     save(); route(); toast('Fuß-Check gespeichert'); return;
   }
   if (b.dataset.fit) { state.profile.fit = b.dataset.fit; save(); route(); return; }
+  if (b.dataset.limit) {
+    state.settings.limitMode = b.dataset.limit;
+    if (b.dataset.limit === 'custom' && !state.settings.customDay) state.settings.customDay = autoBase(); // mit berechnetem Wert vorbelegen
+    save(); route(); return;
+  }
   if (b.dataset.action === 'start') return startSession();
   if (b.dataset.action === 'stop') return stopSession();
   if (b.dataset.action === 'remind-now') return remind();
@@ -861,6 +893,9 @@ view.addEventListener('change', (e) => {
   if (t.dataset.prob) { const ps = state.profile.problems; state.profile.problems = t.checked ? [...new Set([...ps, t.dataset.prob])] : ps.filter((p) => p !== t.dataset.prob); save(); route(); return; }
   if (t.id === 'steps') { const x = state.days[viewDay] || (state.days[viewDay] = { items: [] }); x.steps = Math.max(0, Math.round(+t.value || 0)); save(); route(); return; }
   if (t.id === 'sPause') { state.settings.pauseMin = +t.value; save(); return; }
+  if (t.id === 'lDay') { state.settings.customDay = Math.min(3000, Math.max(50, Math.round(+t.value || 0))); save(); route(); toast('Tagesgrenze gespeichert'); return; }
+  if (t.id === 'lWeek') { const v = Math.round(+t.value || 0); state.settings.customWeek = v ? Math.min(20000, Math.max(state.settings.customDay, v)) : 0; save(); route(); toast('Wochengrenze gespeichert'); return; }
+  if (t.id === 'lPain') { state.settings.painReduce = t.checked; save(); route(); return; }
   if (t.id === 'proxy') { state.settings.proxy = t.value.trim(); save(); toast('Gespeichert'); return; }
   if (t.id === 'useSk') { state.settings.studikal = t.checked; save(); route(); return; }
   if (t.id === 'icsFile' && t.files[0]) {
