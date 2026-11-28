@@ -1,11 +1,11 @@
 // Service Worker: Yoga-App offline verfügbar machen (inklusive aller Fotos).
 // Bei Änderungen an App-Dateien oder Fotos die Versionsnummer erhöhen.
-const CACHE = 'yoga-v2';
+const CACHE = 'yoga-v3';
 const PHOTO_CACHE = 'yoga-commons'; // bleibt bei Updates erhalten
 importScripts('data.js', 'img/credits.js');
 
 const CORE = [
-  './', './index.html', './app.css', './app.js', './data.js', './img/credits.js',
+  './', '../../assets/pfau.js', '../../assets/pfau.svg', '../../assets/pfau-dunkel.svg', './index.html', './app.css', './app.js', './data.js', './img/credits.js',
   './tools/image_search.json', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'
 ];
 const PHOTOS = Object.values(self.CREDITS || {}).map((c) => './img/' + c.file);

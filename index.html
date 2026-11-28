@@ -83,8 +83,19 @@
     <div class="wrap">
       <span>© <span id="year"></span> BTV-App-Store</span>
       <span class="muted">Alle Apps sind Progressive Web Apps und speichern Daten nur lokal.</span>
+      <label class="pfau-schalter"><input type="checkbox" id="pfauSchalter" checked> Pfau im Hintergrund <span class="muted">(Store und alle Apps)</span></label>
     </div>
   </footer>
+
+  <script src="assets/pfau.js"></script>
+  <script>
+    (function () {
+      var cb = document.getElementById('pfauSchalter');
+      cb.checked = BTVPfau.an();
+      cb.addEventListener('change', function () { BTVPfau.setzen(cb.checked); });
+      document.addEventListener('btv-pfau', function (e) { cb.checked = e.detail; });
+    })();
+  </script>
 
   <!-- Detailansicht -->
   <dialog id="detail" aria-labelledby="dTitle">

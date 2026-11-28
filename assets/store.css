@@ -118,6 +118,8 @@ h1, h2, h3 { line-height: 1.2; margin: 0 0 .5em; }
 
 .site-footer { border-top: 1px solid var(--border); padding: 20px 0 calc(20px + env(safe-area-inset-bottom)); font-size: .88rem; }
 .site-footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pfau-schalter { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.pfau-schalter input { width: 18px; height: 18px; accent-color: var(--brand); margin: 0; }
 
 /* Detail dialog */
 dialog {

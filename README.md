@@ -9,6 +9,7 @@ Statische Website ohne Build-Schritt. Einfach alle Dateien auf einen Webserver m
 index.html            Store-Startseite
 apps.js               App-Katalog (hier neue Apps eintragen)
 assets/               Store-Design, Logik und Logo
+  pfau.svg, pfau-dunkel.svg, pfau.js   Pfau im Hintergrund (Store und alle Apps)
 apps/countdown/       Erste App: Countdown mit Zwischenstopps
   index.html, app.css, app.js
   manifest.webmanifest   macht die App installierbar
@@ -29,6 +30,14 @@ python3 -m http.server 8000
 1. Ordner `apps/countdown` als Vorlage nach `apps/<neue-app>` kopieren.
 2. In `manifest.webmanifest` Name, Farben und Icons anpassen. In `sw.js` den Cache-Namen ändern (z. B. `meine-app-v1`).
 3. In `apps.js` einen neuen Eintrag ergänzen.
+4. Für den Pfau im Hintergrund vor `</body>` `<script src="../../assets/pfau.js"></script>` einfügen und in `sw.js` die drei Dateien `../../assets/pfau.js`, `../../assets/pfau.svg`, `../../assets/pfau-dunkel.svg` in die Dateiliste aufnehmen.
+
+## Pfau im Hintergrund
+
+Eigene Zeichnung (flächig, Pfauenfarben mit BTV-Grün): ein halber Pfau mit aufgeschlagenem Rad am rechten Rand, Kopf vollständig sichtbar.
+`assets/pfau.js` setzt ihn hinter den Inhalt aller Seiten. Er bleibt beim Scrollen stehen, ist auf dem Handy kleiner, nutzt im dunklen Modus
+`pfau-dunkel.svg` und wird beim Drucken ausgeblendet. Über den Schalter „Pfau im Hintergrund“ unten im Store lässt er sich für Store und alle Apps
+ausschalten (`localStorage` „btv.pfau“ = `aus`). Übungs-Player liegen mit eigenem Hintergrund darüber, dort ist er nicht zu sehen.
 
 ## Updates ausliefern
 
