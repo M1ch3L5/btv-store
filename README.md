@@ -195,3 +195,10 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - **Pausen:** Steh-Timer mit Ton, Vibration und Benachrichtigung samt geführtem Fußprogramm, Pausen-Countdowns (Füße hoch, Sitzen, Kühlen), Fußübungen mit animierter Figur, Pausen-Erinnerungen als .ics für Arbeitstage.
 - **Weiteres:** täglicher Fuß-Check (Schmerz, Schwellung, Blasen, Taubheit; Hinweise bei Diabetes), Verlauf über 14 Tage und 12 Wochen, Schuh-Kilometer mit Hinweis ab 90 % der Lebensdauer, Sicherung und CSV-Export.
 
+
+## Roll dich fit (`apps/rollfit/`)
+
+- **Übungen:** 44 Übungen für 15 Körperteile (`data.js`) mit großer Rolle, Mini-Rolle, Faszienball und Duoball; jede mit Anleitung, Tempo, Druck, typischen Fehlern, sanfterer und intensiverer Variante sowie Start-/Endpose für die animierte Figur. `figure.js` (Figur aus Rückenschule/Rumpf & Beine) zeichnet zusätzlich Rolle bzw. Ball (`tool`), die sich beim Rollen mitdreht.
+- **Schwerpunkt:** Profil (Läufer, Radfahrer, Büro & Sitzen, Nach dem Krafttraining, Rücken & Nacken, Schwere Beine, Ball- & Hallensport, Ganzkörper) und/oder einzelne Körperteile, beides freiwillig; ohne Auswahl Ganzkörper.
+- **Auswahl:** Übung des Tages (gewichtet nach Schwerpunkt und Intensität, nie zweimal hintereinander), Workout des Tages 5/10/15 Min. und Workout der Woche ca. 30 Min. – nur mit der eingestellten Ausstattung, nach Ausgangslage sortiert. Intensität sanft/normal/intensiv: 30/45/60 s je Stelle und bevorzugte Schwierigkeit.
+- **Weiteres:** eigene Workouts, Verlauf (Serie, 4-Wochen-Kalender, Körperteile der letzten 30 Tage), Player mit Signalton und Sprachansage, Erinnerung als wiederkehrender Kalendereintrag (.ics), Hinweise zu Gegenanzeigen.

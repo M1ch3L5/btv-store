@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Roll dich fit – Faszientraining",
+  "short_name": "Roll dich fit",
+  "description": "Faszientraining mit Rolle, Mini-Rolle, Faszienball und Duoball: Übung und Workout des Tages, Schwerpunkt nach Profil oder Körperteil.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#fbf5f7",
+  "theme_color": "#c2255c",
+  "categories": ["health", "fitness"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

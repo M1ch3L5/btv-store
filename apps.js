@@ -365,6 +365,31 @@ window.APPS = [
       'Täglicher Fuß-Check, Verlauf mit Diagrammen, Schuh-Kilometer',
       'Pausen als Kalender-Erinnerungen, Export für die Physiotherapie'
     ]
+  },
+  {
+    id: 'rollfit',
+    name: 'Roll dich fit',
+    tagline: 'Faszientraining mit Rolle und Ball',
+    category: 'Gesundheit',
+    icon: 'apps/rollfit/icons/icon.svg',
+    url: 'apps/rollfit/',
+    version: '1.0',
+    size: '≈ 130 KB',
+    offline: true,
+    color: '#c2255c',
+    description:
+      'Roll dich fit begleitet dein Faszientraining mit großer Rolle, Mini-Rolle, Faszienball und Duoball. Jeden Tag gibt es eine Übung des Tages und ein Workout des Tages (5, 10 oder 15 Minuten), dazu ein längeres Workout der Woche. ' +
+      'Du bestimmst den Schwerpunkt über ein Profil wie „Läufer“ oder „Büro & Sitzen“, über einzelne Körperteile oder beides. Die animierte Figur zeigt jede Übung, der Player sagt an, wann du die Seite wechselst.',
+    features: [
+      '44 Übungen für 15 Körperteile, nach Körperteil sortiert und durchsuchbar',
+      'Übung des Tages, Workout des Tages (5/10/15 Min.) und Workout der Woche (ca. 30 Min.)',
+      'Schwerpunkt: Profil, Körperteile oder beides – alles freiwillig',
+      'Nur Übungen mit deiner Ausstattung: Rolle, Mini-Rolle, Ball, Duoball',
+      'Intensität sanft, normal oder intensiv mit passenden Varianten',
+      'Eigene Workouts, Verlauf mit Serie und Körperteil-Übersicht',
+      'Player mit animierter Figur, Signalton und Sprachansage',
+      'Erinnerung als Kalendereintrag, Sicherheitshinweise'
+    ]
   }
   // Weitere Apps hier ergänzen …
 ];
