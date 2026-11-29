@@ -1,0 +1,20 @@
+{
+  "id": "./",
+  "name": "Fernweh & Nähe – Fernbeziehungstagebuch",
+  "short_name": "Fernweh & Nähe",
+  "description": "Fernbeziehungstagebuch mit Bildern, Timeline, Karte und Countdown zum Wiedersehen.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#faf6fb",
+  "theme_color": "#862e9c",
+  "categories": ["lifestyle", "social"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ]
+}

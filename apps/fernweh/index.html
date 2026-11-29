@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Fernweh & Nähe</title>
+  <meta name="description" content="Fernbeziehungstagebuch mit Bildern, Timeline, Karte und Countdown zum Wiedersehen. Datum und Ort kommen automatisch aus den Fotos.">
+  <meta name="theme-color" content="#862e9c">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Fernweh & Nähe">
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/"><img src="icons/icon.svg" alt="" width="30" height="30"><span>Fernweh & Nähe</span></a>
+    <a class="add" href="#/neu" aria-label="Neuer Eintrag">＋</a>
+  </header>
+  <main id="view"></main>
+  <nav class="tabbar" aria-label="Hauptnavigation">
+    <a href="#/" data-tab=""><span aria-hidden="true">💜</span>Heute</a>
+    <a href="#/timeline" data-tab="timeline"><span aria-hidden="true">🕰️</span>Timeline</a>
+    <a href="#/karte" data-tab="karte"><span aria-hidden="true">🗺️</span>Karte</a>
+    <a href="#/galerie" data-tab="galerie"><span aria-hidden="true">🖼️</span>Galerie</a>
+    <a href="#/mehr" data-tab="mehr"><span aria-hidden="true">☰</span>Mehr</a>
+  </nav>
+
+  <!-- Sperre -->
+  <section id="lock" class="lock" hidden>
+    <form id="lockForm" class="lock-box">
+      <img src="icons/icon.svg" alt="" width="72" height="72">
+      <h1>Fernweh & Nähe</h1>
+      <p class="muted">Euer Tagebuch ist geschützt.</p>
+      <input id="lockIn" type="password" autocomplete="current-password" aria-label="PIN oder Passwort">
+      <p id="lockErr" class="err small"></p>
+      <button id="lockBtn" class="btn btn-primary btn-block">Entsperren</button>
+      <button type="button" id="lockForgot" class="linkbtn small">Vergessen?</button>
+    </form>
+  </section>
+
+  <!-- Bildansicht -->
+  <section id="lightbox" class="lightbox" hidden>
+    <button id="lbClose" class="lb-btn close" aria-label="Schließen">✕</button>
+    <button id="lbPrev" class="lb-btn prev" aria-label="Vorheriges Bild">‹</button>
+    <img id="lbImg" alt="">
+    <button id="lbNext" class="lb-btn next" aria-label="Nächstes Bild">›</button>
+    <p id="lbCap" class="lb-cap"></p>
+  </section>
+
+  <dialog id="dlg"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="vendor/leaflet/leaflet.js"></script>
+  <script src="exif.js"></script>
+  <script src="db.js"></script>
+  <script src="prompts.js"></script>
+  <script src="app.js"></script>
+  <script src="../../assets/pfau.js"></script>
+</body>
+</html>

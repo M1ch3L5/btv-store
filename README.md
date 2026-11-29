@@ -202,3 +202,12 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - **Schwerpunkt:** Profil (Läufer, Radfahrer, Büro & Sitzen, Nach dem Krafttraining, Rücken & Nacken, Schwere Beine, Ball- & Hallensport, Ganzkörper) und/oder einzelne Körperteile, beides freiwillig; ohne Auswahl Ganzkörper.
 - **Auswahl:** Übung des Tages (gewichtet nach Schwerpunkt und Intensität, nie zweimal hintereinander), Workout des Tages 5/10/15 Min. und Workout der Woche ca. 30 Min. – nur mit der eingestellten Ausstattung, nach Ausgangslage sortiert. Intensität sanft/normal/intensiv: 30/45/60 s je Stelle und bevorzugte Schwierigkeit.
 - **Weiteres:** eigene Workouts, Verlauf (Serie, 4-Wochen-Kalender, Körperteile der letzten 30 Tage), Player mit Signalton und Sprachansage, Erinnerung als wiederkehrender Kalendereintrag (.ics), Hinweise zu Gegenanzeigen.
+
+## Fernweh & Nähe (`apps/fernweh/`)
+
+- **Einträge:** Treffen (von–bis, zählt für „Tage zusammen“), Alltag, Meilenstein, Brief (optional Zeitkapsel: beim Partner erst ab einem Datum lesbar). Text, Stimmung, Ort, bis zu 10 Bilder (auf 1600 px verkleinert, Vorschaubild 420 px).
+- **Foto-Metadaten:** `exif.js` liest Aufnahmedatum und GPS aus JPEGs. Solange Datum/Ort nicht von Hand geändert wurden, übernimmt der Eintrag sie automatisch (Treffen: frühestes bis spätestes Foto). Ortsnamen und Ortssuche über OpenStreetMap Nominatim (höchstens 1 Anfrage/s, Zwischenspeicher); offline werden die Namen später nachgeholt.
+- **Ansichten:** Heute (Countdown, zwei Uhren mit Zeitzonen und Entfernung, Jahrestag, „An diesem Tag“, Impulse), Timeline mit Filtern und Suche, Karte (Leaflet, Treffen-Route, Wohnorte), Galerie mit Bildansicht, Kalender, Statistik.
+- **Speicher & Schutz:** `db.js` – IndexedDB; Schutz wählbar: keiner, PIN (PBKDF2-Hash) oder PIN + Verschlüsselung (AES-GCM, Schlüssel per PBKDF2; ohne Passwort keine Wiederherstellung). Automatische Sperre im Hintergrund.
+- **Austausch:** eigene neue/alle Einträge als JSON-Datei (optional mit gemeinsamem Austausch-Passwort verschlüsselt) per Teilen-Menü oder Download; Import erkennt Doppelte, übernimmt neuere Fassungen und Löschungen des Partners. Komplette Sicherung inkl. Einstellungen.
+- **Kalender:** Wiedersehen, Treffen und Jahrestag (jährlich) als .ics.
