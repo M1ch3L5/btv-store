@@ -55,7 +55,7 @@
   }
   // Stand, ein Fuß auf dem Gerät
   function footStand(k, press = false) {
-    const x = 174, y = TOP(k) - H.foot;
+    const x = 174, y = TOP(k) - 2.2;   // Sohle liegt auf dem Gerät
     const make = (ax, dy) => {
       const hip = [146 + (ax - 160) * 0.35, 110 + dy];
       return { hip, sh: add(hip, 3, -56), f: 1, h: 6, tool: T(k, x),

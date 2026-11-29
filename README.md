@@ -44,6 +44,10 @@ ausschalten (`localStorage` „btv.pfau“ = `aus`). Übungs-Player liegen mit e
 Nach Änderungen an einer App in deren `sw.js` die Versionsnummer erhöhen (`countdown-v1` → `countdown-v2`),
 damit installierte Apps die neuen Dateien laden.
 
+## Figur (Rückenschule, Rumpf & Beine, Fußfit, Roll dich fit)
+
+Alle vier Apps nutzen denselben Figuren-Zeichner `figure.js` (jeweils als Kopie im App-Ordner, damit jede App offline eigenständig bleibt). Die Figur ist realistisch gezeichnet: Körperformen mit Licht- und Schattenverläufen, Gesicht im Profil, Pferdeschwanz, Hände, Turnschuhe, schwarz-grünes Shirt mit angedeutetem Pfauenfedermuster, Bodenschatten sowie gestaltete Matte, Stuhl, Wand, Box, Rolle und Ball. Jede Übung beschreibt nur Start- und Endhaltung (Hüfte, Schulter, Hände, Füße); Knie und Ellenbogen berechnet die inverse Kinematik, die Animation blendet zwischen beiden Haltungen. Bei Änderungen die Datei in alle vier Ordner kopieren und die Cache-Version in `sw.js` erhöhen.
+
 ## Countdown-App
 
 - Ziel (Name, Datum, Uhrzeit) eingeben, der Countdown startet sofort und beim nächsten Öffnen automatisch.
