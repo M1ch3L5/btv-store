@@ -90,7 +90,7 @@ self.FUSS.tips = {
     { id: 'igelball', name: 'Fußsohle massieren (Igelball)', secs: 40, sides: true, pos: 'Sitz',
       steps: ['Leg einen Igelball, Tennisball oder eine Flasche unter die Fußsohle.', 'Roll mit leichtem Druck von der Ferse bis zu den Zehen und zurück.', 'Bei empfindlichen Stellen etwas weniger Druck.'],
       focus: 'Lockert die Fußsohle, wohltuend bei Fersenschmerz.',
-      A: P(SIT, { l1: { p: [180, 190], fa: 180 } }), B: P(SIT, { l1: { p: [158, 190], fa: 180 } }) },
+      A: P(SIT, { tool: { k: 'igel', p: [166] }, l1: { p: [178, 183], fa: 180 } }), B: P(SIT, { tool: { k: 'igel', p: [166] }, l1: { p: [163, 183], fa: 180 } }) },
     { id: 'zehenstand', name: 'Zehenstand', secs: 30, pos: 'Stand',
       steps: ['Hüftbreit stehen, eine Hand an Wand oder Stuhllehne.', 'Langsam auf die Zehenspitzen drücken, kurz halten.', 'Kontrolliert absenken, etwa 15-mal.'],
       focus: 'Kräftigt Waden und Fußmuskulatur, stabilisiert das Sprunggelenk.',

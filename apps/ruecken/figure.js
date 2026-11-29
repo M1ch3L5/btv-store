@@ -122,6 +122,7 @@ self.FIG = (() => {
       <linearGradient id="wood${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--wood-1, #d9b58d)"/><stop offset="1" stop-color="var(--wood-2, #b48a5f)"/></linearGradient>
       <linearGradient id="wall${id}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="var(--wall-1, #e4ded3)"/><stop offset="1" stop-color="var(--wall-2, #cfc6b8)"/></linearGradient>
       <radialGradient id="sph${id}" cx=".4" cy=".35" r=".65"><stop offset="0" stop-color="#fff" stop-opacity=".18"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset=".75" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".22"/></radialGradient>
+      <radialGradient id="igel${id}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="var(--igel-1, #8ccfff)"/><stop offset=".6" stop-color="var(--igel, #339af0)"/><stop offset="1" stop-color="var(--igel-2, #1c7ed6)"/></radialGradient>
       <radialGradient id="ball${id}" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="var(--ball-1, #ffb066)"/><stop offset=".6" stop-color="var(--tool-ball, #e8590c)"/><stop offset="1" stop-color="var(--ball-3, #b8420a)"/></radialGradient>
       <radialGradient id="roll${id}" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="var(--roll-1, #5b6370)"/><stop offset=".7" stop-color="var(--tool-roll, #2b2f36)"/><stop offset="1" stop-color="var(--roll-3, #15171b)"/></radialGradient>
     </defs>`;
@@ -147,7 +148,7 @@ self.FIG = (() => {
       default: return '';
     }
   }
-  const TOOL_R = { roll: 9.5, mini: 5.5, ball: 7, duo: 7 };
+  const TOOL_R = { roll: 9.5, mini: 5.5, ball: 7, duo: 7, igel: 7.5 };
   function toolSvg(T, J, id) {
     if (!T) return '';
     const r = TOOL_R[T.k] || 8, x = T.p[0], y = T.p[1] ?? FLOOR - r;
@@ -157,6 +158,17 @@ self.FIG = (() => {
       const ridges = [0, 1, 2, 3, 4, 5].map((i) => { const a = rot + i * Math.PI / 3; return `<circle cx="${n(x + Math.cos(a) * r * 0.62)}" cy="${n(y + Math.sin(a) * r * 0.62)}" r="${n(r * 0.13)}" fill="var(--tool-dot, #8d95a1)"/>`; }).join('');
       return `${shadow}<g><circle cx="${n(x)}" cy="${n(y)}" r="${r}" fill="url(#roll${id})"/><circle cx="${n(x)}" cy="${n(y)}" r="${n(r * 0.86)}" fill="none" stroke="#fff" stroke-opacity=".12" stroke-width="1"/>${ridges}
         <path d="M${P(pt([x, y], 200, r * 0.8))} A${n(r * 0.8)},${n(r * 0.8)} 0 0 1 ${P(pt([x, y], 290, r * 0.8))}" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.4" stroke-linecap="round"/></g>`;
+    }
+    if (T.k === 'igel') {
+      // Igelball: Kugel mit Noppen rundherum, dreht sich beim Rollen mit
+      const spikes = [];
+      for (let i = 0; i < 18; i++) {
+        const a = rot + i * Math.PI / 9, b1 = a - 0.12, b2 = a + 0.12;
+        spikes.push(`M${P([x + Math.cos(b1) * r * 0.92, y + Math.sin(b1) * r * 0.92])} L${P([x + Math.cos(a) * (r + 1.8), y + Math.sin(a) * (r + 1.8)])} L${P([x + Math.cos(b2) * r * 0.92, y + Math.sin(b2) * r * 0.92])}Z`);
+      }
+      const dots = [0, 1, 2, 3, 4, 5, 6].map((i) => { const a = rot * 1.0 + i * 0.9, rr = r * (i % 2 ? 0.35 : 0.65); return `<circle cx="${n(x + Math.cos(a) * rr)}" cy="${n(y + Math.sin(a) * rr)}" r=".9" fill="#fff" opacity=".55"/>`; }).join('');
+      return `${shadow}<g><path d="${spikes.join(' ')}" fill="var(--igel-2, #1c7ed6)"/><circle cx="${n(x)}" cy="${n(y)}" r="${r}" fill="url(#igel${id})"/>${dots}` +
+        `<ellipse cx="${n(x - r * 0.35)}" cy="${n(y - r * 0.4)}" rx="${n(r * 0.28)}" ry="${n(r * 0.18)}" fill="#fff" opacity=".55"/></g>`;
     }
     return `${shadow}<g><circle cx="${n(x)}" cy="${n(y)}" r="${r}" fill="url(#ball${id})"/>` +
       (T.k === 'duo' ? `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${n(r * 0.32)}" ry="${n(r * 0.98)}" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="1.2"/>` : '') +
