@@ -19,8 +19,23 @@ self.FUSS.activities = [
   { id: 'nordic', name: 'Nordic Walking', icon: '🥢', rate: 1.6, group: 'Sport', kmh: 6, km: true },
   { id: 'joggen', name: 'Joggen (locker)', icon: '🏃', rate: 3.0, group: 'Sport', impact: true, kmh: 9, km: true },
   { id: 'laufen', name: 'Laufen (zügig)', icon: '🏃‍♂️', rate: 4.0, group: 'Sport', impact: true, kmh: 12, km: true },
-  { id: 'ballsport', name: 'Ballsport (Fußball, Handball …)', icon: '⚽', rate: 3.5, group: 'Sport', impact: true, kmh: 0 },
-  { id: 'rueckschlag', name: 'Tennis, Badminton, Squash', icon: '🎾', rate: 3.2, group: 'Sport', impact: true, kmh: 0 },
+  { id: 'volleyball', name: 'Volleyball (Halle)', icon: '🏐', rate: 3.6, group: 'Sport', impact: true, kmh: 0, def: { shoe: 'halle', surface: 'halle' } },
+  { id: 'beachvolleyball', name: 'Beachvolleyball', icon: '🏖️', rate: 3.2, group: 'Sport', impact: true, kmh: 0, def: { shoe: 'barfuss', surface: 'sand' } },
+  { id: 'fussball', name: 'Fußball', icon: '⚽', rate: 3.6, group: 'Sport', impact: true, kmh: 0, def: { shoe: 'stollen', surface: 'weich' } },
+  { id: 'handball', name: 'Handball', icon: '🤾', rate: 3.8, group: 'Sport', impact: true, kmh: 0, def: { shoe: 'halle', surface: 'halle' } },
+  { id: 'basketball', name: 'Basketball', icon: '🏀', rate: 4.0, group: 'Sport', impact: true, kmh: 0, def: { shoe: 'halle', surface: 'halle' } },
+  { id: 'hockey', name: 'Hockey', icon: '🏑', rate: 3.5, group: 'Sport', impact: true, kmh: 0, def: { shoe: 'stollen', surface: 'kunstrasen' } },
+  { id: 'ballsport', name: 'Ballsport (sonstiger)', icon: '🥎', rate: 3.5, group: 'Sport', impact: true, kmh: 0, def: { shoe: 'halle', surface: 'halle' } },
+  { id: 'rueckschlag', name: 'Tennis, Badminton, Squash', icon: '🎾', rate: 3.2, group: 'Sport', impact: true, kmh: 0, def: { shoe: 'halle', surface: 'halle' } },
+  { id: 'trail', name: 'Traillauf / Crosslauf', icon: '⛰️', rate: 3.6, group: 'Sport', impact: true, kmh: 9, km: true, def: { shoe: 'sport', surface: 'weich' } },
+  { id: 'sprint', name: 'Sprints / Leichtathletik', icon: '🏃‍♀️', rate: 4.5, group: 'Sport', impact: true, kmh: 0, def: { shoe: 'sport', surface: 'halle' } },
+  { id: 'aerobic', name: 'Aerobic / Step / Zumba', icon: '🎵', rate: 2.8, group: 'Sport', impact: true, kmh: 0, def: { shoe: 'halle', surface: 'halle' } },
+  { id: 'crossfit', name: 'Zirkeltraining / CrossFit', icon: '⏱️', rate: 3.0, group: 'Sport', impact: true, kmh: 0, def: { shoe: 'sport', surface: 'halle' } },
+  { id: 'ballett', name: 'Ballett / Turnen', icon: '🩰', rate: 3.0, group: 'Sport', impact: true, kmh: 0, def: { shoe: 'barfuss', surface: 'halle' } },
+  { id: 'golf', name: 'Golf (zu Fuß)', icon: '⛳', rate: 1.4, group: 'Sport', kmh: 4, km: true, def: { shoe: 'sport', surface: 'weich' } },
+  { id: 'ski', name: 'Ski alpin / Snowboard', icon: '🎿', rate: 1.6, group: 'Sport', kmh: 0, def: { shoe: 'skischuh', surface: 'gemischt' } },
+  { id: 'eislaufen', name: 'Eislaufen / Inlineskaten', icon: '⛸️', rate: 1.8, group: 'Sport', kmh: 0, def: { shoe: 'skischuh', surface: 'gemischt' } },
+  { id: 'klettern', name: 'Klettern / Bouldern', icon: '🧗', rate: 1.3, group: 'Sport', kmh: 0, def: { shoe: 'kletter', surface: 'gemischt' } },
   { id: 'springen', name: 'Springen / Seilspringen', icon: '🤸', rate: 4.5, group: 'Sport', impact: true, kmh: 0 },
   { id: 'tanzen', name: 'Tanzen', icon: '💃', rate: 2.4, group: 'Sport', impact: true, kmh: 0 },
   { id: 'training', name: 'Training (allgemein)', icon: '🏅', rate: 2.5, group: 'Sport', impact: true, kmh: 0 },
@@ -31,19 +46,25 @@ self.FUSS.activities = [
 ];
 self.FUSS.shoes = [
   { id: 'sport', name: 'Lauf-/Sportschuh', f: 0.9 },
+  { id: 'halle', name: 'Hallenschuh', f: 0.92 },
+  { id: 'stollen', name: 'Stollen-/Nockenschuh', f: 1.05 },
   { id: 'alltag', name: 'Bequemer Alltagsschuh', f: 1.0 },
   { id: 'arbeit', name: 'Arbeits-/Sicherheitsschuh', f: 1.15 },
   { id: 'flach', name: 'Ballerina / Flip-Flops', f: 1.2 },
   { id: 'absatz', name: 'Absatzschuh', f: 1.35 },
-  { id: 'barfuss', name: 'Barfuß', f: 1.1 }
+  { id: 'barfuss', name: 'Barfuß', f: 1.1 },
+  { id: 'sandsocken', name: 'Sandsocken', f: 1.05 },
+  { id: 'kletter', name: 'Kletterschuh (eng)', f: 1.3 },
+  { id: 'skischuh', name: 'Ski-/Schlittschuh (starr)', f: 1.2 }
 ];
 self.FUSS.surfaces = [
   { id: 'weich', name: 'Waldboden / Rasen', f: 0.85 },
   { id: 'halle', name: 'Hallenboden / Tartan', f: 0.95 },
+  { id: 'kunstrasen', name: 'Kunstrasen', f: 0.98 },
   { id: 'gemischt', name: 'Gemischt / normal', f: 1.0 },
   { id: 'asphalt', name: 'Asphalt', f: 1.05 },
   { id: 'hart', name: 'Beton / Fliesen', f: 1.15 },
-  { id: 'sand', name: 'Sand', f: 1.1 }
+  { id: 'sand', name: 'Sand (Beach)', f: 1.1 }
 ];
 self.FUSS.problems = [
   { id: 'fersensporn', name: 'Fersensporn / Plantarfasziitis', f: 0.85, tip: 'Morgens vor dem Aufstehen Fußsohle und Wade dehnen, nicht barfuß auf hartem Boden laufen.' },
@@ -54,6 +75,39 @@ self.FUSS.problems = [
   { id: 'diabetes', name: 'Diabetes', f: 0.85, tip: 'Füße täglich auf Druckstellen, Blasen und Wunden kontrollieren. Bei Wunden zeitnah ärztlich abklären lassen.' },
   { id: 'venen', name: 'Venenschwäche / geschwollene Füße', f: 0.9, tip: 'Füße oft hochlegen, Waden bewegen, ggf. Kompressionsstrümpfe nach ärztlicher Empfehlung.' }
 ];
+/* Schuh-Empfehlungen je Aktivität und je Fußproblem */
+self.FUSS.shoeAdvice = {
+  volleyball: 'Hallenschuh mit heller, nicht abfärbender Gummisohle, guter Dämpfung im Vorfuß für Sprünge und Landungen und festem seitlichem Halt. Wer leicht umknickt: Mid-Cut-Schuh oder Sprunggelenk tapen/bandagieren.',
+  beachvolleyball: 'Barfuß ist im Sand richtig – die Fußmuskeln arbeiten dabei sehr viel. Bei heißem oder kaltem Sand Sandsocken tragen. Vorher Waden und Fußsohlen aufwärmen.',
+  fussball: 'Sohle passend zum Platz: Naturrasen = Nocken (FG), Kunstrasen = AG-Sohle mit vielen kurzen Nocken, Halle = Hallenschuh (IC). Falsche Stollen erhöhen das Risiko für Knie- und Sprunggelenksverletzungen.',
+  hockey: 'Kunstrasen-/Hockeyschuh mit vielen kleinen Noppen und gutem Fersenhalt.',
+  handball: 'Hallenschuh mit Dämpfung in Ferse und Vorfuß und stabiler Ferse für Sprungwürfe und Richtungswechsel.',
+  basketball: 'Basketballschuh mit starker Dämpfung; hoher Schaft gibt subjektiv Halt, ersetzt aber kein Sprunggelenkstraining.',
+  ballsport: 'Hallen- oder Platzschuh passend zum Untergrund, mit guter Dämpfung und seitlichem Halt.',
+  rueckschlag: 'Court-Schuh: beim Tennis Allcourt- oder Sandplatzsohle, bei Badminton und Squash flache Hallenschuhe mit seitlicher Stabilität (Laufschuhe sind für Seitwärtsbewegungen ungeeignet).',
+  joggen: 'Laufschuh, der sich beim Probelaufen sofort bequem anfühlt; im Fachgeschäft beraten lassen. Nach etwa 600–800 km wechseln.',
+  laufen: 'Laufschuh mit guter Dämpfung, ideal zwei Paare im Wechsel. Nach etwa 600–800 km wechseln.',
+  trail: 'Trailschuh mit grobem Profil und Steinschutz.',
+  sprint: 'Leichter Wettkampf- oder Spikeschuh nur für kurze Einheiten, sonst gedämpfter Trainingsschuh.',
+  springen: 'Schuh mit viel Vorfußdämpfung; auf weichem Boden springen.',
+  wandern: 'Knöchelhoher Wanderschuh mit Profilsohle, vorher eingelaufen; dazu Wandersocken ohne Nähte.',
+  tanzen: 'Tanz- oder Hallenschuh mit drehfreudiger Sohle; Absätze nur dosiert.',
+  aerobic: 'Fitness-/Hallenschuh mit Vorfußdämpfung und seitlichem Halt.',
+  stehen: 'Für langes Stehen: gedämpfter Schuh mit Fußbett oder Dämpfungseinlage, Schuhe im Tagesverlauf wechseln, Anti-Ermüdungsmatte nutzen.',
+  'stehen-gehen': 'Bequemer, gedämpfter Schuh mit flexibler Sohle; ein zweites Paar zum Wechseln.',
+  gehen: 'Bequemer Alltagsschuh mit flexibler Sohle und genug Platz für die Zehen.',
+  'gehen-zuegig': 'Leichter Walking- oder Laufschuh.',
+  nordic: 'Walking- oder Trailschuh mit gutem Profil.'
+};
+self.FUSS.problemShoes = {
+  fersensporn: 'Fersensporn/Plantarfasziitis: weiche Fersendämpfung und etwas Sprengung (Ferse 8–12 mm höher als Vorfuß), keine Flip-Flops oder ganz flachen Schuhe; Einlagen können helfen.',
+  achilles: 'Achillessehne: Schuhe mit etwas höherer Ferse (Sprengung 10–12 mm), Minimal- und Barfußschuhe vorerst meiden.',
+  plattfuss: 'Senk-/Plattfuß: Stabilitätsschuh mit fester Ferse und Stütze am Innenrand, ggf. Einlagen nach orthopädischer Beratung.',
+  hallux: 'Hallux valgus: Schuhe mit breitem Vorfuß („wide“) und weichem Obermaterial ohne Naht über dem Großzehengrundgelenk, keine Absätze.',
+  arthrose: 'Arthrose: gute Dämpfung und eine abrollende Sohle (Rocker-Sohle) entlasten die Gelenke.',
+  diabetes: 'Diabetes: weite, nahtarme Schuhe ohne Druckstellen, möglichst ärztlich verordnete Schutzschuhe; neue Schuhe nur kurz einlaufen und Füße täglich kontrollieren.',
+  venen: 'Venenschwäche: bequeme, nicht einschnürende Schuhe; abends ggf. eine halbe Nummer größer.'
+};
 self.FUSS.tips = {
   hochlegen: 'Leg die Füße 15–20 Minuten hoch, höher als die Hüfte.',
   sitzen: 'Setz dich für 5–10 Minuten hin und lass die Füße kreisen.',

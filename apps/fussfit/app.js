@@ -11,7 +11,7 @@
    Alle Daten bleiben auf dem Gerät. Keine medizinische Diagnose.
    ========================================================= */
 
-const { activities, shoes: SHOES, surfaces: SURFACES, problems: PROBLEMS, tips: TIPS, exercises: EXERCISES } = self.FUSS;
+const { activities, shoes: SHOES, surfaces: SURFACES, problems: PROBLEMS, tips: TIPS, exercises: EXERCISES, shoeAdvice: SHOE_ADVICE, problemShoes: PROBLEM_SHOES } = self.FUSS;
 const ACT = Object.fromEntries(activities.map((a) => [a.id, a]));
 const SHOE = Object.fromEntries(SHOES.map((s) => [s.id, s]));
 const SURF = Object.fromEntries(SURFACES.map((s) => [s.id, s]));
@@ -114,7 +114,16 @@ function ensurePlanned(d) {
 /* ---------------- Geplante Aktivitäten (Vorschau) ---------------- */
 function sportFromText(t) {
   const s = (t || '').toLowerCase();
-  if (/fu(ß|ss)ball|handball|basketball|volleyball|hockey|rugby|futsal|spiel/.test(s)) return 'ballsport';
+  if (/beach/.test(s)) return 'beachvolleyball';
+  if (/volley/.test(s)) return 'volleyball';
+  if (/fu(ß|ss)ball|futsal|kick/.test(s)) return 'fussball';
+  if (/handball/.test(s)) return 'handball';
+  if (/basketball/.test(s)) return 'basketball';
+  if (/hockey/.test(s)) return 'hockey';
+  if (/rugby|spiel|turnier/.test(s)) return 'ballsport';
+  if (/ski|snowboard/.test(s)) return 'ski';
+  if (/kletter|boulder/.test(s)) return 'klettern';
+  if (/aerobic|step|zumba/.test(s)) return 'aerobic';
   if (/tennis|badminton|squash|tischtennis|padel/.test(s)) return 'rueckschlag';
   if (/lauf|jogg|marathon|cross/.test(s)) return 'joggen';
   if (/wander|hike/.test(s)) return 'wandern';
@@ -178,7 +187,7 @@ function plannedFor(d) {
   }
   return out;
 }
-const plannedPoints = (d) => plannedFor(d).reduce((a, p) => a + itemPoints({ shoe: 'sport', surface: 'gemischt', ...p }), 0);
+const plannedPoints = (d) => plannedFor(d).reduce((a, p) => a + itemPoints({ shoe: (ACT[p.type] && ACT[p.type].def && ACT[p.type].def.shoe) || 'sport', surface: (ACT[p.type] && ACT[p.type].def && ACT[p.type].def.surface) || 'gemischt', ...Object.fromEntries(Object.entries(p).filter(([, v]) => v !== undefined)) }), 0);
 const plannedImpact = (d) => plannedFor(d).filter((p) => ACT[p.type] && ACT[p.type].impact).reduce((a, p) => a + p.min, 0);
 const intenseDay = (d, pts, imp) => imp >= 45 || pts >= capFor(d) * 0.6;
 
@@ -366,8 +375,8 @@ function addDialog(onSave, { title = 'Aktivität hinzufügen', date = null, with
       st.type = b.dataset.type;
       const a = ACT[st.type];
       st.min = st.type.startsWith('stehen') ? 240 : 30;
-      st.shoe = a.group === 'Sport' ? 'sport' : st.type.startsWith('stehen') ? 'arbeit' : 'alltag';
-      st.surface = a.id === 'ballsport' || a.id === 'rueckschlag' ? 'halle' : st.type.startsWith('stehen') ? 'hart' : 'gemischt';
+      st.shoe = a.def ? a.def.shoe : a.group === 'Sport' ? 'sport' : st.type.startsWith('stehen') ? 'arbeit' : 'alltag';
+      st.surface = a.def ? a.def.surface : st.type.startsWith('stehen') ? 'hart' : 'gemischt';
       render(); return;
     }
     sync();
@@ -672,7 +681,7 @@ function viewHistory() {
     <section class="card"><h2>Fußbelastung ${range === '14' ? 'pro Tag' : 'pro Woche'}</h2>${barChart(pts, caps, labels)}
       <p class="muted small">Gestrichelt: deine ${range === '14' ? 'Tages' : 'Wochen'}grenze. Balken über der Grenze sind dunkel.</p></section>
     <section class="card"><h2>Schmerzen (Fuß-Check)</h2>${painChart(pains, labels)}</section>
-    ${shoeSummary()}`;
+    ${shoeAdvice()}${shoeSummary()}`;
 }
 function barChart(vals, caps, labels) {
   const W = 340, H = 160, L = 4, R = 4, T = 10, B = 20, iw = W - L - R, ih = H - T - B;
@@ -703,6 +712,26 @@ function painChart(vals, labels) {
 
 /* ---------------- Schuhe ---------------- */
 const shoeKm = (s) => (s.kmStart || 0) + Object.values(state.days).reduce((a, d) => a + (d.items || []).filter((i) => i.shoeId === s.id && (!i.planned || i.done)).reduce((b, i) => b + (i.km || 0), 0), 0);
+/* Schuh-Empfehlung aus den häufigsten Aktivitäten (4 Wochen + Wochenplan), Fußproblemen und Gewicht */
+function shoeAdvice() {
+  const mins = {};
+  for (let i = 0; i < 28; i++) (day(addDays(today(), -i)).items || []).filter((it) => !it.planned || it.done).forEach((it) => { mins[it.type] = (mins[it.type] || 0) + it.min; });
+  state.plan.forEach((list) => list.forEach((p) => { mins[p.type] = (mins[p.type] || 0) + p.min; }));
+  const top = Object.entries(mins).filter(([id]) => SHOE_ADVICE[id]).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const bad = {};
+  let total = 0;
+  for (let i = 0; i < 28; i++) (day(addDays(today(), -i)).items || []).forEach((it) => { total += it.min; if (['absatz', 'flach'].includes(it.shoe)) bad[it.shoe] = (bad[it.shoe] || 0) + it.min; });
+  const notes = [];
+  const badMin = (bad.absatz || 0) + (bad.flach || 0);
+  if (total && badMin / total > 0.2) notes.push(`Etwa ${Math.round(badMin / total * 100)} % deiner Zeit trägst du Absatzschuhe, Ballerinas oder Flip-Flops. Wechsle zwischendurch in gedämpfte Schuhe.`);
+  if (weightF() >= 1.2) notes.push('Bei deinem Gewicht lohnt sich besonders gut gedämpftes Schuhwerk; Schuhe nutzen sich zudem schneller ab.');
+  return `<section class="card"><h2>👟 Schuh-Empfehlung</h2>
+    ${top.length ? top.map(([id]) => `<div class="advice"><b>${ACT[id].icon} ${esc(ACT[id].name)}</b><p class="small">${esc(SHOE_ADVICE[id])}</p></div>`).join('') : '<p class="small muted">Sobald du Aktivitäten einträgst, bekommst du hier passende Schuhtipps.</p>'}
+    ${state.profile.problems.filter((p) => PROBLEM_SHOES[p]).map((p) => `<p class="note small">🩺 ${esc(PROBLEM_SHOES[p])}</p>`).join('')}
+    ${notes.map((n) => `<p class="small">💡 ${esc(n)}</p>`).join('')}
+    <p class="small muted">Allgemein: Schuhe nachmittags anprobieren (Füße sind dann größer), vorne einen Daumen breit Platz lassen, neue Schuhe langsam einlaufen. Bei Beschwerden orthopädisch beraten lassen.</p>
+  </section>`;
+}
 function shoeSummary() {
   const list = state.shoes.filter((s) => !s.retired);
   if (!list.length) return '';

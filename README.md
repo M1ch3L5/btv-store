@@ -211,6 +211,10 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - **Weiteres:** täglicher Fuß-Check (Schmerz, Schwellung, Blasen, Taubheit; Hinweise bei Diabetes), Verlauf über 14 Tage und 12 Wochen, Schuh-Kilometer mit Hinweis ab 90 % der Lebensdauer, Sicherung und CSV-Export.
 
 
+### Neu in Version 1.2 (Fußfit)
+- Neue Aktivitäten mit Voreinstellung für Schuh und Untergrund (`def` in `data.js`): Volleyball (Halle, Hallenschuh), Beachvolleyball (barfuß, Sand), Fußball, Handball, Basketball, Hockey, Traillauf, Sprints, Aerobic, Zirkeltraining, Ballett/Turnen, Golf, Ski/Snowboard, Eislaufen, Klettern. Neue Schuhe (Hallenschuh, Stollen, Sandsocken, Kletterschuh, Ski-/Schlittschuh) und Untergrund Kunstrasen; Kalendertitel erkennen die neuen Sportarten.
+- Schuh-Empfehlung (Verlauf) aus den häufigsten Aktivitäten der letzten 4 Wochen und dem Wochenplan, ergänzt um Hinweise zu den Fußproblemen im Profil und zum Gewicht.
+
 ## Roll dich fit (`apps/rollfit/`)
 
 - **Übungen:** 44 Übungen für 15 Körperteile (`data.js`) mit großer Rolle, Mini-Rolle, Faszienball und Duoball; jede mit Anleitung, Tempo, Druck, typischen Fehlern, sanfterer und intensiverer Variante sowie Start-/Endpose für die animierte Figur. `figure.js` (Figur aus Rückenschule/Rumpf & Beine) zeichnet zusätzlich Rolle bzw. Ball (`tool`), die sich beim Rollen mitdreht.

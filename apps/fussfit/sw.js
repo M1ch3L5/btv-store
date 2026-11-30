@@ -1,5 +1,5 @@
 // Service Worker: Fußfit offline verfügbar machen; Klick auf eine Pausen-Benachrichtigung öffnet die App.
-const CACHE = 'fussfit-v5';
+const CACHE = 'fussfit-v6';
 const FILES = ['./', '../../assets/pfau.js', '../../assets/pfau.svg', '../../assets/pfau-dunkel.svg', './index.html', './app.css', './app.js', './data.js', './figure.js', './ics.js', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {
