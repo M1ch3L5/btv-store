@@ -42,6 +42,7 @@ delete state.profile.bmi;
 state.goals = { mode: 'who', minutes: 150, max: 300, strength: 2, balance: 0, ...(state.goals || {}) };
 state.plan = state.plan || [[], [], [], [], [], [], []];
 state.days = state.days || {};
+state.mySports = state.mySports || [];          // Vorauswahl: meine Sportarten
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { toast('Speichern nicht möglich'); } }
 
 /* ---------------- Profil-Berechnungen ---------------- */
@@ -143,9 +144,20 @@ function ensurePlanned(key) {
   d.planned = true;
   save();
 }
-const counted = (key) => day(key).items.filter((i) => !i.planned || i.done);
+/* Schritte: alles über 2.000 Schritte (Grundbewegung) zählt als Gehen, ca. 110 Schritte pro Minute */
+const STEP_BASE = 2000, STEPS_PER_MIN = 110;
+function stepItem(key) {
+  const st = day(key).steps || 0;
+  const min = Math.round(Math.max(0, st - STEP_BASE) / STEPS_PER_MIN);
+  return min >= 5 ? { id: 'steps', type: 'spazieren', min, feel: 2, steps: true } : null;
+}
+const counted = (key) => { const l = day(key).items.filter((i) => !i.planned || i.done); const si = stepItem(key); return si ? [...l, si] : l; };
+/* Wenig Schlaf senkt die Tagesgrenze */
+const sleepOf = (key) => day(key).sleep || 0;
+const capFor = (key) => Math.round(dailyCap() * (sleepOf(key) && sleepOf(key) < 6 ? 0.85 : 1));
+const waterGoal = () => Math.min(14, Math.max(6, Math.round((num(state.profile.weight) || 70) * 35 / 250)));   // Gläser à 250 ml
 const dayPoints = (key) => counted(key).reduce((a, i) => a + rate(i).points, 0);
-const hardDay = (key) => counted(key).some((i) => rate(i).zone.w >= 3 && i.min >= 30) || dayPoints(key) >= dailyCap() * 0.8;
+const hardDay = (key) => counted(key).some((i) => rate(i).zone.w >= 3 && i.min >= 30) || dayPoints(key) >= capFor(key) * 0.8;
 
 /* Woche (Montag bis Sonntag) */
 function weekKeys(key) {
@@ -176,13 +188,17 @@ function loadRatio(key) {
 
 /* Tagesempfehlung */
 function status(key) {
-  const pts = dayPoints(key), cap = dailyCap(), target = dailyTarget();
+  const pts = dayPoints(key), cap = capFor(key), target = dailyTarget();
   const yesterday = addDays(key, -1);
   const ratio = loadRatio(key);
   const ws = weekStats(key);
   const weekGoal = goals().minutes;
   const notes = [];
   if (ratio && ratio > 1.5) notes.push(`Deine Belastung der letzten 7 Tage ist ${fmt1(ratio)}-mal so hoch wie im Schnitt der Wochen davor. Steigere dich lieber langsam (höchstens etwa 10–20 % pro Woche).`);
+  const sl = sleepOf(key);
+  if (sl && sl < 6) notes.push(`Nur ${fmt1(sl)} Stunden Schlaf: Deine Tagesgrenze ist heute um 15 % gesenkt. Lieber moderat statt hart trainieren.`);
+  const wa = day(key).water || 0;
+  if (key === today() && new Date().getHours() >= 14 && wa < waterGoal() / 2) notes.push(`Du hast erst ${wa} von ${waterGoal()} Gläsern getrunken. Vor allem bei Sport: denk ans Trinken.`);
   if (ws.vigorousDays >= 5 && !youth()) notes.push('Du hattest diese Woche schon viele intensive Tage. Mindestens ein bis zwei ruhige Tage pro Woche helfen deinem Körper, stärker zu werden.');
 
   if (pts >= cap) return { level: 'ruhe', icon: '🛑', title: 'Für heute ist es genug', text: 'Du hast heute deine persönliche Belastungsgrenze erreicht. Gönn dir Ruhe, trink ausreichend und schlaf gut. Leichtes Dehnen ist in Ordnung.', notes };
@@ -240,7 +256,7 @@ function viewHome() {
   const isToday = viewDay === today();
   const ws = weekStats(viewDay);
   const G = goals();
-  const pts = dayPoints(viewDay), cap = dailyCap();
+  const pts = dayPoints(viewDay), cap = capFor(viewDay);
   return `<div class="daynav"><button class="icon-btn" data-day="-1" aria-label="Vorheriger Tag">‹</button><b>${esc(dateLabel(viewDay))}</b>
       <button class="icon-btn" data-day="1" aria-label="Nächster Tag" ${isToday ? 'disabled' : ''}>›</button></div>
     <section class="card status s-${st.level}">
@@ -256,9 +272,11 @@ function viewHome() {
 
     <section class="card">
       <div class="row-head"><h2>Aktivitäten</h2><button class="btn btn-primary btn-sm" data-action="add">＋ Hinzufügen</button></div>
+      ${state.mySports.length ? `<div class="quick">${state.mySports.filter((id) => ACT[id]).map((id) => `<button data-quick="${id}">${ACT[id].icon} ${esc(ACT[id].name)}</button>`).join('')}</div>` : `<p class="small muted">Tipp: Wähle in den Einstellungen deine Sportarten, dann stehen sie hier zur Schnellauswahl.</p>`}
       ${d.items.length ? d.items.map(itemRow).join('') : `<p class="muted small">${isToday ? 'Noch nichts eingetragen. Was hast du heute gemacht?' : 'Für diesen Tag ist nichts eingetragen.'}</p>`}
     </section>
 
+    ${dailyCards(viewDay, isToday)}
     <section class="card">
       <h2>Diese Woche <span class="muted small">(${G.custom ? 'eigene Ziele' : 'WHO-Empfehlung'})</span></h2>
       ${goalRow('🏃', youth() && !G.custom ? 'Bewegung (moderat/intensiv)' : 'Ausdauer: moderate Minuten', ws.modEq, G.minutes, G.max > G.minutes ? G.max : null, 'Min.', G.custom ? `Dein Ziel: ${G.minutes}${G.max > G.minutes ? `–${G.max}` : ''} Min.; intensive Minuten zählen doppelt` : youth() ? 'Ziel: im Schnitt 60 Min. pro Tag' : 'Ziel 150–300 Min.; intensive Minuten zählen doppelt')}
@@ -266,6 +284,25 @@ function viewHome() {
       ${G.balance ? goalRow('⚖️', 'Gleichgewicht & Koordination', ws.balance, G.balance, null, 'Tage', G.custom ? `Ziel: an ${G.balance} ${G.balance === 1 ? 'Tag' : 'Tagen'}` : 'Ziel ab 65: an 3 Tagen, beugt Stürzen vor') : ''}
     </section>
     ${chart()}`;
+}
+/* Schritte, Trinken, Schlaf */
+function dailyCards(key, isToday) {
+  const d = day(key), st = d.steps || 0, si = stepItem(key), wg = waterGoal(), wa = d.water || 0;
+  return `<section class="card">
+      <div class="row-head"><h2>👣 Schritte</h2>${isToday ? `<button class="btn btn-sm ${stepLive ? 'btn-primary' : 'btn-soft'}" data-action="steplive">${stepLive ? '⏸ Zählen stoppen' : '▶ Live zählen'}</button>` : ''}</div>
+      <div class="steps"><b id="stepNum">${st.toLocaleString('de-DE')}</b><span class="muted small">${d.stepsSrc === 'import' ? 'importiert' : stepLive ? 'zählt, solange die App offen ist …' : 'Schritte'}</span>
+        <input id="stepIn" inputmode="numeric" placeholder="Anzahl eintragen" aria-label="Schritte eintragen"></div>
+      <p class="small muted">${si ? `Zählt als ${si.min} Min. Gehen (Schritte über ${STEP_BASE.toLocaleString('de-DE')}).` : `Ab ${STEP_BASE.toLocaleString('de-DE')} Schritten zählen deine Schritte als Bewegung.`} Import aus Gesundheits-Apps: Einstellungen.</p>
+    </section>
+    <section class="card two">
+      <div><h2>💧 Trinken</h2>
+        <div class="glasses" aria-label="${wa} von ${wg} Gläsern">${Array.from({ length: Math.max(wg, wa) }, (_, i) => `<i class="${i < wa ? 'on' : ''}"></i>`).join('')}</div>
+        <div class="btn-row"><button class="btn btn-sm btn-soft" data-water="-1" aria-label="Ein Glas weniger">−</button><b class="wv">${wa} / ${wg} Gläser</b><button class="btn btn-sm btn-primary" data-water="1" aria-label="Ein Glas mehr">＋</button></div>
+        <p class="small muted">${(wa * 0.25).toLocaleString('de-DE')} von ${(wg * 0.25).toLocaleString('de-DE')} Litern (35 ml je kg).</p></div>
+      <div><h2>😴 Schlaf</h2>
+        <label class="field small">Letzte Nacht<select id="sleepIn"><option value="">–</option>${Array.from({ length: 17 }, (_, i) => 3 + i * 0.5).map((h) => `<option value="${h}" ${d.sleep === h ? 'selected' : ''}>${fmt1(h)} Std.</option>`).join('')}</select></label>
+        <p class="small muted">${!d.sleep ? 'Empfohlen: 7–9 Stunden.' : d.sleep < 6 ? 'Wenig – die Tagesgrenze ist heute gesenkt.' : d.sleep < 7 ? 'Etwas knapp.' : 'Gut erholt.'}</p></div>
+    </section>`;
 }
 function goalRow(icon, label, val, goal, max, unit, hint) {
   const pct = Math.min(100, val / (max || goal) * 100);
@@ -328,6 +365,22 @@ function viewSettings() {
       ${profileComplete() ? `<p class="small muted">Geschätzte Leistungsgrenze: ${fmt1(metMax())} MET · Tagesgrenze: ${dailyCap()} Punkte</p>` : ''}
     </section>
     ${goalSettings()}
+    <section class="card">
+      <h2>Meine Sportarten</h2>
+      <p class="small muted">Was du regelmäßig machst, steht beim Eintragen ganz oben und auf der Startseite zur Schnellauswahl.</p>
+      ${[...new Set(activities.map((a) => a.group))].map((g) => `<p class="label">${esc(g)}</p><div class="chips">${activities.filter((a) => a.group === g).map((a) => `<button data-mysport="${a.id}" aria-pressed="${state.mySports.includes(a.id)}">${a.icon} ${esc(a.name)}</button>`).join('')}</div>`).join('')}
+    </section>
+    <section class="card">
+      <h2>Schritte importieren</h2>
+      <p class="small muted">Aus deiner Gesundheits-App übernehmen:</p>
+      <ul class="small">
+        <li><b>Apple Health (iPhone):</b> Health-App → Profilbild → „Alle Gesundheitsdaten exportieren“. Die ZIP-Datei entpacken und <code>export.xml</code> auswählen.</li>
+        <li><b>Google Fit / Health Connect:</b> über Google Takeout „Fit“ exportieren, entpacken und die Datei <code>Daily activity metrics.csv</code> (bzw. „Tägliche Aktivitätsmesswerte“) auswählen.</li>
+        <li><b>Andere Apps:</b> eine CSV-Datei mit den Spalten Datum und Schritte.</li>
+      </ul>
+      <label class="btn btn-soft btn-block">📥 Datei auswählen<input type="file" id="stepFile" accept=".xml,.csv,text/csv,text/xml,application/xml" hidden></label>
+      <p class="small muted">Die Datei wird nur auf deinem Gerät ausgewertet.</p>
+    </section>
 
     <section class="card">
       <h2>Wöchentliche Sportaktivitäten</h2>
@@ -382,6 +435,58 @@ function planSummary() {
   return `<div class="note">${msgs.map(esc).join('<br>')}</div>`;
 }
 
+/* ---------------- Wochenbericht ---------------- */
+let reportWeek = null;
+function viewReport() {
+  if (!profileComplete()) return viewHome();
+  const ref = reportWeek || today();
+  const keys = weekKeys(ref);
+  const past = keys.filter((k) => k <= today());
+  const ws = weekStats(ref), G = goals();
+  const pts = keys.map((k) => (k <= today() ? dayPoints(k) : 0));
+  const avg = (arr) => (arr.length ? arr.reduce((a, b) => a + b, 0) / arr.length : 0);
+  const stepsArr = past.map((k) => day(k).steps || 0).filter(Boolean);
+  const sleepArr = past.map((k) => day(k).sleep || 0).filter(Boolean);
+  const waterArr = past.map((k) => day(k).water || 0).filter(Boolean);
+  const items = past.flatMap((k) => day(k).items.filter((i) => !i.planned || i.done).map((i) => ({ ...i, k })));
+  const byAct = {};
+  items.forEach((i) => { byAct[i.type] = (byAct[i.type] || 0) + i.min; });
+  const top = Object.entries(byAct).sort((a, b) => b[1] - a[1]).slice(0, 4);
+  const over = keys.filter((k) => k <= today() && dayPoints(k) >= capFor(k)).length;
+  const rest = past.filter((k) => !counted(k).length).length;
+  const tips = [];
+  if (ws.modEq < G.minutes) tips.push(`Für dein Wochenziel fehlten ${Math.round(G.minutes - ws.modEq)} Minuten. Plane nächste Woche ${Math.ceil((G.minutes - ws.modEq) / 30)} zusätzliche halbe Stunde(n) zügiges Gehen oder Radfahren ein.`);
+  else tips.push('Wochenziel erreicht – stark! Halte das Niveau, statt dich sprunghaft zu steigern.');
+  if (G.strength && ws.strength < G.strength) tips.push(`Kräftigung nur an ${ws.strength} von ${G.strength} Tagen. 20 Minuten Gymnastik oder Krafttraining reichen schon.`);
+  if (over) tips.push(`An ${over} ${over === 1 ? 'Tag' : 'Tagen'} lagst du an deiner Belastungsgrenze. Danach jeweils einen ruhigeren Tag einplanen.`);
+  if (past.length >= 6 && rest === 0) tips.push('Kein Ruhetag diese Woche – gönn deinem Körper mindestens einen.');
+  if (sleepArr.length && avg(sleepArr) < 7) tips.push(`Im Schnitt ${fmt1(avg(sleepArr))} Stunden Schlaf. Mehr Schlaf verbessert die Erholung spürbar.`);
+  if (waterArr.length && avg(waterArr) < waterGoal() * 0.75) tips.push(`Im Schnitt ${fmt1(avg(waterArr))} von ${waterGoal()} Gläsern pro Tag – stell dir eine Flasche sichtbar hin.`);
+  const lr = loadRatio(keys[6] <= today() ? keys[6] : today());
+  if (lr && lr > 1.5) tips.push('Deine Belastung ist stark gestiegen – nächste Woche lieber etwas ruhiger angehen.');
+  const W = 340, H = 140, bw = 40, max = Math.max(dailyCap() * 1.1, ...pts, 10);
+  const bars = keys.map((k, i) => { const h = pts[i] / max * 88; const col = pts[i] >= capFor(k) ? 'var(--z4)' : pts[i] >= dailyTarget() ? 'var(--bar-ok)' : 'var(--bar)';
+    return `<rect x="${12 + i * 46}" y="${110 - h}" width="${bw - 6}" height="${h}" rx="4" fill="${col}"/><text x="${12 + i * 46 + 17}" y="128" text-anchor="middle">${WD[i].slice(0, 2)}</text><text x="${12 + i * 46 + 17}" y="${104 - h}" text-anchor="middle" class="v">${pts[i] || ''}</text>`; }).join('');
+  const from = parse(keys[0]).toLocaleDateString('de-DE', { day: 'numeric', month: 'short' }), to = parse(keys[6]).toLocaleDateString('de-DE', { day: 'numeric', month: 'short', year: 'numeric' });
+  return `<div class="daynav"><button class="icon-btn" data-week="-1" aria-label="Vorherige Woche">‹</button><b>Woche ${from} – ${to}</b>
+      <button class="icon-btn" data-week="1" aria-label="Nächste Woche" ${keys[6] >= today() ? 'disabled' : ''}>›</button></div>
+    <section class="card report">
+      <h2>Wochenbericht</h2>
+      <div class="kpis">
+        <div><b>${Math.round(ws.modEq)}</b><span>von ${G.minutes} Bewegungsminuten</span></div>
+        <div><b>${ws.strength}${G.strength ? ` / ${G.strength}` : ''}</b><span>Tage Kräftigung</span></div>
+        <div><b>${pts.reduce((a, b) => a + b, 0)}</b><span>Punkte gesamt</span></div>
+        <div><b>${stepsArr.length ? Math.round(avg(stepsArr)).toLocaleString('de-DE') : '–'}</b><span>Schritte pro Tag (Ø)</span></div>
+        <div><b>${sleepArr.length ? fmt1(avg(sleepArr)) : '–'}</b><span>Stunden Schlaf (Ø)</span></div>
+        <div><b>${waterArr.length ? fmt1(avg(waterArr) * 0.25) : '–'}</b><span>Liter Trinken (Ø)</span></div>
+      </div>
+      <svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Punkte pro Tag">${bars}</svg>
+      ${top.length ? `<h3>Am meisten gemacht</h3><ul class="small">${top.map(([id, m]) => `<li>${ACT[id] ? ACT[id].icon + ' ' + esc(ACT[id].name) : esc(id)}: ${m} Min.</li>`).join('')}</ul>` : '<p class="muted small">In dieser Woche ist nichts eingetragen.</p>'}
+      <h3>Tipps für die nächste Woche</h3><ul class="small tips">${tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul>
+    </section>
+    <button class="btn btn-soft btn-block noprint" data-action="print">🖨️ Drucken / als PDF speichern</button>`;
+}
+
 function viewInfo() {
   return `<h1>So rechnet die App</h1>
     <section class="card"><h2>1. Wie anstrengend ist eine Aktivität?</h2>
@@ -393,6 +498,8 @@ function viewInfo() {
       <li><b>Wochenziel</b> – wahlweise eigene Ziele (Einstellungen) oder nach WHO: 150–300 Minuten moderate Bewegung (intensive Minuten zählen doppelt), Kräftigung an 2 Tagen, ab 65 zusätzlich Gleichgewichtstraining an 3 Tagen. Kinder und Jugendliche: im Schnitt 60 Minuten täglich.</li>
       <li><b>Tagesbelastung</b> in Punkten: Minuten × Zone (1–4). Deine persönliche Tagesgrenze hängt von Fitness, Alter und BMI ab.</li>
       <li><b>Erholung</b>: nach zwei harten Tagen oder einem Tag nahe der Grenze empfiehlt die App lockere Bewegung.</li>
+      <li><b>Schritte</b>: alles über 2.000 Schritte am Tag zählt als Gehen (etwa 110 Schritte pro Minute).</li>
+      <li><b>Schlaf</b>: unter 6 Stunden senkt die Tagesgrenze um 15 %. <b>Trinken</b>: Richtwert 35 ml pro kg Körpergewicht.</li>
       <li><b>Steigerung</b>: Ist deine Belastung der letzten 7 Tage mehr als 1,5-mal so hoch wie im Schnitt der 4 Wochen davor, warnt die App. Plötzliche Steigerungen erhöhen das Verletzungsrisiko.</li></ul></section>
     <section class="card"><h2>⚠️ Wichtig</h2>
       <p class="small">Die App gibt grobe Orientierung und ersetzt keine ärztliche Untersuchung oder Trainingsberatung. Wer lange keinen Sport gemacht hat, Vorerkrankungen hat (z. B. Herz, Blutdruck, Diabetes), schwanger ist oder Medikamente nimmt, sollte vor intensivem Training ärztlich abklären lassen, was passt.</p>
@@ -400,10 +507,11 @@ function viewInfo() {
 }
 
 /* ---------------- Dialog: Aktivität hinzufügen ---------------- */
-function addDialog(onSave, { title = 'Aktivität hinzufügen', withFeel = true } = {}) {
+function addDialog(onSave, { title = 'Aktivität hinzufügen', withFeel = true, preset = null } = {}) {
   const dlg = $('dlg');
-  const st = { type: null, min: 30, feel: 2, q: '' };
+  const st = { type: preset, min: preset ? 60 : 30, feel: 2, q: '' };
   const groups = [...new Set(activities.map((a) => a.group))];
+  const mine = state.mySports.filter((id) => ACT[id]);
   const render = () => {
     const list = activities.filter((a) => !st.q || a.name.toLowerCase().includes(st.q.toLowerCase()));
     const preview = st.type ? (() => { const it = { type: st.type, min: st.min, feel: st.feel }; const r = rate(it), v = verdict(it);
@@ -418,7 +526,7 @@ function addDialog(onSave, { title = 'Aktivität hinzufügen', withFeel = true }
         ${preview}
         <button class="btn btn-primary btn-block" data-save>Speichern</button>`
       : `<input class="search" id="actSearch" placeholder="Suchen …" value="${esc(st.q)}" autocomplete="off">
-        <div class="actlist">${groups.map((g) => { const l = list.filter((a) => a.group === g); return l.length ? `<p class="label">${g}</p><div class="actgrid">${l.map((a) => `<button data-type="${a.id}"><span>${a.icon}</span>${esc(a.name)}</button>`).join('')}</div>` : ''; }).join('')}</div>`}`;
+        <div class="actlist">${mine.length && !st.q ? `<p class="label">⭐ Meine Sportarten</p><div class="actgrid">${mine.map((id) => `<button data-type="${id}"><span>${ACT[id].icon}</span>${esc(ACT[id].name)}</button>`).join('')}</div>` : ''}${groups.map((g) => { const l = list.filter((a) => a.group === g); return l.length ? `<p class="label">${g}</p><div class="actgrid">${l.map((a) => `<button data-type="${a.id}"><span>${a.icon}</span>${esc(a.name)}</button>`).join('')}</div>` : ''; }).join('')}</div>`}`;
     const s = $('actSearch');
     if (s) { s.focus(); s.setSelectionRange(s.value.length, s.value.length); }
   };
@@ -441,7 +549,7 @@ function addDialog(onSave, { title = 'Aktivität hinzufügen', withFeel = true }
 function route() {
   const page = location.hash.replace(/^#\/?/, '').split('/')[0];
   document.querySelectorAll('.tabbar a').forEach((a) => a.classList.toggle('on', a.dataset.tab === page));
-  view.innerHTML = page === 'einstellungen' ? viewSettings() : page === 'info' ? viewInfo() : viewHome();
+  view.innerHTML = page === 'einstellungen' ? viewSettings() : page === 'info' ? viewInfo() : page === 'woche' ? viewReport() : viewHome();
 }
 window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
 
@@ -456,6 +564,12 @@ view.addEventListener('click', (e) => {
     const v = verdict(it);
     toast(v.tone === 'alert' ? 'Gespeichert – achte auf den Hinweis' : 'Gespeichert');
   });
+  else if (b.dataset.quick) addDialog((it) => { d.items.push({ id: uid(), ...it }); save(); route(); toast('Gespeichert'); }, { preset: b.dataset.quick });
+  else if (b.dataset.mysport) { const id = b.dataset.mysport; state.mySports = state.mySports.includes(id) ? state.mySports.filter((x) => x !== id) : [...state.mySports, id]; save(); const y = scrollY; route(); scrollTo(0, y); }
+  else if (b.dataset.water) { d.water = Math.max(0, Math.min(30, (d.water || 0) + +b.dataset.water)); save(); const y = scrollY; route(); scrollTo(0, y); }
+  else if (b.dataset.week) { const n = addDays(reportWeek || today(), 7 * +b.dataset.week); reportWeek = n > today() ? today() : n; route(); }
+  else if (b.dataset.action === 'print') window.print();
+  else if (b.dataset.action === 'steplive') toggleSteps();
   else if (b.dataset.done) { const it = d.items.find((i) => i.id === b.dataset.done); it.done = true; save(); route(); }
   else if (b.dataset.del) { d.items = d.items.filter((i) => i.id !== b.dataset.del); save(); route(); }
   else if (b.dataset.fit) { state.profile.fit = b.dataset.fit; save(); route(); }
@@ -474,6 +588,75 @@ view.addEventListener('click', (e) => {
     state.days = {}; save(); route();
   }
 });
+/* ---------------- Schrittzähler (Bewegungssensor, solange die App offen ist) ---------------- */
+let stepLive = false, lastPeak = 0, avgMag = 9.81, wasAbove = false, pending = 0;
+function onMotion(e) {
+  const a = e.accelerationIncludingGravity;
+  if (!a || a.x == null) return;
+  const mag = Math.hypot(a.x, a.y, a.z);
+  avgMag = avgMag * 0.95 + mag * 0.05;              // gleitender Mittelwert (≈ Schwerkraft)
+  const above = mag - avgMag > 1.3;
+  const now = performance.now();
+  if (above && !wasAbove && now - lastPeak > 300) { lastPeak = now; pending++; }
+  wasAbove = above;
+  if (pending >= 5) {
+    const d = state.days[today()] || (state.days[today()] = { items: [] });
+    d.steps = (d.steps || 0) + pending; d.stepsSrc = 'live'; pending = 0; save();
+    const el = $('stepNum'); if (el) el.textContent = d.steps.toLocaleString('de-DE');
+  }
+}
+async function toggleSteps() {
+  if (stepLive) { window.removeEventListener('devicemotion', onMotion); stepLive = false; route(); return; }
+  if (!('DeviceMotionEvent' in window)) { toast('Dieses Gerät hat keinen Bewegungssensor.'); return; }
+  try { if (typeof DeviceMotionEvent.requestPermission === 'function' && (await DeviceMotionEvent.requestPermission()) !== 'granted') { toast('Ohne Erlaubnis kann die App keine Schritte zählen.'); return; } }
+  catch { toast('Bewegungssensor nicht verfügbar.'); return; }
+  window.addEventListener('devicemotion', onMotion);
+  stepLive = true; route();
+  toast('Zählt, solange die App geöffnet bleibt. Handy in die Hosentasche stecken.', 4000);
+}
+document.addEventListener('visibilitychange', () => { if (document.hidden && stepLive) { window.removeEventListener('devicemotion', onMotion); stepLive = false; } });
+
+/* ---------------- Schritte importieren (Apple Health export.xml oder CSV) ---------------- */
+async function importSteps(file) {
+  toast('Datei wird ausgewertet …', 8000);
+  const text = await file.text();
+  const perDay = {};
+  if (/<HealthData|HKQuantityTypeIdentifierStepCount/.test(text.slice(0, 5000000))) {
+    // Apple Health: Schritte je Tag und Quelle summieren, je Tag die größte Quelle nehmen (iPhone und Watch zählen sonst doppelt)
+    const src = {};
+    const re = /<Record type="HKQuantityTypeIdentifierStepCount"([^>]*)>/g;
+    let m;
+    while ((m = re.exec(text))) {
+      const at = m[1];
+      const sd = /startDate="(\d{4}-\d\d-\d\d)/.exec(at), v = /value="([\d.]+)"/.exec(at), sn = /sourceName="([^"]*)"/.exec(at);
+      if (!sd || !v) continue;
+      const k = sd[1], s2 = sn ? sn[1] : '?';
+      (src[k] || (src[k] = {}))[s2] = ((src[k] || {})[s2] || 0) + +v[1];
+    }
+    for (const [k, o] of Object.entries(src)) perDay[k] = Math.round(Math.max(...Object.values(o)));
+  } else {
+    const lines = text.split(/\r?\n/).filter((l) => l.trim());
+    const sep = (lines[0].match(/;/g) || []).length > (lines[0].match(/,/g) || []).length ? ';' : ',';
+    const cols = lines[0].split(sep).map((c) => c.replace(/"/g, '').trim().toLowerCase());
+    const di = cols.findIndex((c) => /date|datum|tag|day/.test(c)), si = cols.findIndex((c) => /step|schritt/.test(c));
+    if (di < 0 || si < 0) { toast('In der Datei wurden keine Spalten „Datum“ und „Schritte“ gefunden.', 5000); return; }
+    for (const l of lines.slice(1)) {
+      const c = l.split(sep).map((x) => x.replace(/"/g, '').trim());
+      let k = c[di];
+      const de = /^(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(k);
+      if (de) k = `${de[3]}-${pad(de[2])}-${pad(de[1])}`;
+      k = (k || '').slice(0, 10);
+      const v = Math.round(parseFloat((c[si] || '').replace(',', '.')));
+      if (/^\d{4}-\d\d-\d\d$/.test(k) && v >= 0) perDay[k] = (perDay[k] || 0) + v;
+    }
+  }
+  const days = Object.keys(perDay).filter((k) => k <= today());
+  if (!days.length) { toast('Keine Schrittdaten gefunden.', 4000); return; }
+  days.forEach((k) => { const d = state.days[k] || (state.days[k] = { items: [] }); d.steps = perDay[k]; d.stepsSrc = 'import'; });
+  save(); route();
+  toast(`Schritte für ${days.length} Tage übernommen (${days.sort()[0]} bis ${days.sort().pop()}).`, 5000);
+}
+
 /* Wochenplan geändert: heutige, noch offene Plan-Einträge neu übernehmen */
 function syncToday() {
   const d = state.days[today()];
@@ -491,6 +674,14 @@ view.addEventListener('change', (e) => {
     save(); route(); toast('Ziel gespeichert');
     return;
   }
+  if (e.target.id === 'stepIn') {
+    const v = Math.round(num(e.target.value));
+    if (v >= 0 && v < 200000) { const d = state.days[viewDay] || (state.days[viewDay] = { items: [] }); d.steps = v; d.stepsSrc = 'hand'; save(); route(); toast('Schritte gespeichert'); }
+    else toast('Bitte eine Zahl zwischen 0 und 200.000 eingeben.');
+    return;
+  }
+  if (e.target.id === 'sleepIn') { const d = state.days[viewDay] || (state.days[viewDay] = { items: [] }); d.sleep = e.target.value ? +e.target.value : 0; save(); route(); return; }
+  if (e.target.id === 'stepFile') { if (e.target.files[0]) importSteps(e.target.files[0]); e.target.value = ''; return; }
   const map = { pBirth: 'birth', pHeight: 'height', pWeight: 'weight' };
   const k = map[e.target.id];
   if (!k) return;

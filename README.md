@@ -172,6 +172,12 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - **Wochenziele:** wahlweise eigene Ziele (Ausdauerminuten pro Woche mit optionaler Obergrenze, Kräftigungs- und Gleichgewichtstage; das Tagesziel ergibt sich daraus) oder nach WHO: 150–300 moderate Minuten (intensive zählen doppelt), Kräftigung an 2 Tagen, ab 65 Gleichgewicht an 3 Tagen; unter 18: 60 Minuten täglich.
 - Grobe Orientierung, keine medizinische Diagnose; Hinweise auf Warnzeichen in „So rechnet die App“.
 
+### Neu in Version 1.2 (Achte auf deinen Körper)
+- 50 Aktivitäten, u. a. Volleyball (Training 4 MET, Spiel 6 MET) und Beachvolleyball (8 MET); „Meine Sportarten“ als Vorauswahl im Eintragen-Dialog und Schnellwahl auf der Startseite.
+- Schritte: Live-Zähler über den Bewegungssensor (solange die App offen ist), Eingabe von Hand, Import aus Apple Health (`export.xml`, je Tag größte Quelle) oder CSV (Google Fit Takeout „Daily activity metrics“). Schritte über 2.000 zählen als Gehen (≈ 110 Schritte/Min.).
+- Trinken (Richtwert 35 ml/kg, Gläser à 250 ml) und Schlaf; unter 6 Stunden Schlaf senkt die Tagesgrenze um 15 %.
+- Wochenbericht (Tab „Woche“) mit Kennzahlen, Tagesdiagramm, Top-Aktivitäten und Tipps, druckbar als PDF.
+
 ## Rumpf & Beine (`apps/rumpf/`)
 
 - Baut auf der Rückenschule auf (gleicher Figuren-Zeichner `figure.js` und Player).
