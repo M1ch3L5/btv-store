@@ -126,6 +126,25 @@ function buildWorkout(seed, minutes) {
   const ri = (id) => regions.indexOf(PART[EX[id].part].region);
   return steps.sort((a, b) => POS_ORDER.indexOf(EX[a[0]].pos) - POS_ORDER.indexOf(EX[b[0]].pos) || ri(a[0]) - ri(b[0]));
 }
+/* Vor dem Sport: kurz und zügig (20 s je Stelle), nach dem Sport: langsam und länger */
+const SPORT_PARTS = ['wade', 'ovorn', 'ohinten', 'gesaess', 'ruecken-o', 'schulter'];
+function sportProgram(kind) {
+  const focus = [...(focusParts().size && hasFocus() ? focusParts() : new Set(SPORT_PARTS))];
+  const rnd = mulberry(dayNumber() * 31337 + settingsSeed() + (kind === 'vor' ? 1 : 2));
+  const order = (p) => regions.indexOf(PART[p].region);
+  const chosen = focus.sort((a, b) => order(a) - order(b)).slice(0, kind === 'vor' ? 6 : 7);
+  const steps = [];
+  for (const p of chosen) {
+    let cand = pool().filter((e) => e.part === p && (kind === 'vor' ? e.mode === 'rollen' && e.level <= 2 : true));
+    if (!cand.length) cand = pool().filter((e) => e.part === p);
+    if (!cand.length) continue;
+    const e = pickWeighted(rnd, cand, (x) => (kind === 'vor' ? (x.tool === 'roll' ? 2 : 1) : levelW(x)));
+    steps.push([e.id, kind === 'vor' ? 20 : Math.max(45, stdSecs())]);
+  }
+  const ri = (id) => regions.indexOf(PART[EX[id].part].region);
+  steps.sort((a, b) => POS_ORDER.indexOf(EX[a[0]].pos) - POS_ORDER.indexOf(EX[b[0]].pos) || ri(a[0]) - ri(b[0]));
+  return { id: kind, name: kind === 'vor' ? 'Vor dem Sport' : 'Nach dem Sport', steps, pre: kind === 'vor' };
+}
 const dailyWorkout = () => ({ id: 'tag', name: 'Workout des Tages', steps: buildWorkout(dayNumber() * 104729 + settingsSeed() + S.dur, S.dur) });
 const weeklyWorkout = () => ({ id: 'woche', name: 'Workout der Woche', steps: buildWorkout(weekNumber() * 15485863 + settingsSeed(), 30) });
 
@@ -202,6 +221,15 @@ function viewToday() {
         <button class="btn btn-soft btn-block" data-copy="tag" style="margin-top:10px">Als eigenes Workout speichern und anpassen</button></details>
     </section>
 
+    ${(() => { const v = sportProgram('vor'), n = sportProgram('nach'); const sp = S.profile && PROFILE[S.profile] && PROFILE[S.profile].sport ? PROFILE[S.profile] : null;
+      return `<section class="card workout sportprog">
+      <p class="eyebrow">${sp ? sp.icon + ' ' + esc(sp.name) : '🏅'} · Vor & nach dem Sport</p>
+      <div class="two-btn">
+        <button class="btn btn-primary" data-start="vor" ${v.steps.length ? '' : 'disabled'}>⚡ Vor dem Sport<small>${fmtTime(totalSecs(v.steps))} Min. · zügig</small></button>
+        <button class="btn btn-soft" data-start="nach" ${n.steps.length ? '' : 'disabled'}>🌙 Nach dem Sport<small>${fmtTime(totalSecs(n.steps))} Min. · langsam</small></button>
+      </div>
+      <p class="small muted">Vorher kurz und zügig rollen weckt die Muskeln ohne sie zu ermüden. Nachher langsam und länger rollen hilft beim Runterkommen.${sp ? '' : ' Tipp: Wähle in den Einstellungen deine Sportart, z. B. Volleyball.'}</p>
+    </section>`; })()}
     <section class="card workout">
       <p class="eyebrow">Workout der Woche · KW ${isoWeek(new Date())}</p>
       <div class="dur">${fmtTime(totalSecs(wk.steps))} <small>Minuten · ${wk.steps.length} Übungen</small></div>
@@ -336,7 +364,10 @@ function viewSettings() {
     <section class="card"><h2>Schwerpunkt</h2>
       <p class="small muted">Wähl ein Profil, einzelne Körperteile oder beides – oder nichts für ein Ganzkörper-Training.</p>
       <h3 class="sub">Profil <small class="muted">(optional)</small></h3>
-      <div class="profiles"><button data-profile="" aria-pressed="${!S.profile}"><span>➖</span>Kein Profil</button>${profiles.map((p) => `<button data-profile="${p.id}" aria-pressed="${S.profile === p.id}"><span>${p.icon}</span>${esc(p.name)}</button>`).join('')}</div>
+      <p class="reg">Alltag & Ziele</p>
+      <div class="profiles"><button data-profile="" aria-pressed="${!S.profile}"><span>➖</span>Kein Profil</button>${profiles.filter((p) => !p.sport).map((p) => `<button data-profile="${p.id}" aria-pressed="${S.profile === p.id}"><span>${p.icon}</span>${esc(p.name)}</button>`).join('')}</div>
+      <p class="reg">Sportarten</p>
+      <div class="profiles">${profiles.filter((p) => p.sport).map((p) => `<button data-profile="${p.id}" aria-pressed="${S.profile === p.id}"><span>${p.icon}</span>${esc(p.name)}</button>`).join('')}</div>
       ${prof ? `<p class="small muted">${esc(prof.name)}: ${prof.parts.map((p) => esc(PART[p].name)).join(', ')}</p>` : ''}
       <h3 class="sub">Körperteile <small class="muted">(optional, mehrere möglich)</small></h3>
       ${regions.map((r) => `<p class="reg">${esc(r)}</p><div class="toggles">${parts.filter((p) => p.region === r).map((p) => {
@@ -411,7 +442,7 @@ window.addEventListener('hashchange', () => {
 function rerender() { const y = window.scrollY; route(); window.scrollTo(0, y); }
 
 /* ---------------- Interaktion ---------------- */
-const findWorkout = (id) => id === 'tag' ? dailyWorkout() : id === 'woche' ? weeklyWorkout() : state.custom.find((w) => w.id === id);
+const findWorkout = (id) => id === 'tag' ? dailyWorkout() : id === 'woche' ? weeklyWorkout() : id === 'vor' || id === 'nach' ? sportProgram(id) : state.custom.find((w) => w.id === id);
 const currentCustom = () => { const [p, id] = location.hash.replace(/^#\/?/, '').split('/'); return p === 'eigene' && state.custom.find((w) => w.id === id); };
 const newId = () => Math.random().toString(36).slice(2, 9);
 
@@ -425,7 +456,7 @@ view.addEventListener('click', (ev) => {
   else if (t.dataset.dur) { S.dur = +t.dataset.dur; save(); rerender(); }
   else if (t.dataset.int) { S.intensity = t.dataset.int; S.setup = true; save(); rerender(); }
   else if (t.dataset.profile !== undefined) { S.profile = t.dataset.profile; S.parts = S.parts.filter((p) => !(S.profile && PROFILE[S.profile].parts.includes(p))); S.setup = true; save(); rerender(); }
-  else if (t.dataset.start) { const wk = findWorkout(t.dataset.start); if (wk && wk.steps.length) startPlayer(wk.name, wk.steps); }
+  else if (t.dataset.start) { const wk = findWorkout(t.dataset.start); if (wk && wk.steps.length) startPlayer(wk.name, wk.steps, { pre: !!wk.pre }); }
   else if (t.dataset.single) { const e = EX[t.dataset.single]; startPlayer(e.name, [[e.id, stdSecs()]]); }
   else if (t.dataset.copy) {
     const src = findWorkout(t.dataset.copy);
@@ -567,7 +598,8 @@ function say(text) {
 }
 const varHint = (e) => S.intensity === 'sanft' ? `Sanfter: ${e.leichter}` : S.intensity === 'intensiv' ? `Intensiver: ${e.schwerer}` : `Druck: ${e.druck}`;
 
-function startPlayer(name, steps) {
+function startPlayer(name, steps, { pre = false } = {}) {
+  P.pre = pre;
   P.seq = [];
   steps.forEach(([id, secs]) => {
     const e = EX[id];
@@ -597,7 +629,7 @@ function enter(phase) {
     say(switching ? `Seite wechseln. ${it.side}.` : `${it.e.name}. ${TOOL[it.e.tool].name}. ${it.side}`);
   } else {
     beep(880, 0.25);
-    say(it.e.mode === 'punkt' ? 'Los. Druck halten und ruhig atmen.' : 'Los. Langsam rollen.');
+    say(it.e.mode === 'punkt' ? 'Los. Druck halten und ruhig atmen.' : P.pre ? 'Los. Zügig rollen.' : 'Los. Langsam rollen.');
   }
   renderPlayer(true);
 }
@@ -614,7 +646,7 @@ function renderPlayer(newItem = false) {
   $('pName').textContent = it.e.name;
   $('pSide').textContent = [TOOL[it.e.tool].name, it.side].filter(Boolean).join(' · ');
   $('pTime').textContent = fmtTime(P.left);
-  $('pReps').textContent = P.phase === 'hold' ? `Tempo: ${it.e.tempo}` : it.e.steps[0];
+  $('pReps').textContent = P.phase === 'hold' ? (P.pre ? 'Vor dem Sport: zügiger rollen, etwa 1 Sekunde pro Richtung, wenig Druck' : `Tempo: ${it.e.tempo}`) : it.e.steps[0];
   $('pHint').textContent = P.phase === 'hold' ? varHint(it.e) : (it.e.steps[1] || '');
   $('pNext').textContent = next ? `Danach: ${next.e.name}${next.e === it.e && next.side ? ' (' + next.side + ')' : ''}` : 'Letzte Übung';
   $('pCount').textContent = `${P.i + 1} / ${P.seq.length} · noch ${fmtTime(remaining())}`;

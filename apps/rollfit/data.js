@@ -269,7 +269,18 @@
     { id: 'ruecken', name: 'Rücken & Nacken', icon: '🧘', parts: ['ruecken-u', 'ruecken-o', 'nacken', 'gesaess', 'schulter'] },
     { id: 'beine', name: 'Schwere Beine', icon: '🪶', parts: ['fuss', 'wade', 'ohinten', 'ovorn', 'innen'] },
     { id: 'ballsport', name: 'Ball- & Hallensport', icon: '⚽', parts: ['fuss', 'wade', 'ovorn', 'ohinten', 'innen', 'gesaess'] },
-    { id: 'ganz', name: 'Ganzkörper', icon: '✨', parts: parts.map((p) => p.id) }
+    { id: 'ganz', name: 'Ganzkörper', icon: '✨', parts: parts.map((p) => p.id) },
+    /* Sportarten */
+    { id: 'volleyball', sport: true, name: 'Volleyball', icon: '🏐', parts: ['wade', 'ovorn', 'gesaess', 'ruecken-o', 'schulter', 'unterarm', 'fuss'] },
+    { id: 'beachvolleyball', sport: true, name: 'Beachvolleyball', icon: '🏖️', parts: ['fuss', 'wade', 'ovorn', 'gesaess', 'huefte', 'schulter', 'ruecken-o'] },
+    { id: 'fussball', sport: true, name: 'Fußball', icon: '⚽', parts: ['wade', 'ovorn', 'ohinten', 'innen', 'huefte', 'gesaess'] },
+    { id: 'handball', sport: true, name: 'Handball', icon: '🤾', parts: ['wade', 'ovorn', 'gesaess', 'schulter', 'brust', 'ruecken-o'] },
+    { id: 'basketball', sport: true, name: 'Basketball', icon: '🏀', parts: ['fuss', 'wade', 'ovorn', 'aussen', 'gesaess', 'ruecken-u'] },
+    { id: 'tennis', sport: true, name: 'Tennis & Badminton', icon: '🎾', parts: ['wade', 'ovorn', 'schulter', 'unterarm', 'ruecken-o', 'brust'] },
+    { id: 'schwimmen', sport: true, name: 'Schwimmen', icon: '🏊', parts: ['schulter', 'brust', 'ruecken-o', 'nacken', 'ruecken-u'] },
+    { id: 'klettern', sport: true, name: 'Klettern & Bouldern', icon: '🧗', parts: ['unterarm', 'schulter', 'brust', 'ruecken-o', 'nacken', 'wade'] },
+    { id: 'ski', sport: true, name: 'Ski & Snowboard', icon: '🎿', parts: ['ovorn', 'aussen', 'wade', 'gesaess', 'ruecken-u'] },
+    { id: 'tanz', sport: true, name: 'Tanzen & Turnen', icon: '💃', parts: ['fuss', 'wade', 'ohinten', 'huefte', 'ruecken-o'] }
   ];
   const tools = [
     { id: 'roll', name: 'Große Rolle', short: 'Rolle' },

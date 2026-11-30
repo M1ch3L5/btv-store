@@ -218,6 +218,10 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - **Auswahl:** Übung des Tages (gewichtet nach Schwerpunkt und Intensität, nie zweimal hintereinander), Workout des Tages 5/10/15 Min. und Workout der Woche ca. 30 Min. – nur mit der eingestellten Ausstattung, nach Ausgangslage sortiert. Intensität sanft/normal/intensiv: 30/45/60 s je Stelle und bevorzugte Schwierigkeit.
 - **Weiteres:** eigene Workouts, Verlauf (Serie, 4-Wochen-Kalender, Körperteile der letzten 30 Tage), Player mit Signalton und Sprachansage, Erinnerung als wiederkehrender Kalendereintrag (.ics), Hinweise zu Gegenanzeigen.
 
+### Neu in Version 1.1 (Roll dich fit)
+- Sportart-Profile (`sport: true` in `data.js`): Volleyball, Beachvolleyball, Fußball, Handball, Basketball, Tennis & Badminton, Schwimmen, Klettern & Bouldern, Ski & Snowboard, Tanzen & Turnen; in den Einstellungen getrennt von den Alltagsprofilen.
+- „Vor dem Sport“ (bis 6 Stellen, je 20 s, nur rollende Übungen, zügig) und „Nach dem Sport“ (bis 7 Stellen, je mindestens 45 s, langsam) aus dem Schwerpunkt; ohne Schwerpunkt Waden, Oberschenkel, Gesäß, oberer Rücken, Schultern.
+
 ## Fernweh & Nähe (`apps/fernweh/`)
 
 - **Einträge:** Treffen (von–bis, zählt für „Tage zusammen“), Alltag, Meilenstein, Brief (optional Zeitkapsel: beim Partner erst ab einem Datum lesbar). Text, Stimmung, Ort, bis zu 10 Bilder (auf 1600 px verkleinert, Vorschaubild 420 px).
