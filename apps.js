@@ -228,15 +228,17 @@ window.APPS = [
     category: 'Gesundheit',
     icon: 'apps/tape/icons/icon.svg',
     url: 'apps/tape/',
-    version: '1.1',
+    version: '1.2',
     size: '≈ 50 KB',
     offline: true,
     color: '#0f6f6a',
     description:
       'Wähle das Gelenk und folge der bebilderten Schritt-für-Schritt-Anleitung: Jeder Schritt zeigt, wo der nächste Streifen hinkommt. ' +
-      '16 Techniken: stabilisierende Tapes mit starrem Tape und zwölf Kinesio-Unterstützungstapes für Sprunggelenk, Achillessehne, Knie, Rücken, Nacken, Schulter, Wade, Oberschenkel, Fußsohle und mehr, darunter ein Lymph-Tape gegen Schwellungen. Zu jeder Technik gibt es Videos, dazu Grundlagen und Warnzeichen.',
+      '20 Techniken, auch nach Sportart auswählbar (u. a. Volleyball und Beachvolleyball): stabilisierende Tapes mit starrem Tape und Kinesio-Unterstützungstapes für Sprunggelenk, Achillessehne, Knie, Rücken, Nacken, Schulter, Wade, Oberschenkel, Fußsohle und mehr, darunter ein Lymph-Tape gegen Schwellungen. Zu jeder Technik gibt es Videos, dazu Grundlagen und Warnzeichen.',
     features: [
-      '16 Techniken mit bebilderten Schritten (Wischen oder Tippen zum Weiterblättern)',
+      '20 Techniken mit bebilderten Schritten (Wischen oder Tippen zum Weiterblättern)',
+      'Auswahl nach Sportart mit Begründung, u. a. Volleyball, Beachvolleyball, Fußball, Klettern',
+      'Neu: Springerknie, Fingergelenk (H-Tape), Hallux valgus, Iliosakralgelenk',
       '12 Kinesio-Unterstützungstapes, filterbar nach Tape-Art und Körperstelle',
       'Aktueller Streifen hervorgehoben, bereits geklebte Streifen blass',
       'Video-Link zu jeder Technik',

@@ -1,7 +1,7 @@
 :root {
   --bg: #f4f7f6; --surface: #ffffff; --surface-2: #e9f0ee; --text: #17302d; --muted: #5d716e; --border: #dbe5e2;
   --brand: #0f6f6a; --brand-ink: #fff; --warn-bg: #fff4e5; --warn: #9a5b00; --danger-bg: #fdecec; --danger: #a33030;
-  --skin: #f1cdb3; --skin-light: #fbe6d6; --skin-shade: #c98f6f; --skin-line: #a8735a; --nail: #f7dcd3; --canvas: #fbfaf8;
+  --skin: #f1c7a8; --skin-light: #fde3cf; --skin-shade: #c4876a; --skin-line: #9c6a52; --nail: #f7dcd3; --canvas: #fbfaf8;
   --rigid: #f8f4e8; --rigid-edge: #9b8c6a; --kinesio: #3aa0e8; --kinesio-edge: #1d6fae; --hl: #ff6b3d;
   --shadow: 0 1px 2px rgba(10,40,40,.05), 0 10px 26px -14px rgba(10,40,40,.25);
   color-scheme: light dark;
@@ -95,3 +95,7 @@ main { max-width: 680px; margin: 0 auto; padding: 4px 16px 24px; }
 .seg button { flex: 1; border: 0; background: none; padding: 8px 4px; border-radius: 999px; font: inherit; font-size: .85rem; color: var(--muted); cursor: pointer; }
 .seg button small { opacity: .7; }
 .seg button[aria-pressed="true"] { background: var(--surface); color: var(--text); font-weight: 600; box-shadow: var(--shadow); }
+
+.label { font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 10px 0 6px; }
+.sportrec { border-left: 5px solid var(--brand); }
+.sportrec li { margin-bottom: 6px; }

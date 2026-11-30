@@ -1,5 +1,5 @@
 // Service Worker: Tape-Anleitung komplett offline verfügbar (alle Bilder sind SVG im Code).
-const CACHE = 'tape-v4';
+const CACHE = 'tape-v5';
 const FILES = ['./', '../../assets/pfau.js', '../../assets/pfau.svg', '../../assets/pfau-dunkel.svg', './index.html', './app.css', './app.js', './data.js', './manifest.webmanifest', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener('activate', (e) => {

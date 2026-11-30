@@ -2,13 +2,15 @@
 
 /* =========================================================
    Tape-Anleitung
-   – Auswahl nach Gelenk
+   – Auswahl nach Sportart (u. a. Volleyball), Gelenk und Tape-Art
    – bebilderte Schritt-für-Schritt-Strecke (eigene SVG-Zeichnungen)
    – Link zu Anleitungsvideos (YouTube-Suche)
    – Grundlagen: Tape-Arten, Regeln, wann zum Arzt
    ========================================================= */
 
-const { bodies, techniques, basics } = self.TAPE;
+const { bodies, techniques, basics, sports } = self.TAPE;
+const SPORT = Object.fromEntries(sports.map((x) => [x.id, x]));
+const TECH = Object.fromEntries(techniques.map((x) => [x.id, x]));
 const $ = (id) => document.getElementById(id);
 const view = $('view');
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -21,6 +23,7 @@ const KIND = { rigid: 'Starres Tape', kinesio: 'Kinesio-Tape' };
 const DEFS = `<defs>
   <filter id="soft" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter>
   <filter id="tsh" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="1.8"/></filter>
+  <linearGradient id="skinlight" gradientUnits="userSpaceOnUse" x1="40" y1="20" x2="260" y2="290"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#6b3a22" stop-opacity=".22"/></linearGradient>
 </defs>`;
 function drawing(t, upto, { animate = false, small = false } = {}) {
   const strip = (p, cls) => {
@@ -56,14 +59,21 @@ function preview(t) {
 /* ---------------- Ansichten ---------------- */
 let filter = 'Alle';
 let kindFilter = 'alle';
+let sportFilter = (() => { try { return localStorage.getItem('tape.sport') || ''; } catch { return ''; } })();
 function viewHome() {
-  const byKind = techniques.filter((t) => kindFilter === 'alle' || t.kind === kindFilter);
+  const sp = SPORT[sportFilter];
+  const sportIds = sp ? sp.list.map(([id]) => id) : null;
+  const byKind = techniques.filter((t) => (kindFilter === 'alle' || t.kind === kindFilter) && (!sportIds || sportIds.includes(t.id)))
+    .sort((a, b) => (sportIds ? sportIds.indexOf(a.id) - sportIds.indexOf(b.id) : 0));
   const joints = ['Alle', ...new Set(byKind.map((t) => t.joint))];
   if (!joints.includes(filter)) filter = 'Alle';
   const list = byKind.filter((t) => filter === 'Alle' || t.joint === filter);
   const n = (k) => techniques.filter((t) => k === 'alle' || t.kind === k).length;
   return `<h1>Was möchtest du tapen?</h1>
     <p class="muted small">Wähle eine Technik für eine bebilderte Schritt-für-Schritt-Anleitung mit Videos.</p>
+    <p class="label">Sportart</p>
+    <div class="filters" role="group" aria-label="Sportart"><button data-sport="" aria-pressed="${!sp}">Alle Sportarten</button>${sports.map((x) => `<button data-sport="${x.id}" aria-pressed="${sportFilter === x.id}">${x.icon} ${esc(x.name)}</button>`).join('')}</div>
+    ${sp ? `<section class="card sportrec"><h2>${sp.icon} Häufig getapt im ${esc(sp.name)}</h2><ul class="small">${sp.list.filter(([id]) => TECH[id]).map(([id, why]) => `<li><a href="#/t/${id}"><b>${esc(TECH[id].title)}</b></a> – ${esc(why)}</li>`).join('')}</ul></section>` : ''}
     <div class="seg" role="group" aria-label="Tape-Art">${[['alle', 'Alle'], ['rigid', 'Starres Tape'], ['kinesio', 'Kinesio-Tape']].map(([k, l]) => `<button data-kind="${k}" aria-pressed="${kindFilter === k}">${l} <small>${n(k)}</small></button>`).join('')}</div>
     <div class="filters" role="group" aria-label="Körperstelle">${joints.map((j) => `<button data-filter="${esc(j)}" aria-pressed="${filter === j}">${esc(j)}</button>`).join('')}</div>
     <div class="grid">${list.map((t) => `<a class="tile" href="#/t/${t.id}">${preview(t)}
@@ -146,7 +156,8 @@ function goStep(i) {
 view.addEventListener('click', (e) => {
   const b = e.target.closest('button');
   if (!b) return;
-  if (b.dataset.filter) { filter = b.dataset.filter; route(); }
+  if (b.dataset.sport !== undefined) { sportFilter = b.dataset.sport; filter = 'Alle'; try { localStorage.setItem('tape.sport', sportFilter); } catch { /* egal */ } route(); }
+  else if (b.dataset.filter) { filter = b.dataset.filter; route(); }
   else if (b.dataset.kind) { kindFilter = b.dataset.kind; route(); }
   else if (b.dataset.step !== undefined) goStep(+b.dataset.step);
 });

@@ -14,7 +14,7 @@ self.TAPE = {};
    finger(): Finger mit Nagel und Gelenkfalten */
 const shape = (id, d) => `<clipPath id="c-${id}"><path d="${d}"/></clipPath>
   <path d="${d}" fill="var(--skin)"/>
-  <g clip-path="url(#c-${id})"><path d="${d}" fill="none" stroke="var(--skin-shade)" stroke-width="26" opacity=".6" filter="url(#soft)"/></g>
+  <g clip-path="url(#c-${id})"><rect width="300" height="300" fill="url(#skinlight)"/><path d="${d}" fill="none" stroke="var(--skin-shade)" stroke-width="30" opacity=".7" filter="url(#soft)"/><path d="${d}" fill="none" stroke="#fff" stroke-width="10" opacity=".25" filter="url(#soft)" transform="translate(-4 -4)"/></g>
   <path d="${d}" fill="none" stroke="var(--skin-line)" stroke-width="2" stroke-linejoin="round"/>`;
 const fine = (d, o = 0.35, w = 1.6) => `<path d="${d}" fill="none" stroke="var(--skin-line)" stroke-width="${w}" opacity="${o}" stroke-linecap="round"/>`;
 const glow = (cx, cy, rx, ry, o = 0.7) => `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="var(--skin-light)" opacity="${o}" filter="url(#soft)"/>`;
@@ -376,10 +376,93 @@ self.TAPE.techniques = [
         tape: [{ d: 'M182,212 L182,256', w: 16, k: 'kinesio' }] },
       { t: 'Anreiben', d: 'Gut anreiben und eine Weile warten, bevor du Socken anziehst.', tape: [] }
     ]
+  },
+  {
+    id: 'springerknie', joint: 'Knie', title: 'Patellasehne entlasten', sub: '„Springerknie“ unterhalb der Kniescheibe', body: 'knee', emoji: '🏐',
+    kind: 'kinesio', level: 'Einfach', time: '5 Min.',
+    material: ['Kinesio-Tape 5 cm', 'Schere (Ecken abrunden)'],
+    when: 'Bei Schmerzen an der Sehne unterhalb der Kniescheibe durch viele Sprünge, typisch im Volleyball und Basketball. Belastung trotzdem reduzieren und gezielt kräftigen; bei anhaltenden Beschwerden ärztlich oder physiotherapeutisch abklären.',
+    video: 'Patellasehne Springerknie Kinesio Tape Anleitung',
+    steps: [
+      { t: 'Vorbereitung', d: 'Haut reinigen und trocknen. Einen Y-Streifen von etwa 25 cm schneiden (Basis 5 cm, zwei Zügel). Im Sitzen das Knie etwa 90° beugen.', tape: [] },
+      { t: 'Y-Streifen um die Kniescheibe', d: 'Die Basis ohne Zug unterhalb der Kniescheibe auf das Schienbein kleben. Die beiden Zügel ohne Zug links und rechts um die Kniescheibe herum nach oben führen.',
+        tape: [{ d: 'M150,246 C150,220 124,196 121,152 C120,132 127,116 137,108', w: 16, k: 'kinesio' }, { d: 'M150,246 C150,220 176,196 179,152 C180,132 173,116 163,108', w: 16, k: 'kinesio' }] },
+      { t: 'Querstreifen über die Sehne', d: 'Einen kurzen Streifen in der Mitte mit etwa 50 % Zug quer über die Patellasehne kleben, direkt unter der Kniescheibe. Die Enden ohne Zug auflegen. Das entlastet die Sehne wie eine Bandage.',
+        tape: [{ d: 'M116,198 L184,198', w: 15, k: 'kinesio' }] },
+      { t: 'Anreiben und Kontrolle', d: 'Kräftig anreiben. Das Knie muss sich frei beugen und strecken lassen, nichts darf einschnüren.', tape: [] }
+    ]
+  },
+  {
+    id: 'fingergelenk', joint: 'Finger', title: 'Fingergelenk stabilisieren', sub: 'H-Tape für Block, Pritschen und Klettern', body: 'hand', emoji: '☝️',
+    kind: 'rigid', level: 'Mittel', time: '3 Min.',
+    material: ['Starres Tape 1,25–2 cm (oder 3,8 cm längs geteilt)', 'Schere'],
+    when: 'Zum Schutz eines überdehnten oder verstauchten Fingermittelgelenks, z. B. beim Blocken im Volleyball, im Handball oder beim Klettern. Bei Fehlstellung, starker Schwellung oder wenn sich der Finger nicht strecken lässt: ärztlich abklären.',
+    video: 'Finger H-Tape Mittelgelenk tapen Anleitung',
+    steps: [
+      { t: 'Vorbereitung', d: 'Finger leicht gebeugt halten (etwa 20–30°). Zwei kurze Ringstreifen und zwei längere Streifen für das X zurechtschneiden.', tape: [] },
+      { t: 'Ring am Grundglied', d: 'Einen schmalen Streifen ohne Zug einmal um das Grundglied kleben, unterhalb des Mittelgelenks. Er darf nicht einschnüren.',
+        tape: [{ d: 'M153,120 L178,120', w: 9, k: 'rigid' }] },
+      { t: 'Ring am Mittelglied', d: 'Einen zweiten Ring oberhalb des Mittelgelenks am Mittelglied.',
+        tape: [{ d: 'M154,80 L177,80', w: 9, k: 'rigid' }] },
+      { t: 'X über dem Gelenk', d: 'Zwei Streifen kreuzweise an der Beugeseite von Ring zu Ring kleben. Das X verhindert, dass das Gelenk überstreckt wird, Beugen bleibt möglich.',
+        tape: [{ d: 'M156,84 L175,116', w: 7, k: 'rigid' }, { d: 'M175,84 L156,116', w: 7, k: 'rigid' }] },
+      { t: 'Kontrolle', d: 'Finger beugen: Das geht leicht, Strecken bis ganz gerade ist gebremst. Die Fingerkuppe bleibt rosig. Nach dem Training abnehmen.', tape: [] }
+    ]
+  },
+  {
+    id: 'hallux', joint: 'Fuß', title: 'Großzehe ausrichten', sub: 'Hallux valgus (Kinesio)', body: 'footin', emoji: '🦶',
+    kind: 'kinesio', level: 'Einfach', time: '5 Min.',
+    material: ['Kinesio-Tape 2,5 cm (oder 5 cm längs geteilt)', 'Schere'],
+    when: 'Zur Entlastung bei Schmerzen am Großzehengrundgelenk durch Hallux valgus. Das Tape richtet die Fehlstellung nicht dauerhaft; dazu passende, weite Schuhe und Fußgymnastik. Bei Rötung, Schwellung oder starken Schmerzen ärztlich abklären.',
+    video: 'Hallux valgus Kinesio Tape Anleitung',
+    steps: [
+      { t: 'Vorbereitung', d: 'Haut reinigen und trocknen. Einen Streifen von der Großzehe bis zur Fußmitte abmessen, Ecken rund schneiden.', tape: [] },
+      { t: 'Anker an der Großzehe', d: 'Das Ende ohne Zug an der Innenseite der Großzehe kleben, kurz vor dem Nagel.',
+        tape: [{ d: 'M24,248 L52,248', w: 13, k: 'kinesio' }] },
+      { t: 'Zehe sanft ausrichten', d: 'Die Großzehe mit der Hand leicht nach innen (weg von den anderen Zehen) ziehen und den Streifen mit leichtem Zug (etwa 25 %) entlang der Fußinnenseite Richtung Ferse kleben. Das letzte Stück ohne Zug.',
+        tape: [{ d: 'M52,248 C90,247 130,246 172,244', w: 13, k: 'kinesio' }] },
+      { t: 'Hufeisen ums Gelenk', d: 'Ein kurzer Streifen mit leichtem Zug quer über das Großzehengrundgelenk, die Enden ohne Zug auf Fußrücken und Fußsohle.',
+        tape: [{ d: 'M76,224 C72,238 72,252 76,264', w: 13, k: 'kinesio' }] },
+      { t: 'Anreiben', d: 'Kräftig anreiben, danach ist der Schuh nicht zu eng? Das Tape hält meist 3–5 Tage.', tape: [] }
+    ]
+  },
+  {
+    id: 'isg', joint: 'Rücken', title: 'Iliosakralgelenk entlasten', sub: 'ISG-Schmerz im unteren Rücken (Kinesio)', body: 'back', emoji: '🧍',
+    kind: 'kinesio', level: 'Einfach', time: '5 Min.',
+    material: ['Kinesio-Tape 5 cm (3 Streifen à 15–20 cm)', 'Schere', 'Hilfe einer zweiten Person'],
+    when: 'Bei Schmerzen tief im unteren Rücken seitlich über dem Gesäß, z. B. nach Sprüngen oder Krafttraining. Bei Ausstrahlung ins Bein mit Taubheit oder Lähmung, Blasen- oder Darmstörungen sofort ärztlich abklären.',
+    video: 'ISG Kinesio Tape Stern Anleitung',
+    steps: [
+      { t: 'Vorbereitung', d: 'Die schmerzhafte Stelle ertasten. Der Oberkörper ist leicht nach vorn gebeugt, damit die Haut gedehnt ist. Drei Streifen zuschneiden.', tape: [] },
+      { t: 'Waagerechter Streifen', d: 'Den ersten Streifen in der Mitte einreißen, mit etwa 50 % Zug quer über die Schmerzstelle kleben, die Enden ohne Zug.',
+        tape: [{ d: 'M148,262 L210,262', w: 16, k: 'kinesio' }] },
+      { t: 'Zwei schräge Streifen', d: 'Die anderen beiden Streifen genauso schräg darüber kleben, sodass ein Stern entsteht. Die Mitte liegt immer auf dem Schmerzpunkt.',
+        tape: [{ d: 'M158,238 L200,286', w: 16, k: 'kinesio' }, { d: 'M200,238 L158,286', w: 16, k: 'kinesio' }] },
+      { t: 'Anreiben', d: 'Aufrichten und das Tape kräftig anreiben.', tape: [] }
+    ]
   }
 ];
 
 /* Allgemeine Regeln */
+/* Fuß von innen: gespiegelter Außenansicht-Fuß mit eigener Beschriftung */
+self.TAPE.bodies.footin = `<g transform="translate(300 0) scale(-1 1)">${self.TAPE.bodies.foot.replace(/<text[\s\S]*?<\/text><path[^>]*class="lbl-line"\/>/, '')}</g>` +
+  `<text x="92" y="294" text-anchor="middle" class="lbl">Großzehengrundgelenk</text><path d="M80,282 L76,262" class="lbl-line"/>`;
+
+/* Sportarten: häufig getapte Stellen mit Begründung */
+self.TAPE.sports = [
+  { id: 'volleyball', name: 'Volleyball', icon: '🏐', list: [['finger', 'Verstauchte Finger beim Blocken und Pritschen'], ['fingergelenk', 'Fingermittelgelenk beim Block schützen'], ['daumen', 'Daumen bei Block und Pritsche'], ['sprunggelenk', 'Umknicken bei der Landung auf dem Fuß anderer'], ['springerknie', 'Springerknie durch viele Sprünge'], ['schulter', 'Angriffs- und Aufschlagschulter'], ['knie', 'Schmerzen vorn am Knie']] },
+  { id: 'beachvolleyball', name: 'Beachvolleyball', icon: '🏖️', list: [['sprung-kinesio', 'Sprunggelenk im weichen Sand unterstützen'], ['achilles', 'Achillessehne arbeitet im Sand stärker'], ['fusssohle', 'Fußsohle barfuß im Sand'], ['finger', 'Finger beim Blocken'], ['springerknie', 'Viele Sprünge aus dem Sand'], ['schulter', 'Aufschlag und Angriff'], ['lymph', 'Schwellung nach Umknicken']] },
+  { id: 'fussball', name: 'Fußball', icon: '⚽', list: [['sprunggelenk', 'Häufigste Verletzung: Umknicken'], ['sprung-kinesio', 'Unterstützung nach Bänderverletzung'], ['knie-seiten', 'Seitenbänder bei Zweikämpfen'], ['oberschenkel', 'Zerrung der Oberschenkelrückseite'], ['wade', 'Wadenzerrung und Krämpfe'], ['achilles', 'Achillessehne']] },
+  { id: 'handball', name: 'Handball', icon: '🤾', list: [['finger', 'Fangen und Abwehr'], ['fingergelenk', 'Fingergelenke'], ['daumen', 'Daumen beim Fangen'], ['schulter', 'Wurfschulter'], ['sprunggelenk', 'Landung nach dem Sprungwurf'], ['knie', 'Schmerzen vorn am Knie']] },
+  { id: 'basketball', name: 'Basketball', icon: '🏀', list: [['finger', 'Ball auf die Fingerspitzen'], ['fingergelenk', 'Fingergelenke'], ['sprunggelenk', 'Umknicken bei Landungen'], ['springerknie', 'Springerknie'], ['knie', 'Kniescheibe']] },
+  { id: 'tennis', name: 'Tennis & Badminton', icon: '🎾', list: [['ellenbogen', 'Tennisarm'], ['handgelenk', 'Handgelenk'], ['schulter', 'Aufschlag und Schmetterball'], ['wade', 'Wade bei schnellen Antritten']] },
+  { id: 'laufen', name: 'Laufen', icon: '🏃', list: [['achilles', 'Achillessehnenreizung'], ['knie', 'Läuferknie vorn'], ['fusssohle', 'Fersensporn / Plantarfaszie'], ['wade', 'Wade'], ['oberschenkel', 'Oberschenkelrückseite'], ['hallux', 'Großzehengrundgelenk']] },
+  { id: 'klettern', name: 'Klettern & Bouldern', icon: '🧗', list: [['fingergelenk', 'Fingergelenke und Ringbänder'], ['finger', 'Verstauchte Finger'], ['handgelenk', 'Handgelenk'], ['ellenbogen', 'Kletterellenbogen'], ['schulter', 'Schulter']] },
+  { id: 'ski', name: 'Ski & Snowboard', icon: '🎿', list: [['daumen', 'Skidaumen beim Sturz mit Stock'], ['knie-seiten', 'Seitenbänder am Knie'], ['knie', 'Kniescheibe'], ['handgelenk', 'Handgelenk beim Snowboarden']] },
+  { id: 'kraft', name: 'Krafttraining & Fitness', icon: '🏋️', list: [['handgelenk', 'Handgelenk bei Stütz und Hanteln'], ['schulter', 'Schulter'], ['ruecken', 'Unterer Rücken'], ['isg', 'Iliosakralgelenk']] },
+  { id: 'rad', name: 'Radfahren', icon: '🚴', list: [['knie', 'Schmerzen vorn am Knie'], ['nacken', 'Nackenverspannung'], ['ruecken', 'Unterer Rücken']] }
+];
+
 self.TAPE.basics = {
   types: [
     { t: 'Starres Tape (z. B. Leukotape)', d: 'Unelastisch und reißfest. Es begrenzt Bewegungen und stabilisiert Gelenke, zum Beispiel beim Wiedereinstieg in den Sport nach einer Bandverletzung. Nur für die Dauer der Belastung tragen.' },

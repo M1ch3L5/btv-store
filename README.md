@@ -156,6 +156,11 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - **Videos:** Link zur YouTube-Suche je Technik statt fester Videos (die nicht geprüft werden können und offline gehen können).
 - Grundlagen mit PECH-Regel, Tape-Arten, Sicherheitsregeln, Warnzeichen für einen Arztbesuch und Abnehmen.
 
+### Neu in Version 1.2 (Tape-Anleitung)
+- Auswahl nach Sportart (`TAPE.sports`): Volleyball, Beachvolleyball, Fußball, Handball, Basketball, Tennis & Badminton, Laufen, Klettern, Ski & Snowboard, Krafttraining, Radfahren – mit Begründung, warum die jeweilige Stelle häufig getapt wird. Auswahl wird gemerkt.
+- Neue Techniken: Patellasehne („Springerknie“), Fingergelenk (H-Tape), Großzehe (Hallux valgus, Fuß von innen = gespiegelte Zeichnung `footin`), Iliosakralgelenk (Stern).
+- Plastischere Zeichnungen: Lichtverlauf auf jeder Hautfläche, Hautton passend zur Übungsfigur.
+
 ## Rückenschule (`apps/ruecken/`)
 
 - **41 Übungen** in `data.js` (Mobilisation, Kräftigung, Dehnung, Entspannung/Haltung) mit Anleitung, Tempo, Nutzen und Hinweisen.
