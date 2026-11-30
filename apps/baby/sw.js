@@ -1,8 +1,8 @@
 // Service Worker: Babyphasen offline verfügbar machen.
 // Bei Änderungen an den Dateien die Versionsnummer erhöhen.
-const CACHE = 'baby-v2';
+const CACHE = 'baby-v3';
 const PHOTO_CACHE = 'baby-commons'; // nachgeladene Ultraschallbilder, bleibt bei Updates erhalten
-const FILES = ['./', '../../assets/pfau.js', '../../assets/pfau.svg', '../../assets/pfau-dunkel.svg', './index.html', './app.css', './app.js', './data.js', './manifest.webmanifest',
+const FILES = ['./', '../../assets/pfau.js', '../../assets/pfau.svg', '../../assets/pfau-dunkel.svg', './index.html', './app.css', './app.js', './data.js', './who.js', './extra.js', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {

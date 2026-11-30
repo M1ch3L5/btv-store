@@ -121,8 +121,8 @@ window.APPS = [
     category: 'Familie',
     icon: 'apps/baby/icons/icon.svg',
     url: 'apps/baby/',
-    version: '1.0',
-    size: '≈ 80 KB',
+    version: '1.1',
+    size: '≈ 120 KB',
     offline: true,
     color: '#3f8f8a',
     description:
@@ -136,6 +136,11 @@ window.APPS = [
       '25 Monatsporträts von der Geburt bis zum 2. Geburtstag',
       'Wachstumsschübe, Phasen und U-Untersuchungen auf einer Zeitleiste',
       'Korrigiertes Alter für Frühgeborene',
+      'Neu unter „Weiteres“: Tagebuch mit Fotos und Messwerten',
+      'Wachstumskurven für Gewicht, Länge und Kopfumfang nach WHO-Perzentilen',
+      'U1–U9 und STIKO-Impfungen mit Abhaken und als Kalenderdatei (.ics)',
+      'Mutterschutz-Rechner, Fristen (Elterngeld, Kindergeld, Elternzeit …) und Elterngeld-Schätzung',
+      'Sicherung inklusive Fotos zum Übertragen auf ein anderes Gerät',
       'Funktioniert offline, Daten bleiben auf dem Gerät'
     ]
   },

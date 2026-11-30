@@ -201,6 +201,7 @@ function viewSetup() {
       <label class="field">Name des Babys (optional)<input name="name" maxlength="40" placeholder="z. B. Mia" autocomplete="off"></label>
       <button class="btn btn-primary btn-block">Los geht’s</button>
     </form>
+    <p class="center small"><a href="#/sichern">📂 Sicherung von einem anderen Gerät laden</a></p>
     <p class="notice">Deine Angaben bleiben ausschließlich auf diesem Gerät. Die Inhalte ersetzen keine Beratung durch Hebamme, Ärztin oder Arzt.</p>`;
 }
 
@@ -313,6 +314,7 @@ function viewBabyHome() {
       <div class="progress"><div style="width:${Math.min(100, a.days / 730 * 100)}%"></div></div>
       <div class="progress-labels"><span>Geburt</span><span>1 Jahr</span><span>2 Jahre</span></div>
     </section>
+    ${homeNextCard()}
     <h2>${e.emoji} ${esc(e.title)} <span class="muted small">· ${a.months >= 24 ? 'mit zwei Jahren' : `${a.months + 1}. Lebensmonat`}</span></h2>
     ${monthBody(e)}
     ${active.length ? `<h2>Gerade aktuell</h2>${active.map((p) => phaseCard(p, a)).join('')}` : ''}
@@ -386,14 +388,15 @@ function viewSettings() {
 function viewNotFound() { return `<h1>Nicht gefunden</h1><p><a href="#/">Zur Startseite</a></p>`; }
 
 /* ---------------- Router ---------------- */
+const MORE_PAGES = ['tagebuch', 'wachstum', 'vorsorge', 'fristen', 'elterngeld', 'sichern'];
 function route() {
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   const [page, arg] = parts;
   const setup = !state.due && !state.birth;
   document.querySelector('.tabbar').hidden = setup;
-  document.querySelectorAll('.tabbar a').forEach((a) => a.classList.toggle('on', a.dataset.tab === (page === 'woche' ? 'schwangerschaft' : page === 'monat' || page === 'phase' ? 'phasen' : page || '')));
+  document.querySelectorAll('.tabbar a').forEach((a) => a.classList.toggle('on', a.dataset.tab === (page === 'woche' ? 'schwangerschaft' : page === 'monat' || page === 'phase' ? 'phasen' : MORE_PAGES.includes(page) ? 'mehr' : page || '')));
   let html;
-  if (setup && page !== 'einstellungen') html = viewSetup();
+  if (setup && page !== 'einstellungen' && page !== 'sichern') html = viewSetup();
   else if (!page) html = viewHome();
   else if (page === 'schwangerschaft') html = viewWeeks();
   else if (page === 'woche') {
@@ -404,8 +407,16 @@ function route() {
   else if (page === 'monat') html = viewMonth(+arg);
   else if (page === 'phase') html = viewPhase(arg);
   else if (page === 'einstellungen') html = viewSettings();
+  else if (page === 'mehr') html = viewMore();
+  else if (page === 'tagebuch') html = viewDiary();
+  else if (page === 'wachstum') html = viewGrowth();
+  else if (page === 'vorsorge') html = viewCheckups();
+  else if (page === 'fristen') html = viewDeadlines();
+  else if (page === 'elterngeld') html = viewElterngeld();
+  else if (page === 'sichern') html = viewBackup();
   else html = viewNotFound();
   view.innerHTML = html;
+  if (page === 'tagebuch') fillPhotos(view);
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
@@ -415,6 +426,7 @@ view.addEventListener('click', (e) => {
   const t = e.target;
   if (t.dataset.mode) { viewSetup.mode = t.dataset.mode; route(); return; }
   if (t.dataset.otherUs) { otherUltrasound(+t.dataset.otherUs); return; }
+  if (extraClick(t)) return;
   const act = t.closest('[data-action]');
   if (!act) return;
   if (act.dataset.action === 'born') bornDialog();
@@ -427,6 +439,7 @@ view.addEventListener('click', (e) => {
   }
 });
 view.addEventListener('change', (e) => {
+  if (extraChange(e.target)) return;
   const id = e.target.dataset.todo;
   if (!id) return;
   state.done = e.target.checked ? [...new Set([...state.done, id])] : state.done.filter((x) => x !== id);
@@ -434,6 +447,7 @@ view.addEventListener('change', (e) => {
 });
 view.addEventListener('submit', (e) => {
   e.preventDefault();
+  if (extraSubmit(e.target)) return;
   const f = new FormData(e.target);
   const val = (k) => (f.get(k) || '').trim();
   if (e.target.id === 'setupForm') {

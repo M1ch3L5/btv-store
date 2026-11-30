@@ -133,6 +133,13 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - **Ultraschallbilder:** Mit Internetverbindung sucht die App ab der 6. Woche ein frei lizenziertes Beispielbild auf Wikimedia Commons, dessen Titel Ultraschall und genau diese Woche nennt (keine NC-/ND-Lizenzen), mit Bildnachweis und Knopf „anderes Bild“.
 - **Nach der Geburt:** 25 Monatsporträts (Bewegung, Sprache, Gefühle & Kontakt, Tipp), Wachstumsschübe, Phasen wie Schreiphase, Fremdeln, Trennungsangst und Autonomiephase sowie U-Untersuchungen und Impftermine auf einer Zeitleiste.
 - Für Frühgeborene lässt sich das korrigierte Alter (ab errechnetem Termin) verwenden.
+- **Weiteres** (neuer Tab, `extra.js`):
+  - *Tagebuch* mit Datum, Überschrift (Vorschläge für „erste Male“), Notiz, Foto und optionalen Messwerten. Fotos werden auf max. 1600 px verkleinert und in IndexedDB (`baby-fotos`) gespeichert.
+  - *Wachstumskurven* für Gewicht, Länge und Kopfumfang mit P3–P97, P15–P85 und Median nach den WHO-Wachstumsstandards 0–24 Monate (LMS-Werte in `who.js`), getrennt für Mädchen und Jungen, bei Frühgeborenen mit korrigiertem Alter. Zu jeder Messung wird die ungefähre Perzentile angezeigt.
+  - *U-Untersuchungen & Impfungen:* U1–U9 (Zeitfenster nach Kinder-Richtlinie), Neugeborenen-Screenings, STIKO-Impftermine (Stand 2025) und RSV-Prophylaxe passend zum Geburtsmonat. Abhakbar, offene Termine als `.ics` mit Erinnerung eine Woche vorher. Vor der Geburt voraussichtlich ab dem Termin berechnet; die Startseite zeigt den nächsten Termin.
+  - *Mutterschutz & Fristen:* Schutzfrist 6 Wochen vor bis 8 (bzw. 12) Wochen nach der Geburt inklusive Verlängerung bei Frühgeburt; Fristen für Mutterschaftsgeld, Elternzeit, Standesamt, Krankenkasse, Elterngeld (3 Monate rückwirkend), Kindergeld und Kita, abhakbar und als `.ics`.
+  - *Elterngeld-Schätzung* nach BEEG (Ersatzrate 65–100 %, 300–1.800 €, ElterngeldPlus, Geschwisterbonus, Mehrlingszuschlag) mit Link zum offiziellen Elterngeldrechner.
+  - *Sichern & Übertragen:* JSON-Datei mit allen Angaben und Fotos; das Laden führt die Daten zusammen und ist auch direkt vom Willkommensbildschirm aus möglich.
 - Alle Angaben sind Durchschnittswerte und ersetzen keine Beratung durch Hebamme oder Arzt.
 
 ## Blitzer-Warner (`apps/blitzer/`)
