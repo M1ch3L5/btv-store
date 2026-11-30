@@ -184,6 +184,11 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - **Checkliste und Einkauf:** Vorschläge in fünf Bereichen (erweiterbar), Einkaufsliste mit Richtwerten pro Person und Stunde (`data.js`, `shopping`).
 - **Schauen:** nächste Folge, Fortschritt, Abhaken und Pausen-Timer nach dem eingestellten Rhythmus.
 
+- **Serien-Infos** (`plus.js`, online): TVmaze `shows/{id}?embed=nextepisode`, `akas` (deutscher Titel) und `episodes` (neue Folgen werden ergänzt), höchstens einmal am Tag. TVmaze kennt keine Streaming-Verfügbarkeit pro Land, deshalb verlinkt die App JustWatch und WerStreamt.es mit dem deutschen Titel.
+- **Merkliste** aus der Suche (📌), „Weiterschauen“-Karte und Gesamtstatistik auf der Startseite.
+- **Zusammen schauen:** Link (`#/zusammen/<base64>`) oder JSON-Datei mit Plan, Name und Fortschritt (Folgen als Staffel.Folge). Der Empfänger übernimmt den Plan oder aktualisiert den Stand des Freundes; Fortschrittsbalken für alle, Spoiler-Hinweis. Kein Server.
+- **Spaß-Tab:** Serien-Bingo (4 × 4, Felder passend zu den Genres, eigene Karte pro Person, Erkennung von Reihen, Spalten, Diagonalen) und 8 Snack-Rezepte, deren Mengen sich an die Personenzahl anpassen und als Zutaten auf die Checkliste übernommen werden können.
+
 ## Tape-Anleitung (`apps/tape/`)
 
 - 16 Techniken in `data.js`, jede mit Schritten, Material, Einsatzzweck und Videosuche:

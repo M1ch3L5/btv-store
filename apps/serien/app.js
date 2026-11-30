@@ -126,6 +126,7 @@ function viewHome() {
   const list = state.marathons.slice().sort((a, b) => b.created - a.created);
   return `<div class="hero"><div class="big">🍿📺</div><h1>Dein Serienmarathon</h1>
       <p class="muted">Serie aussuchen, Anbieter klären, Zeitplan mit Pausen, Snacks und alles, was du sonst brauchst.</p></div>
+    ${continueHtml()}
     <a class="btn btn-primary btn-block" href="#/neu">＋ Neuen Marathon planen</a>
     ${list.length ? `<h2 style="margin-top:20px">Deine Marathons</h2><section class="card mlist">${list.map((m) => {
       const n = selected(m).length, w = m.watched.filter((id) => selected(m).some((e) => e.id === id)).length;
@@ -133,6 +134,9 @@ function viewHome() {
       return `<a href="#/m/${m.id}">${poster(m.show)}<div class="info"><b>${esc(m.show.name)}</b>
         <small>${n} Folgen · ab ${esc(dayName(start))}</small><div class="bar"><div style="width:${n ? w / n * 100 : 0}%"></div></div></div><span class="muted">›</span></a>`;
     }).join('')}</section>` : ''}
+    ${watchlistHtml()}
+    ${statsHtml()}
+    <label class="btn btn-soft btn-block" style="margin:0 0 14px">📂 Marathon-Datei von Freunden öffnen<input type="file" id="mFile" accept="application/json,.json" hidden></label>
     <section class="card"><h2>💡 Marathon-Tipps</h2><ul class="small">${tips.map((t) => `<li>${esc(t)}</li>`).join('')}</ul></section>`;
 }
 
@@ -159,15 +163,18 @@ function viewSearch(q = '') {
 }
 function renderResults(list) {
   lastResults = list;
-  $('results').innerHTML = list.length ? `<section class="card results">${list.slice(0, 15).map((s, i) => `
+  const onWl = (s) => (state.watchlist || []).some((w) => w.tvmaze === s.id);
+  $('results').innerHTML = list.length ? `<section class="card results">${list.slice(0, 15).map((s, i) => `<div class="rrow">
     <button class="r" data-pick="${i}">${poster(compactShow(s))}<span><b>${esc(s.name)}</b>
       <small>${[s.premiered && s.premiered.slice(0, 4), s.network && s.network.name, s.webChannel && s.webChannel.name, s.language].filter(Boolean).map(esc).join(' · ')}</small>
-      <span class="chips">${(s.genres || []).slice(0, 3).map((g) => `<span class="chip">${esc(g)}</span>`).join('')}</span></span></button>`).join('')}</section>`
+      <span class="chips">${(s.genres || []).slice(0, 3).map((g) => `<span class="chip">${esc(g)}</span>`).join('')}</span></span></button>
+    <button class="wladd" data-wladd="${i}" aria-pressed="${onWl(s)}" title="Auf die Merkliste">${onWl(s) ? '📌' : '＋📌'}</button></div>`).join('')}</section>
+    <p class="small muted">Tippe auf eine Serie, um sofort einen Marathon zu planen, oder merke sie dir mit 📌 für später.</p>`
     : '<p class="muted">Keine Serie gefunden. Probier den Originaltitel oder lege sie unten von Hand an.</p>';
 }
 
 function marathonTabs(m, active) {
-  const tabs = [['', '🏠', 'Übersicht'], ['plan', '🗓️', 'Zeitplan'], ['liste', '✅', 'Checkliste'], ['schauen', '▶️', 'Schauen']];
+  const tabs = [['', '🏠', 'Übersicht'], ['plan', '🗓️', 'Zeitplan'], ['liste', '✅', 'Checkliste'], ['schauen', '▶️', 'Schauen'], ['spass', '🎲', 'Spaß']];
   const bar = $('tabbar');
   bar.hidden = false;
   bar.innerHTML = tabs.map(([t, i, l]) => `<a href="#/m/${m.id}${t ? '/' + t : ''}" class="${active === t ? 'on' : ''}"><span aria-hidden="true">${i}</span>${l}</a>`).join('');
@@ -213,11 +220,13 @@ function viewOverview(m) {
       </div>
     </section>
 
+    ${infoCard(m)}
     <section class="card">
-      <h2>2 · Wo läuft die Serie?</h2>
-      ${s.network || s.webChannel ? `<p class="small muted">Ursprünglich bei: ${esc([s.network, s.webChannel].filter(Boolean).join(', '))}. In Deutschland kann die Serie woanders laufen.</p>` : ''}
+      <h2>2 · Anbieter & Kosten</h2>
+      ${!s.tvmaze && (s.network || s.webChannel) ? `<p class="small muted">Ursprünglich bei: ${esc([s.network, s.webChannel].filter(Boolean).join(', '))}. In Deutschland kann die Serie woanders laufen.</p>` : ''}
+      <p class="small muted">Bei welchem Anbieter schaust du?</p>
       <div class="providers">${providers.map((p) => `<button class="prov" data-prov="${p.id}" aria-pressed="${m.provider === p.id}"><span class="dot" style="background:${p.color}"></span>${esc(p.name)}</button>`).join('')}</div>
-      <p class="small" style="margin:10px 0"><a href="https://www.justwatch.com/de/Suche?q=${encodeURIComponent(s.name)}" target="_blank" rel="noopener">🔎 Auf JustWatch nachsehen, wo „${esc(s.name)}“ gerade läuft</a></p>
+      ${s.tvmaze ? '' : `<p class="small" style="margin:10px 0"><a href="https://www.justwatch.com/de/Suche?q=${encodeURIComponent(s.name)}" target="_blank" rel="noopener">🔎 Auf JustWatch nachsehen, wo „${esc(s.name)}“ gerade läuft</a></p>`}
       <label class="field">Abo-Kosten pro Monat (optional)<input type="number" inputmode="decimal" min="0" step="0.01" data-set="cost" value="${esc(m.cost)}" placeholder="z. B. 9,99"></label>
       ${prov && m.cost ? `<p class="small muted" style="margin:0">Tipp: Viele Abos sind monatlich kündbar. Wenn du nur für diesen Marathon abschließt, denk ans Kündigen – die Checkliste erinnert dich.</p>` : ''}
     </section>
@@ -230,6 +239,7 @@ function viewOverview(m) {
         <a class="step ${w === sel && sel ? 'ok' : ''}" href="#/m/${m.id}/schauen"><span class="n">▶️</span><span>Los geht’s!<small>${w} von ${sel} Folgen geschaut</small></span></a>
       </div>
     </section>
+    ${friendsCard(m)}
     <button class="btn btn-danger btn-block" data-action="delete">Marathon löschen</button>`;
 }
 
@@ -337,11 +347,12 @@ function route() {
   $('tabbar').hidden = true;
   current = null;
   if (page === 'neu') { view.innerHTML = viewSearch(); return; }
+  if (page === 'zusammen' && id) { view.innerHTML = viewTogether(id); return; }
   if (page === 'm' && byId(id)) {
     const m = byId(id);
     current = m;
     marathonTabs(m, sub || '');
-    view.innerHTML = sub === 'plan' ? viewPlan(m) : sub === 'liste' ? viewList(m) : sub === 'schauen' ? viewWatch(m) : viewOverview(m);
+    view.innerHTML = sub === 'plan' ? viewPlan(m) : sub === 'liste' ? viewList(m) : sub === 'schauen' ? viewWatch(m) : sub === 'spass' ? viewFun(m) : viewOverview(m);
     return;
   }
   view.innerHTML = viewHome();
@@ -376,6 +387,32 @@ view.addEventListener('click', async (ev) => {
   const t = ev.target.closest('button');
   if (!t) return;
   const m = current;
+  if (t.dataset.accept) {
+    t.disabled = true; t.textContent = 'Wird übernommen …';
+    try { const r = await receiveShared(JSON.parse(b64d(t.dataset.accept))); toast(r.created ? 'Marathon übernommen' : 'Fortschritt aktualisiert'); location.hash = `#/m/${r.m.id}`; }
+    catch { toast('Das hat nicht geklappt. Bist du online?'); t.disabled = false; t.textContent = 'Nochmal versuchen'; }
+    return;
+  }
+  if (t.dataset.wladd !== undefined) {
+    const sh = lastResults[+t.dataset.wladd];
+    state.watchlist = state.watchlist || [];
+    if (state.watchlist.some((w) => w.tvmaze === sh.id)) state.watchlist = state.watchlist.filter((w) => w.tvmaze !== sh.id);
+    else { state.watchlist.push({ ...compactShow(sh), rt: sh.averageRuntime || sh.runtime || 45 }); toast('Auf der Merkliste'); }
+    save(); renderResults(lastResults); return;
+  }
+  if (t.dataset.wldel !== undefined) { state.watchlist.splice(+t.dataset.wldel, 1); save(); route(); return; }
+  if (t.dataset.wlplan !== undefined) {
+    const w = state.watchlist[+t.dataset.wlplan];
+    t.disabled = true;
+    try {
+      const eps = await loadEpisodes({ id: w.tvmaze, averageRuntime: w.rt });
+      const { rt, ...show } = w;
+      const mm = newMarathon(show, eps);
+      state.marathons.push(mm); state.watchlist.splice(+t.dataset.wlplan, 1); save();
+      location.hash = `#/m/${mm.id}`;
+    } catch { toast('Folgen konnten nicht geladen werden. Bist du online?'); t.disabled = false; }
+    return;
+  }
   if (t.dataset.pick !== undefined) {
     const s = lastResults[+t.dataset.pick];
     t.disabled = true;
@@ -389,12 +426,21 @@ view.addEventListener('click', async (ev) => {
     return;
   }
   if (!m) return;
+  if (t.dataset.action === 'refresh') { t.disabled = true; await refreshInfo(m, true); route(); return; }
+  if (t.dataset.action === 'share') { shareMarathon(m, 'link'); return; }
+  if (t.dataset.action === 'sharefile') { shareMarathon(m, 'file'); return; }
+  if (t.dataset.recipe) { recipeOpen = recipeOpen === t.dataset.recipe ? null : t.dataset.recipe; route(); return; }
+  if (t.dataset.recipeShop) { recipeToChecklist(m, t.dataset.recipeShop); return; }
+  if (t.dataset.bingo) { bingoTap(m, +t.dataset.bingo); const y = window.scrollY; route(); window.scrollTo(0, y); return; }
+  if (t.dataset.action === 'bingo-new') { m.bingo = { seed: Math.floor(Math.random() * 1e9), marks: [], wins: 0 }; save(); route(); return; }
+  if (t.dataset.action === 'bingo-clear') { m.bingo.marks = []; save(); route(); return; }
   if (t.dataset.prov) { m.provider = m.provider === t.dataset.prov ? '' : t.dataset.prov; save(); route(); }
   else if (t.dataset.range === 's1') { const l = m.episodes.filter((e) => e.s === m.from.s); m.from = { s: l[0].s, e: l[0].e }; m.to = { s: l[l.length - 1].s, e: l[l.length - 1].e }; save(); route(); }
   else if (t.dataset.range === 'all') { const l = m.episodes; m.from = { s: l[0].s, e: l[0].e }; m.to = { s: l[l.length - 1].s, e: l[l.length - 1].e }; save(); route(); }
   else if (t.dataset.remove) { m.checklist = m.checklist.filter((c) => c.id !== t.dataset.remove); save(); route(); }
   else if (t.dataset.watch) {
     m.watched.push(+t.dataset.watch || t.dataset.watch);
+    m.lastWatch = Date.now();
     save();
     const eps = selected(m), n = eps.filter((e) => m.watched.includes(e.id)).length;
     if (n < eps.length && m.breakMin > 0 && n % m.breakEvery === 0) startPause(m.breakMin);
@@ -406,7 +452,16 @@ view.addEventListener('click', async (ev) => {
   }
 });
 
-view.addEventListener('change', (ev) => {
+view.addEventListener('change', async (ev) => {
+  if (ev.target.id === 'mFile' && ev.target.files[0]) {
+    try {
+      const j = JSON.parse(await ev.target.files[0].text());
+      if (j.app !== 'serienmarathon') throw new Error();
+      const r = await receiveShared(j);
+      toast(r.created ? 'Marathon übernommen' : 'Fortschritt aktualisiert'); location.hash = `#/m/${r.m.id}`;
+    } catch { toast('Die Datei konnte nicht gelesen werden'); }
+    return;
+  }
   const m = current;
   if (!m) return;
   const t = ev.target;
@@ -431,6 +486,7 @@ view.addEventListener('change', (ev) => {
   if (t.dataset.toggle) {
     const id = isNaN(+t.dataset.toggle) ? t.dataset.toggle : +t.dataset.toggle;
     m.watched = t.checked ? [...new Set([...m.watched, id])] : m.watched.filter((x) => x !== id);
+    if (t.checked) m.lastWatch = Date.now();
     save(); route();
   }
 });

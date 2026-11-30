@@ -232,7 +232,7 @@ window.APPS = [
     category: 'Freizeit',
     icon: 'apps/serien/icons/icon.svg',
     url: 'apps/serien/',
-    version: '1.0',
+    version: '1.1',
     size: '≈ 70 KB',
     offline: true,
     color: '#ff4d6d',
@@ -240,6 +240,10 @@ window.APPS = [
       'Plane deinen Serienmarathon von A bis Z: Serie suchen, Staffeln und Folgen auswählen, Streaming-Anbieter festhalten und einen Zeitplan mit Pausen berechnen lassen. ' +
       'Dazu gibt es eine Checkliste für Technik, Gemütlichkeit und Gesellschaft sowie eine Einkaufsliste, deren Mengen sich an Personenzahl und Dauer anpassen. Beim Schauen hakst du Folgen ab, und ein Pausen-Timer erinnert dich ans Aufstehen.',
     features: [
+      'Serien-Infos von TVmaze: deutscher Titel, Sender, nächste neue Folge, neue Folgen automatisch',
+      'Merkliste, Weiterschauen und Gesamtstatistik',
+      'Marathon mit Freunden per Link oder Datei – wer ist wie weit?',
+      'Serien-Bingo passend zum Genre und Snack-Rezepte für die Gruppengröße',
       'Seriensuche mit Staffeln, Folgen und Laufzeiten (TVmaze)',
       'Anbieter wählen, mit Vorschlag und Link zu JustWatch',
       'Zeitplan über mehrere Tage mit Pausen und Endzeit',
