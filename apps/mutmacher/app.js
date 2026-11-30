@@ -19,6 +19,7 @@ function save() {
   try { localStorage.setItem('mutmacher.v1', JSON.stringify(state)); } catch { /* egal */ }
   MM.put('state', state).catch(() => {}); // für den Service Worker
 }
+if (state) { state.own = state.own || []; if (state.wq === undefined) state.wq = false; if (state.mix === undefined) state.mix = true; }
 if (state) MM.get('state').then((s) => { // Benachrichtigungsstand vom Service Worker übernehmen
   if (s && s.lastNotified && s.lastNotified > (state.lastNotified || '')) { state.lastNotified = s.lastNotified; save(); }
 }).catch(() => {});
@@ -56,7 +57,7 @@ function viewToday() {
   const seen = Math.min(N, dayNo(now) - (todayOpen(now) ? 0 : 1));
   const progress = `<div class="count"><span>${seen} von ${N} Sprüchen</span><div class="bar"><div style="width:${seen / N * 100}%"></div></div></div>`;
   if (todayOpen(now)) {
-    return quoteCard(now, indexFor(state, now)) + progress +
+    return quoteCard(now, indexFor(state, now)) + wqCard() + pickCard(now) + progress +
       `<p class="muted small center">Morgen um ${esc(state.time)} Uhr wartet ein neuer Spruch auf dich.</p>`;
   }
   const [h, m] = state.time.split(':').map(Number);
@@ -69,6 +70,7 @@ function viewToday() {
       <p class="muted small">noch ${mins >= 60 ? `${Math.floor(mins / 60)} Std. ${mins % 60} Min.` : `${mins} Min.`}</p>
     </section>
     ${dayNo(yesterday) >= 1 ? quoteCard(yesterday, indexFor(state, yesterday), 'Gestern') : ''}
+    ${wqCard()}${pickCard(now)}
     ${progress}`;
 }
 
@@ -83,15 +85,52 @@ function viewCollection() {
   }
   const items = days.map((d) => ({ d, idx: indexFor(state, d) }))
     .filter((x) => collFilter === 'alle' || state.favs.includes(x.idx));
-  return `<h1>Deine Sammlung</h1>
-    <div class="seg"><button data-filter="alle" aria-pressed="${collFilter === 'alle'}">Alle bisherigen</button>
-      <button data-filter="favs" aria-pressed="${collFilter === 'favs'}">❤️ Favoriten (${state.favs.length})</button></div>
+  const seg = `<div class="seg"><button data-filter="alle" aria-pressed="${collFilter === 'alle'}">Bisherige</button>
+      <button data-filter="favs" aria-pressed="${collFilter === 'favs'}">❤️ Favoriten (${state.favs.length})</button>
+      <button data-filter="own" aria-pressed="${collFilter === 'own'}">✍️ Eigene (${state.own.length})</button></div>`;
+  if (collFilter === 'own') return `<h1>Deine Sammlung</h1>${seg}${ownView()}`;
+  return `<h1>Deine Sammlung</h1>${seg}
     <section class="card">${items.length ? items.map(({ d, idx }) => {
       const fav = state.favs.includes(idx);
       return `<div class="entry"><p>${esc(S[idx])}<small>${esc(fmtDay(d))}</small></p>
+        <button class="icon-btn" data-share="${idx}" aria-label="Als Bild teilen">📤</button>
         <button class="icon-btn" data-fav="${idx}" aria-pressed="${fav}" aria-label="Favorit">${fav ? '❤️' : '🤍'}</button></div>`;
     }).join('') : `<p class="muted">${collFilter === 'favs' ? 'Tippe auf das Herz bei einem Spruch, um ihn hier zu sammeln.' : 'Hier erscheinen alle Sprüche, die du schon bekommen hast.'}</p>`}</section>
     <p class="muted small center">Kommende Sprüche bleiben eine Überraschung.</p>`;
+}
+
+/* ---------------- Eigene Sprüche ---------------- */
+let ownEdit = null;
+function ownView() {
+  const e = state.own.find((x) => x.id === ownEdit) || {};
+  return `<form class="card" id="ownForm">
+      <h2>${ownEdit ? 'Spruch bearbeiten' : 'Eigenen Spruch hinzufügen'}</h2>
+      <label class="field">Spruch<textarea name="text" rows="3" maxlength="400" required placeholder="z. B. Ein Schritt nach dem anderen.">${esc(e.text || '')}</textarea></label>
+      <label class="field">Von wem? (optional)<input name="author" maxlength="80" value="${esc(e.author || '')}" placeholder="z. B. Oma Hilde" class="small-input"></label>
+      <div class="btn-row">${ownEdit ? '<button type="button" class="btn btn-soft" data-own-cancel>Abbrechen</button>' : ''}<button class="btn btn-primary">${ownEdit ? 'Speichern' : '＋ Hinzufügen'}</button></div>
+    </form>
+    <section class="card">${state.own.length ? state.own.slice().reverse().map((o) => `<div class="entry"><p>${esc(o.text)}${o.author ? `<small>— ${esc(o.author)}</small>` : ''}</p>
+        <button class="icon-btn" data-share-own="${esc(o.id)}" aria-label="Als Bild teilen">📤</button>
+        <button class="icon-btn" data-own-edit="${esc(o.id)}" aria-label="Bearbeiten">✏️</button>
+        <button class="icon-btn" data-own-del="${esc(o.id)}" aria-label="Löschen">🗑️</button></div>`).join('')
+      : '<p class="muted">Lieblingszitate, Sätze von lieben Menschen, eigene Gedanken: Was hier steht, kann dir die App zwischendurch zeigen.</p>'}</section>`;
+}
+/* Täglich ein Spruch aus Favoriten und eigenen Sprüchen (wechselt jeden Tag) */
+function pickPool() {
+  return [...state.favs.map((i) => ({ text: S[i], kind: 'fav', i })), ...state.own.map((o) => ({ text: o.text, author: o.author, kind: 'own', id: o.id }))];
+}
+let pickShift = 0;
+function pickCard(now) {
+  if (!state.mix) return '';
+  const pool = pickPool();
+  if (pool.length < 1) return '';
+  const k = ((dayNo(now) + pickShift) % pool.length + pool.length) % pool.length;
+  const p = pool[k];
+  return `<section class="card pick">
+      <div class="wq-head"><span>${p.kind === 'own' ? '✍️ Dein eigener Spruch' : '❤️ Einer deiner Favoriten'}</span>
+        <span>${pool.length > 1 ? '<button class="icon-btn sm" data-pick-next aria-label="Anderer Spruch">🔀</button>' : ''}<button class="icon-btn sm" data-pick-share="${k}" aria-label="Als Bild teilen">📤</button></span></div>
+      <blockquote>${esc(p.text)}</blockquote>${p.author ? `<p class="wq-author">— ${esc(p.author)}</p>` : ''}
+    </section>`;
 }
 
 function viewSettings() {
@@ -126,6 +165,12 @@ function viewSettings() {
     </section>
 
     <section class="card">
+      <h2>✨ Extras</h2>
+      <label class="switch"><span><b>Zitat des Tages</b><small>Lädt einmal am Tag das Zitat des Tages von Wikiquote (online, freie Lizenz CC BY-SA). Ausgeschaltet wird nichts aus dem Internet geladen.</small></span><input type="checkbox" data-setting="wq" ${state.wq ? 'checked' : ''}></label>
+      <label class="switch"><span><b>Aus deiner Sammlung</b><small>Zeigt auf der Startseite jeden Tag zusätzlich einen deiner Favoriten oder eigenen Sprüche.</small></span><input type="checkbox" data-setting="mix" ${state.mix ? 'checked' : ''}></label>
+    </section>
+
+    <section class="card">
       <h2>Über die App</h2>
       <p class="small">Du hast am ${esc(parse(state.start).toLocaleDateString('de-DE'))} angefangen. Die ${N} Sprüche kommen der Reihe nach, keiner doppelt. Nach ${N} Tagen beginnt die Reihe von vorn.</p>
     </section>
@@ -148,10 +193,18 @@ view.addEventListener('submit', (e) => {
   e.preventDefault();
   const time = new FormData(e.target).get('time');
   if (e.target.id === 'setupForm') {
-    state = { time, start: iso(new Date()), favs: [], notify: false, lastNotified: iso(new Date()) };
+    state = { time, start: iso(new Date()), favs: [], own: [], wq: false, mix: true, notify: false, lastNotified: iso(new Date()) };
     save();
     location.hash = '#/';
     route();
+  } else if (e.target.id === 'ownForm') {
+    const f = new FormData(e.target);
+    const text = (f.get('text') || '').trim().replace(/^[„"]+|[“"]+$/g, '');
+    if (!text) return;
+    const author = (f.get('author') || '').trim();
+    const ex = state.own.find((x) => x.id === ownEdit);
+    if (ex) Object.assign(ex, { text, author }); else state.own.push({ id: Date.now().toString(36), text, author });
+    ownEdit = null; save(); toast('Gespeichert'); route();
   } else if (e.target.id === 'timeForm') {
     state.time = time;
     save();
@@ -160,6 +213,12 @@ view.addEventListener('submit', (e) => {
   }
 });
 
+view.addEventListener('change', (e) => {
+  const k = e.target.dataset.setting;
+  if (!k) return;
+  state[k] = e.target.checked; save();
+  toast(k === 'wq' ? (state.wq ? 'Zitat des Tages ist an' : 'Zitat des Tages ist aus') : 'Gespeichert');
+});
 view.addEventListener('click', async (e) => {
   const t = e.target.closest('button');
   if (!t) return;
@@ -168,11 +227,26 @@ view.addEventListener('click', async (e) => {
     state.favs = state.favs.includes(i) ? state.favs.filter((x) => x !== i) : [...state.favs, i];
     save(); route();
   } else if (t.dataset.share) {
-    const text = S[+t.dataset.share];
-    try {
-      if (navigator.share) await navigator.share({ text: `„${text}“` });
-      else { await navigator.clipboard.writeText(text); toast('Spruch kopiert'); }
-    } catch { /* abgebrochen */ }
+    imageDialog(S[+t.dataset.share]);
+  } else if (t.dataset.shareOwn) {
+    const o = state.own.find((x) => x.id === t.dataset.shareOwn); if (o) imageDialog(o.text, o.author);
+  } else if (t.dataset.ownEdit) {
+    ownEdit = t.dataset.ownEdit; route(); window.scrollTo(0, 0);
+  } else if (t.hasAttribute('data-own-cancel')) {
+    ownEdit = null; route();
+  } else if (t.dataset.ownDel) {
+    if (!confirm('Diesen Spruch löschen?')) return;
+    state.own = state.own.filter((x) => x.id !== t.dataset.ownDel); save(); route();
+  } else if (t.hasAttribute('data-pick-next')) {
+    pickShift++; route();
+  } else if (t.dataset.pickShare) {
+    const p = pickPool()[+t.dataset.pickShare]; if (p) imageDialog(p.text, p.author || '');
+  } else if (t.hasAttribute('data-wqshare')) {
+    const c = wqCached(); if (c && c.text) imageDialog(c.text, c.author);
+  } else if (t.hasAttribute('data-wqfav')) {
+    const c = wqCached();
+    if (c && c.text && !state.own.some((o) => o.text === c.text)) { state.own.push({ id: Date.now().toString(36), text: c.text, author: c.author || '' }); save(); toast('In deine eigenen Sprüche übernommen'); }
+    else toast('Ist schon in deinen eigenen Sprüchen'); 
   } else if (t.dataset.filter) {
     collFilter = t.dataset.filter; route();
   } else if (t.dataset.action === 'ics') {

@@ -1,7 +1,7 @@
 // Service Worker: Mutmacher offline und tägliche Benachrichtigung (soweit der Browser es erlaubt).
-const CACHE = 'mutmacher-v2';
+const CACHE = 'mutmacher-v3';
 importScripts('sprueche.js', 'store.js');
-const FILES = ['./', '../../assets/pfau.js', '../../assets/pfau.svg', '../../assets/pfau-dunkel.svg', './index.html', './app.css', './app.js', './sprueche.js', './store.js', './manifest.webmanifest',
+const FILES = ['./', '../../assets/pfau.js', '../../assets/pfau.svg', '../../assets/pfau-dunkel.svg', './index.html', './app.css', './app.js', './sprueche.js', './store.js', './extras.js', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); self.skipWaiting(); });

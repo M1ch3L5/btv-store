@@ -178,7 +178,7 @@ window.APPS = [
     category: 'Gesundheit',
     icon: 'apps/mutmacher/icons/icon.svg',
     url: 'apps/mutmacher/',
-    version: '1.0',
+    version: '1.1',
     size: '≈ 60 KB',
     offline: true,
     color: '#e8743b',
@@ -186,6 +186,9 @@ window.APPS = [
       'Wähle eine Uhrzeit, und ab dann wartet jeden Tag ein neuer Aufmunterungsspruch auf dich. 373 Sprüche, keiner wiederholt sich innerhalb eines Jahres. ' +
       'Für eine pünktliche Erinnerung lädst du alle Sprüche als Kalenderdatei herunter: Jeder Tag bekommt einen Termin mit Erinnerung zu deiner Uhrzeit. Zusätzlich gibt es Benachrichtigungen, Favoriten und eine Sammlung aller bisherigen Sprüche.',
     features: [
+      'Eigene Sprüche sammeln, dazu täglich ein Spruch aus Favoriten und eigenen',
+      'Spruch als schönes Bild teilen oder speichern (6 Farbwelten)',
+      'Zitat des Tages von Wikiquote, ein- und ausschaltbar (online)',
       '373 eigene Sprüche, ein ganzes Jahr ohne Wiederholung',
       'Neuer Spruch täglich zur selbst gewählten Uhrzeit',
       'Kalenderdatei mit Erinnerungen, zuverlässig auf iPhone und Android',

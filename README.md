@@ -159,6 +159,9 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - Der neue Spruch erscheint ab der gewählten Uhrzeit (am ersten Tag sofort), vorher sieht man den von gestern und einen Countdown.
 - **Pünktliche Erinnerung:** Eine Web-App ohne Server kann keine Benachrichtigung zu einer festen Uhrzeit garantieren. Deshalb erzeugt die App eine Kalenderdatei (`.ics`) mit einem Termin plus Erinnerung pro Tag für alle 373 Tage. Zusätzlich: Benachrichtigung, wenn die App zur Uhrzeit offen ist, und per Periodic Background Sync (Chrome/Android, installierte App) gelegentlich im Hintergrund.
 - Favoriten, Sammlung der bisherigen Sprüche, Teilen über das Teilen-Menü des Handys.
+- **Eigene Sprüche** (Sammlung → „Eigene“): hinzufügen, bearbeiten, löschen, optional mit Urheber. Auf der Startseite erscheint auf Wunsch jeden Tag zusätzlich ein Spruch aus Favoriten und eigenen Sprüchen (🔀 für einen anderen).
+- **Spruch als Bild** (`extras.js`): Canvas 1080 × 1350 px mit automatisch passender Schriftgröße, Farbwelten Sonne, Meer, Wald, Abend, Nacht und Papier; Teilen als Datei über das Teilen-Menü (Web Share API), sonst Download als PNG.
+- **Zitat des Tages** (Einstellungen → Extras, standardmäßig aus): einmal am Tag `action=parse&page=Hauptseite` von de.wikiquote.org; die App sucht den Kasten „Zitat des Tages“ und löst Zitat und Urheber heraus (mit Quellenangabe, CC BY-SA). Das Zitat lässt sich als Bild teilen oder in die eigenen Sprüche übernehmen. Ausgeschaltet findet kein Abruf statt.
 
 ## Stimmungstagebuch (`apps/stimmung/`)
 
