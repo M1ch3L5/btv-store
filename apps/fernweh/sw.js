@@ -1,7 +1,7 @@
 // Service Worker: Fernweh & Nähe offline verfügbar machen. Kartenkacheln werden begrenzt zwischengespeichert.
-const CACHE = 'fernweh-v1';
+const CACHE = 'fernweh-v2';
 const TILES = 'fernweh-tiles';
-const FILES = ['./', '../../assets/pfau.js', '../../assets/pfau.svg', '../../assets/pfau-dunkel.svg', './index.html', './app.css', './app.js', './db.js', './exif.js', './prompts.js',
+const FILES = ['./', '../../assets/pfau.js', '../../assets/pfau.svg', '../../assets/pfau-dunkel.svg', './index.html', './app.css', './app.js', './db.js', './exif.js', './prompts.js', './weather.js',
   './manifest.webmanifest', './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css', './vendor/leaflet/images/layers.png', './vendor/leaflet/images/layers-2x.png',
   './vendor/leaflet/images/marker-icon.png', './vendor/leaflet/images/marker-shadow.png', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES))); self.skipWaiting(); });

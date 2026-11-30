@@ -292,3 +292,5 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - **Speicher & Schutz:** `db.js` – IndexedDB; Schutz wählbar: keiner, PIN (PBKDF2-Hash) oder PIN + Verschlüsselung (AES-GCM, Schlüssel per PBKDF2; ohne Passwort keine Wiederherstellung). Automatische Sperre im Hintergrund.
 - **Austausch:** eigene neue/alle Einträge als JSON-Datei (optional mit gemeinsamem Austausch-Passwort verschlüsselt) per Teilen-Menü oder Download; Import erkennt Doppelte, übernimmt neuere Fassungen und Löschungen des Partners. Komplette Sicherung inkl. Einstellungen.
 - **Kalender:** Wiedersehen, Treffen und Jahrestag (jährlich) als .ics.
+
+- **Wetter** (`weather.js`, online, abschaltbar): Open-Meteo mit auf zwei Nachkommastellen gerundeten Koordinaten der Wohnorte; unter jeder Uhr Symbol, Temperatur, Tiefst-/Höchstwert und Regenrisiko, Details mit gefühlter Temperatur, Wind, Sonnenauf- und -untergang (Ortszeit) und morgen. Ein kurzer Satz, wenn das Wetter sehr unterschiedlich ist. 30 Minuten Zwischenspeicher, doppelte Abrufe werden zusammengefasst.

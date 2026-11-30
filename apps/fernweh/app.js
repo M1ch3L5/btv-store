@@ -212,7 +212,7 @@ function entryCard(e) {
 function tzTime(tz) {
   try { return new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit', timeZone: tz || undefined }); } catch { return new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }); }
 }
-function tzHour(tz) { try { return +new Intl.DateTimeFormat('de-DE', { hour: 'numeric', hourCycle: 'h23', timeZone: tz || undefined }).format(new Date()); } catch { return new Date().getHours(); } }
+function tzHour(tz) { try { const h = new Intl.DateTimeFormat('en-GB', { hour: 'numeric', hourCycle: 'h23', timeZone: tz || undefined }).formatToParts(new Date()).find((x) => x.type === 'hour'); return h ? +h.value : new Date().getHours(); } catch { return new Date().getHours(); } }
 function tzOffsetMin(tz) {
   try {
     const d = new Date();
@@ -249,9 +249,10 @@ function viewToday() {
   }
   const H = S.homes;
   const clocks = (H.me || H.partner) ? `<section class="card clocks">
-      <div class="clock"><span class="ico">${dayIcon(tzHour(H.me?.tz || myTz))}</span><b data-clock="${esc(H.me?.tz || myTz)}">${tzTime(H.me?.tz || myTz)}</b><small>${esc(meName())}${H.me ? ' · ' + esc(H.me.name.split(',')[0]) : ''}</small></div>
+      <div class="clock"><span class="ico">${dayIcon(tzHour(H.me?.tz || myTz))}</span><b data-clock="${esc(H.me?.tz || myTz)}">${tzTime(H.me?.tz || myTz)}</b><small>${esc(meName())}${H.me ? ' · ' + esc(H.me.name.split(',')[0]) : ''}</small>${wxSlot('me')}</div>
       <div class="dist">${st.homeKm != null ? `<b>${fmtKm(st.homeKm)}</b><small>Luftlinie</small>` : '💞'}${H.partner?.tz && (H.me?.tz || myTz) !== H.partner.tz ? `<small>${diffText(H.me?.tz || myTz, H.partner.tz)}</small>` : ''}</div>
-      <div class="clock"><span class="ico">${dayIcon(tzHour(H.partner?.tz || myTz))}</span><b data-clock="${esc(H.partner?.tz || myTz)}">${tzTime(H.partner?.tz || myTz)}</b><small>${esc(partnerName())}${H.partner ? ' · ' + esc(H.partner.name.split(',')[0]) : ''}</small></div>
+      <div class="clock"><span class="ico">${dayIcon(tzHour(H.partner?.tz || myTz))}</span><b data-clock="${esc(H.partner?.tz || myTz)}">${tzTime(H.partner?.tz || myTz)}</b><small>${esc(partnerName())}${H.partner ? ' · ' + esc(H.partner.name.split(',')[0]) : ''}</small>${wxSlot('partner')}</div>
+      ${S.weather !== false && H.me && H.partner ? '<p class="wx-hint" id="wxHint"></p>' : ''}
     </section>` : '';
   return `${!S.setup ? `<section class="card setup"><h2>Willkommen bei Fernweh & Nähe 💜</h2>
       <p class="small">Trag eure Namen und Wohnorte ein, dann zeigt die App eure Uhrzeiten, die Entfernung und den Countdown zum Wiedersehen.</p>
@@ -639,6 +640,10 @@ function viewSettings() {
       <div class="row2"><label>Datum<input type="date" id="sNextDate" value="${S.next.date}"></label><label>Uhrzeit<input type="time" id="sNextTime" value="${S.next.time}"></label></div>
       <label>Ort<input id="sNextPlace" value="${esc(S.next.place)}" maxlength="60" placeholder="z. B. Hauptbahnhof Köln"></label>
     </section>
+    <section class="card form"><h2>Wetter</h2>
+      <label class="chk"><input type="checkbox" id="sWeather" ${S.weather !== false ? 'checked' : ''}> Aktuelles Wetter an beiden Wohnorten neben den Uhren zeigen</label>
+      <p class="small muted">Dafür werden nur die auf etwa 1 km gerundeten Koordinaten der Wohnorte an Open-Meteo geschickt, keine Namen.</p>
+    </section>
     <section class="card form"><h2>Fragen & Impulse</h2>
       <label>Impuls zeigen, wenn ich so lange nichts geschrieben habe<select id="sImpulse">${[[0, 'Nie'], [1, '1 Tag'], [2, '2 Tage'], [3, '3 Tage'], [5, '5 Tage'], [7, '1 Woche'], [14, '2 Wochen']].map(([v, l]) => `<option value="${v}" ${S.impulseDays === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     </section>
@@ -695,6 +700,7 @@ function viewInfo() {
     <section class="card"><h2>Datenschutz</h2><ul class="small">
       <li>Alle Einträge und Bilder bleiben auf deinem Gerät. Es gibt kein Konto und keinen Server.</li>
       <li>Für Ortsnamen und die Ortssuche schickt die App nur die Koordinaten bzw. den Suchbegriff an OpenStreetMap (Nominatim). Für die Karte werden Kartenkacheln von OpenStreetMap geladen.</li>
+      <li>Für das Wetter schickt die App die auf etwa 1 km gerundeten Koordinaten eurer Wohnorte an Open-Meteo (abschaltbar in den Einstellungen).</li>
       <li>Geteilt wird nur, was du selbst als Datei exportierst – am besten mit Austausch-Passwort.</li>
       <li>Wenn du den Browserspeicher löschst oder die App entfernst, sind die Daten weg. Leg deshalb Sicherungen an.</li>
     </ul></section>
@@ -716,7 +722,7 @@ function route() {
   const tab = { '': '', timeline: 'timeline', eintrag: 'timeline', neu: 'timeline', bearbeiten: 'timeline', karte: 'karte', galerie: 'galerie' }[page] ?? 'mehr';
   document.querySelectorAll('.tabbar a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
   document.body.classList.toggle('mapmode', page === 'karte');
-  if (!page) { view.innerHTML = viewToday(); startTicker(); }
+  if (!page) { view.innerHTML = viewToday(); startTicker(); fillWeather(); }
   else if (page === 'timeline') view.innerHTML = viewTimeline();
   else if (page === 'eintrag') view.innerHTML = viewEntry(arg);
   else if (page === 'neu' || page === 'bearbeiten') {
@@ -782,6 +788,7 @@ view.addEventListener('change', async (ev) => {
   if (el.id === 'xPass') { S.exchangePass = el.value; await saveSettings(); return; }
   if (el.id === 'fDate' && draft) { readForm(); rerender(); return; }
   if (el.name === 'lock') { setLock(el.value); return; }
+  if (el.id === 'sWeather') { S.weather = el.checked; await saveSettings(); toast(el.checked ? 'Wetter wird angezeigt' : 'Wetter ausgeschaltet'); return; }
   const map2 = { sMe: () => { S.me.name = el.value.trim(); }, sPartner: () => { S.partner.name = el.value.trim(); }, sSince: () => { S.since = el.value; },
     sNextDate: () => { S.next.date = el.value; }, sNextTime: () => { S.next.time = el.value; }, sNextPlace: () => { S.next.place = el.value.trim(); },
     sImpulse: () => { S.impulseDays = +el.value; }, sAutoLock: () => { S.autoLock = +el.value; } };

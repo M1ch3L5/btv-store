@@ -446,7 +446,7 @@ window.APPS = [
     category: 'Familie',
     icon: 'apps/fernweh/icons/icon.svg',
     url: 'apps/fernweh/',
-    version: '1.0',
+    version: '1.1',
     size: '≈ 290 KB',
     offline: true,
     color: '#862e9c',
@@ -454,6 +454,7 @@ window.APPS = [
       'Fernweh & Nähe ist das gemeinsame Tagebuch für eure Fernbeziehung: Einträge mit Text und bis zu 10 Bildern, als Treffen, Alltag, Meilenstein oder Brief – auf Wunsch als Zeitkapsel. ' +
       'Datum und Ort übernimmt die App automatisch aus den Foto-Metadaten. Timeline, Karte, Galerie, Kalender und Statistik erzählen eure Geschichte, der Countdown zählt bis zum Wiedersehen. Geteilt wird per Datei, geschützt per PIN oder Verschlüsselung.',
     features: [
+      'Aktuelles Wetter und Tagesvorhersage an beiden Wohnorten neben den Uhren (Open-Meteo, abschaltbar)',
       'Einträge mit Text und bis zu 10 Bildern: Treffen, Alltag, Meilenstein, Brief',
       'Datum und Ort automatisch aus den Foto-Metadaten (EXIF, GPS)',
       'Timeline, Karte, Galerie, Kalender und Statistik',

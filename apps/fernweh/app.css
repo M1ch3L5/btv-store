@@ -234,3 +234,19 @@ dialog::backdrop { background: rgba(20, 5, 25, .55); }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom)); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: .9rem; max-width: calc(100vw - 32px); z-index: 1100; }
 .empty p { margin: 0; }
 @media (max-width: 380px) { .cd span { min-width: 54px; } .cd b { font-size: 1.5rem; } .clock b { font-size: 1.35rem; } }
+
+/* Wetter */
+.wx { margin-top: 6px; display: flex; flex-direction: column; align-items: center; gap: 1px; font-size: .8rem; }
+.wx-now { font-size: 1rem; }
+.wx-now b { font-size: 1.05rem; }
+.wx-day { color: var(--muted); font-size: .72rem; }
+.wx-load { color: var(--muted); font-size: .72rem; }
+.wx-more { border: 0; background: none; color: var(--muted); font: inherit; font-size: .68rem; text-decoration: underline; cursor: pointer; padding: 0; }
+.wx-hint { grid-column: 1 / -1; margin: 6px 0 0; font-size: .82rem; color: var(--muted); }
+.wx-hint:empty { display: none; }
+label.chk { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; }
+label.chk input { width: 20px; height: 20px; flex: none; margin-top: 2px; }
+.wx-dlg { border: 0; border-radius: 20px; padding: 20px; width: min(380px, calc(100vw - 32px)); background: var(--surface, #fff); color: var(--text, #222); }
+.wx-dlg::backdrop { background: rgba(20, 10, 30, .5); }
+.wx-big b { font-size: 2.2rem; }
+.wx-dlg ul { padding-left: 18px; }
