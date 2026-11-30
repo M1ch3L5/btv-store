@@ -204,7 +204,7 @@ window.APPS = [
     category: 'Gesundheit',
     icon: 'apps/stimmung/icons/icon.svg',
     url: 'apps/stimmung/',
-    version: '1.0',
+    version: '1.1',
     size: '≈ 50 KB',
     offline: true,
     color: '#2a78d6',
@@ -212,6 +212,10 @@ window.APPS = [
       'Halte einmal am Tag in Sekunden fest, wie es dir geht: von 😞 bis 😄, auf Wunsch mit Stichworten und Notiz. Im Verlauf siehst du deine Stimmung über 7 Tage, 30 Tage und 12 Monate, dazu einen Kalender und welche Dinge dir guttun. ' +
       'Hast du mehrere Tage in Folge gute Laune, bekommst du eine aufmunternde Nachricht. Wie viele Tage und ab welcher Stimmung, stellst du selbst ein.',
     features: [
+      'Mehr Faktoren: Schlaf, Bewegung, Stress, Energie, Bildschirmzeit, Menschen und eigene Stichworte',
+      'Zusammenhänge: Was hängt bei dir mit guter Stimmung zusammen?',
+      'Jahr in Pixeln: das ganze Jahr Tag für Tag auf einen Blick',
+      'Bericht als PDF (z. B. für Arzt oder Therapie) und erweiterter CSV-Export',
       'Ein Eintrag pro Tag mit 5 Stimmungsstufen, Stichworten und Notiz',
       'Verlauf als Diagramm für 7 Tage, 30 Tage und 12 Monate',
       'Kalenderansicht mit Farben für jeden Tag',

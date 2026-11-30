@@ -112,7 +112,7 @@ function confetti() {
 let draft = null;
 function viewEntry(date) {
   const e = state.entries[date];
-  if (!draft || draft.date !== date) draft = { date, m: e ? e.m : 0, tags: e ? [...e.tags] : [], note: e ? e.note : '' };
+  if (!draft || draft.date !== date) draft = { date, m: e ? e.m : 0, tags: e ? [...e.tags] : [], note: e ? e.note : '', people: e && e.people ? [...e.people] : [], ...Object.fromEntries(Object.keys(FACTORS).map((k) => [k, e && e[k] != null ? e[k] : null])) };
   const isToday = date === today();
   return `<section class="card">
       <div class="date-line"><span class="muted small">${isToday ? 'Heute, ' : ''}${esc(fmtDay(date))}</span>
@@ -121,7 +121,8 @@ function viewEntry(date) {
       <div class="moods" role="group" aria-label="Stimmung">${MOODS.map((m) => `
         <button class="mood" data-mood="${m.v}" aria-pressed="${draft.m === m.v}"><span class="e" aria-hidden="true">${m.e}</span><span class="l">${m.l}</span></button>`).join('')}</div>
       <p class="label">Was hat deinen Tag geprägt? <span class="muted small">(optional)</span></p>
-      <div class="tags">${TAGS.map((t) => `<button class="tagbtn" data-tag="${esc(t)}" aria-pressed="${draft.tags.includes(t)}">${esc(t)}</button>`).join('')}</div>
+      <div class="tags">${allTags().map((t) => `<button class="tagbtn" data-tag="${esc(t)}" aria-pressed="${draft.tags.includes(t)}">${esc(t)}</button>`).join('')}</div>
+      ${factorInputs(draft)}
       <p class="label">Notiz <span class="muted small">(optional)</span></p>
       <textarea id="note" maxlength="1000" placeholder="Was war heute los? Was hat dir gutgetan?">${esc(draft.note)}</textarea>
       <div class="btn-row" style="margin-top:14px">
@@ -155,7 +156,8 @@ function viewToday() {
   return `<section class="card">
       <div class="done"><div class="big" aria-hidden="true">${m.e}</div>
         <div><p class="muted small" style="margin:0">Heute eingetragen</p><h2 style="margin:2px 0">${esc(m.l)}</h2>
-          ${e.tags.length ? `<p class="small" style="margin:0">${e.tags.map(esc).join(' · ')}</p>` : ''}</div></div>
+          ${e.tags.length ? `<p class="small" style="margin:0">${e.tags.map(esc).join(' · ')}</p>` : ''}
+          ${factorSummary(e)}</div></div>
       ${e.note ? `<p class="small" style="margin-top:12px;white-space:pre-wrap">${esc(e.note)}</p>` : ''}
       <a class="btn btn-soft btn-block" href="#/eintrag/${t}" style="margin-top:10px">Bearbeiten</a>
     </section>
@@ -261,7 +263,10 @@ function viewHistory() {
       <div class="legend-scale"><span>– – Grenze für „gute Tage“ (${esc(mood(state.settings.threshold).l)} und besser)</span></div>
     </section>
     ${calendar()}
+    <a class="card pix-teaser" href="#/jahr"><div><h2 style="margin:0 0 4px">🟩 Jahr in Pixeln</h2><p class="muted small" style="margin:0">Dein ganzes Jahr auf einen Blick, Tag für Tag.</p></div>${pixels(new Date().getFullYear(), true)}</a>
+    ${correlations(days)}
     ${influences(days, avg)}
+    <a class="btn btn-soft btn-block" href="#/bericht" style="margin:0 0 14px">🖨️ Bericht als PDF · 📊 Export</a>
     ${entryList(days)}`;
 }
 
@@ -294,17 +299,20 @@ function calendar() {
 
 function influences(days, avg) {
   if (days.length < 5) return '';
-  const rows = TAGS.map((t) => {
-    const ds = days.filter((d) => state.entries[d].tags.includes(t));
-    return { t, n: ds.length, a: ds.length ? ds.reduce((s, d) => s + state.entries[d].m, 0) / ds.length : 0 };
-  }).filter((r) => r.n >= 2).sort((a, b) => b.a - a.a);
-  if (!rows.length) return '';
+  const tags = influenceRows(days, allTags(), 'tags');
+  const ppl = influenceRows(days, PEOPLE, 'people');
+  if (!tags.length && !ppl.length) return '';
   return `<section class="card bars"><h2>Was dir guttut</h2>
-    <p class="muted small">Durchschnittliche Stimmung an Tagen mit diesem Stichwort (insgesamt Ø ${fmt1(avg)}).</p>
-    ${rows.map((r) => `<div class="row"><span>${esc(r.t)}</span><span class="track"><span class="fill" style="width:${(r.a - 1) / 4 * 100}%"></span></span>
-      <span class="val">Ø ${fmt1(r.a)}</span></div>`).join('')}
+    <p class="muted small">Ø Stimmung an Tagen mit dem Stichwort (insgesamt Ø ${fmt1(avg)}) und der Unterschied zu Tagen ohne.</p>
+    ${influenceHtml(tags)}
+    ${ppl.length ? `<h3 class="sub">👥 Menschen</h3>${influenceHtml(ppl)}` : ''}
     <p class="muted small" style="margin:6px 0 0">Zusammenhänge, keine Beweise: Ein Stichwort an guten Tagen heißt nicht automatisch, dass es die Ursache ist.</p>
   </section>`;
+}
+function factorSummary(e) {
+  const fx = [e.sleep != null && `😴 ${fmtH(e.sleep)}`, e.move != null && `🏃 ${e.move ? e.move + ' Min.' : 'keine'}`, e.energy && `⚡ ${FACTORS.energy.scale[e.energy - 1]}`,
+    e.stress && `😣 ${FACTORS.stress.scale[e.stress - 1]}`, e.screen != null && `📱 ${fmtH(e.screen)}`, ...(e.people || [])].filter(Boolean);
+  return fx.length ? `<p class="small muted" style="margin:2px 0 0">${fx.map(esc).join(' · ')}</p>` : '';
 }
 
 function entryList(days) {
@@ -314,7 +322,7 @@ function entryList(days) {
     const e = state.entries[d];
     return `<a class="e" href="#/eintrag/${d}" style="color:inherit;text-decoration:none"><span class="em" aria-hidden="true">${mood(e.m).e}</span>
       <div><b>${esc(mood(e.m).l)}</b><small>${esc(fmtDay(d, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }))}${e.tags.length ? ' · ' + e.tags.map(esc).join(', ') : ''}</small>
-      ${e.note ? `<div class="note">${esc(e.note)}</div>` : ''}</div></a>`;
+      ${factorSummary(e)}${e.note ? `<div class="note">${esc(e.note)}</div>` : ''}</div></a>`;
   }).join('')}${days.length > 60 ? '<p class="muted small">Ältere Einträge findest du im Kalender oder im Export.</p>' : ''}</section>`;
 }
 
@@ -365,6 +373,14 @@ function viewSettings() {
         <select id="setStreak">${[2, 3, 4, 5, 7].map((v) => `<option value="${v}" ${s.streak === v ? 'selected' : ''}>${v} Tage</option>`).join('')}</select></label>
     </section>
     <section class="card">
+      <h2>📋 Was möchtest du erfassen?</h2>
+      <p class="small muted">Zusätzliche Angaben machen die Zusammenhänge im Verlauf aussagekräftiger. Alles bleibt freiwillig.</p>
+      ${[['sleep', '😴 Schlafdauer'], ['move', '🏃 Bewegung'], ['stress', '😣 Stress'], ['energy', '⚡ Energie'], ['screen', '📱 Bildschirmzeit'], ['people', '👥 Mit wem warst du zusammen?']].map(([k, l]) => `<label class="row"><span>${l}</span><input type="checkbox" data-factor="${k}" ${fset()[k] ? 'checked' : ''}></label>`).join('')}
+      <p class="label" style="margin-top:12px">Eigene Stichworte</p>
+      <div class="tags">${(s.customTags || []).map((t) => `<button class="tagbtn" data-deltag="${esc(t)}" aria-label="${esc(t)} entfernen">${esc(t)} ✕</button>`).join('') || '<span class="muted small">Noch keine – zum Beispiel „🎸 Musik“ oder „🐶 Hund“.</span>'}</div>
+      <form id="tagForm" class="btn-row" style="margin-top:10px"><input id="newTag" maxlength="30" placeholder="Neues Stichwort, gern mit Emoji" class="txt"><button class="btn btn-soft">＋</button></form>
+    </section>
+    <section class="card">
       <h2>⏰ Tägliche Erinnerung</h2>
       <p class="small muted">Eine Web-App kann ohne Server keine pünktliche Erinnerung garantieren. Zuverlässig klappt es über deinen Kalender: Lade einen täglich wiederkehrenden Termin mit Erinnerung herunter.</p>
       <label class="row"><span>Uhrzeit</span><input type="time" id="setTime" value="${esc(s.reminder)}"></label>
@@ -375,6 +391,7 @@ function viewSettings() {
       <h2>💾 Deine Daten</h2>
       <p class="small muted">${n} Einträge, gespeichert nur auf diesem Gerät. Sichere sie ab und zu, zum Beispiel vor einem Handywechsel.</p>
       <div class="btn-row"><button class="btn btn-soft" data-action="export">Sichern (JSON)</button><button class="btn btn-soft" data-action="csv">Tabelle (CSV)</button></div>
+      <a class="btn btn-soft btn-block" href="#/bericht" style="margin-top:10px">🖨️ Bericht als PDF</a>
       <button class="btn btn-soft btn-block" data-action="import" style="margin-top:10px">Sicherung einspielen</button>
       <button class="btn btn-danger btn-block" data-action="reset" style="margin-top:10px">Alle Einträge löschen</button>
     </section>
@@ -394,10 +411,11 @@ function download(name, text, type) {
 }
 function exportCsv() {
   const q = (s) => `"${String(s).replace(/"/g, '""')}"`;
-  const rows = [['Datum', 'Stimmung (1-5)', 'Bezeichnung', 'Stichworte', 'Notiz'].join(';')];
+  const num = (v) => (v == null ? '' : String(v).replace('.', ','));
+  const rows = [['Datum', 'Stimmung (1-5)', 'Bezeichnung', 'Schlaf (Std.)', 'Bewegung (Min.)', 'Energie (1-5)', 'Stress (1-5)', 'Bildschirmzeit (Std.)', 'Mit wem', 'Stichworte', 'Notiz'].join(';')];
   Object.keys(state.entries).sort().forEach((d) => {
     const e = state.entries[d];
-    rows.push([d, e.m, q(mood(e.m).l), q(e.tags.join(', ')), q(e.note || '')].join(';'));
+    rows.push([d, e.m, q(mood(e.m).l), num(e.sleep), num(e.move), num(e.energy), num(e.stress), num(e.screen), q((e.people || []).join(', ')), q(e.tags.join(', ')), q(e.note || '')].join(';'));
   });
   download(`stimmungstagebuch-${today()}.csv`, '﻿' + rows.join('\r\n'), 'text/csv;charset=utf-8');
 }
@@ -419,10 +437,12 @@ function reminderIcs() {
 function route() {
   hideTip();
   const [page, arg] = location.hash.replace(/^#\/?/, '').split('/');
-  document.querySelectorAll('.tabbar a').forEach((a) => a.classList.toggle('on', a.dataset.tab === (page === 'eintrag' ? '' : page || '')));
+  document.querySelectorAll('.tabbar a').forEach((a) => a.classList.toggle('on', a.dataset.tab === (page === 'eintrag' ? '' : ['jahr', 'bericht'].includes(page) ? 'verlauf' : page || '')));
   if (page === 'eintrag' && /^\d{4}-\d{2}-\d{2}$/.test(arg || '') && arg <= today()) view.innerHTML = viewEntry(arg);
   else if (page === 'verlauf') { view.innerHTML = viewHistory(); bindChart(); }
   else if (page === 'einstellungen') view.innerHTML = viewSettings();
+  else if (page === 'jahr') view.innerHTML = viewPixels();
+  else if (page === 'bericht') view.innerHTML = viewReport();
   else view.innerHTML = viewToday();
 }
 window.addEventListener('hashchange', () => { draft = null; route(); window.scrollTo(0, 0); });
@@ -431,6 +451,11 @@ window.addEventListener('hashchange', () => { draft = null; route(); window.scro
 view.addEventListener('click', (ev) => {
   const t = ev.target.closest('button');
   if (!t) return;
+  if (factorClick(t)) return;
+  if (t.dataset.pixyear) { pixYear += +t.dataset.pixyear; route(); return; }
+  if (t.dataset.rrange) { reportRange = t.dataset.rrange; route(); return; }
+  if (t.dataset.action === 'print') { window.print(); return; }
+  if (t.dataset.deltag) { state.settings.customTags = (state.settings.customTags || []).filter((x) => x !== t.dataset.deltag); save(); route(); return; }
   if (t.dataset.mood) {
     draft.m = +t.dataset.mood;
     draft.note = $('note').value;
@@ -447,7 +472,7 @@ view.addEventListener('click', (ev) => {
     location.hash = '#/eintrag/' + t.dataset.day;
   } else if (t.dataset.action === 'save') {
     const date = draft.date;
-    state.entries[date] = { m: draft.m, tags: draft.tags, note: $('note').value.trim(), t: Date.now() };
+    state.entries[date] = { m: draft.m, tags: draft.tags, note: $('note').value.trim(), ...factorFields(draft), t: Date.now() };
     save();
     toast('Gespeichert');
     draft = null;
@@ -467,6 +492,15 @@ view.addEventListener('click', (ev) => {
     state.entries = {}; state.celebrated = {}; save(); toast('Alle Einträge gelöscht'); route();
   }
 });
+view.addEventListener('submit', (ev) => {
+  if (ev.target.id !== 'tagForm') return;
+  ev.preventDefault();
+  const v = $('newTag').value.trim();
+  if (!v) return;
+  const list = state.settings.customTags || [];
+  if (![...TAGS, ...list].includes(v)) state.settings.customTags = [...list, v];
+  save(); route();
+});
 view.addEventListener('input', (ev) => { if (ev.target.id === 'note' && draft) draft.note = ev.target.value; });
 view.addEventListener('change', (ev) => {
   const id = ev.target.id;
@@ -474,13 +508,15 @@ view.addEventListener('change', (ev) => {
   if (id === 'setThr') { state.settings.threshold = +ev.target.value; save(); toast('Gespeichert'); }
   if (id === 'setStreak') { state.settings.streak = +ev.target.value; save(); toast('Gespeichert'); }
   if (id === 'setTime') { state.settings.reminder = ev.target.value; save(); }
+  if (id === 'repNotes') { reportNotes = ev.target.checked; route(); }
+  if (ev.target.dataset.factor) { state.settings.factors = { ...fset(), [ev.target.dataset.factor]: ev.target.checked }; save(); toast('Gespeichert'); }
 });
 /* Kalender-Tooltip */
 view.addEventListener('pointerover', (ev) => {
-  const d = ev.target.closest('.day[data-tip]');
+  const d = ev.target.closest('.day[data-tip], .px[data-tip]');
   if (d && ev.pointerType === 'mouse') { const b = d.getBoundingClientRect(); showTip(d.dataset.tip, b.left + b.width / 2, b.top); }
 });
-view.addEventListener('pointerout', (ev) => { if (ev.target.closest('.day')) hideTip(); });
+view.addEventListener('pointerout', (ev) => { if (ev.target.closest('.day, .px')) hideTip(); });
 
 $('importFile').addEventListener('change', async (ev) => {
   const f = ev.target.files[0];
@@ -493,6 +529,8 @@ $('importFile').addEventListener('change', async (ev) => {
     for (const [d, e] of Object.entries(data.entries)) {
       if (/^\d{4}-\d{2}-\d{2}$/.test(d) && e && e.m >= 1 && e.m <= 5) {
         state.entries[d] = { m: Math.round(e.m), tags: Array.isArray(e.tags) ? e.tags.filter((x) => typeof x === 'string') : [], note: String(e.note || ''), t: e.t || Date.now() };
+        for (const k of Object.keys(FACTORS)) if (typeof e[k] === 'number') state.entries[d][k] = e[k];
+        if (Array.isArray(e.people)) state.entries[d].people = e.people.filter((x) => typeof x === 'string');
         n++;
       }
     }

@@ -131,3 +131,60 @@ dialog h2 { font-size: 1.3rem; }
 @keyframes fall { to { transform: translateY(105vh) rotate(540deg); opacity: .8; } }
 .toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(86px + env(safe-area-inset-bottom)); background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-size: .9rem; max-width: calc(100vw - 32px); z-index: 25; }
 @media (prefers-reduced-motion: reduce) { .confetti { display: none; } dialog .burst { animation: none; } }
+
+/* Faktoren im Eintrag */
+.facs { display: grid; gap: 12px; margin-bottom: 4px; }
+.fac { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.fac.col { flex-direction: column; align-items: stretch; }
+.fac-l { font-size: .9rem; font-weight: 600; }
+.stepper { display: flex; align-items: center; gap: 4px; background: var(--surface-2); border-radius: 999px; padding: 3px; }
+.stepper button { width: 36px; height: 36px; border-radius: 50%; border: 0; background: var(--surface); color: var(--text); font-size: 1.2rem; cursor: pointer; }
+.stepper b { min-width: 70px; text-align: center; font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.chip { border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 999px; padding: 6px 11px; font: inherit; font-size: .82rem; cursor: pointer; }
+.chip[aria-pressed="true"] { background: var(--m5); border-color: var(--m5); color: #fff; }
+.txt { flex: 1; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; font: inherit; }
+.row input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--m5); }
+
+/* Zusammenhänge */
+.corr { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.corr:last-of-type { border-bottom: 0; }
+.corr-h { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.rbadge { font-size: .75rem; padding: 2px 8px; border-radius: 99px; background: var(--surface-2); color: var(--muted); font-variant-numeric: tabular-nums; }
+.rbadge.deutlich { background: var(--m5); color: #fff; }
+.rbadge.mittel { background: var(--m4); color: #10243f; }
+.bars .row.infl, .corr .row { grid-template-columns: 120px 1fr 78px; }
+.bars .val small { font-size: .72rem; color: var(--muted); }
+.bars .val small.up { color: #2f8a5b; font-weight: 700; }
+.bars .val small.down { color: #c0392b; font-weight: 700; }
+h3.sub { font-size: .9rem; margin: 14px 0 8px; }
+
+/* Jahr in Pixeln */
+.pix { display: grid; grid-template-columns: 18px repeat(12, 1fr); gap: 2px; font-size: .62rem; color: var(--muted); }
+.pix .pm { text-align: center; font-weight: 600; }
+.pix .pd { text-align: right; padding-right: 3px; line-height: 1; align-self: center; }
+.px { aspect-ratio: 1.6; border-radius: 2px; background: var(--surface-2); border: 0; padding: 0; min-height: 7px; }
+.px.none { background: transparent; }
+.px.fut { opacity: .35; }
+button.px { cursor: pointer; }
+.pix-teaser { display: grid; grid-template-columns: 1fr 120px; gap: 14px; align-items: center; text-decoration: none; color: inherit; }
+.pix-teaser .pix { gap: 1px; grid-template-columns: 0 repeat(12, 1fr); }
+.pix-teaser .pm, .pix-teaser .pd { font-size: 0; }
+.pix-teaser .px { min-height: 2px; aspect-ratio: 2.4; border-radius: 1px; }
+.back { display: inline-block; margin: 2px 0 8px; font-weight: 600; text-decoration: none; color: var(--m5); }
+
+/* Bericht */
+.rtab { width: 100%; border-collapse: collapse; font-size: .8rem; }
+.rtab th { text-align: left; color: var(--muted); border-bottom: 1px solid var(--border); padding: 4px; }
+.rtab td { border-bottom: 1px solid var(--border); padding: 5px 4px; vertical-align: top; }
+@media print {
+  :root { --bg: #fff; --surface: #fff; --surface-2: #f1f1f1; --text: #111; --muted: #555; --border: #ddd; }
+  body { background: #fff; padding: 0; }
+  .topbar, .tabbar, .no-print, .toast, .tip, .btv-pfau { display: none !important; }
+  .card { box-shadow: none; break-inside: avoid; border: 1px solid #ddd; }
+  .report .rtab tr { break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  main { max-width: none; padding: 0; }
+}
+.bars .row { padding: 0; border: 0; justify-content: initial; }
+@media print { .report .pix { max-width: 460px; margin: 0 auto; } .report .px { aspect-ratio: 2.4; min-height: 0; } .report .pix { gap: 1px; } }

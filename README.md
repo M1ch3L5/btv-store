@@ -171,6 +171,11 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - Bei drei trüben Tagen in Folge erscheint ein behutsamer Hinweis mit der Nummer der TelefonSeelsorge.
 - Erinnerung als täglich wiederkehrender Kalendertermin (`.ics`), Sicherung als JSON (mit Import) und Tabelle als CSV.
 
+- **Faktoren** (`analyse.js`, in den Einstellungen einzeln abschaltbar): Schlafdauer (±0,5 Std.), Bewegung (Minuten), Stress und Energie (1–5), Bildschirmzeit, „Mit wem warst du zusammen?“ sowie eigene Stichworte.
+- **Zusammenhänge:** Pearson-Korrelation (r) jedes Faktors mit der Stimmung (ab 7 Tagen) mit verständlichem Satz und Durchschnitt je Bereich (z. B. unter 6 / 6–7,5 / ab 7,5 Std. Schlaf); Stichworte und Menschen mit Unterschied zu Tagen ohne.
+- **Jahr in Pixeln** (`#/jahr`): 12 × 31 Raster pro Jahr, Tippen öffnet den Tag, Jahreswechsel, bester Monat.
+- **Bericht** (`#/bericht`): 30 Tage, 3 Monate, 12 Monate oder laufendes Jahr, optional mit Notizen; Drucken bzw. „Als PDF speichern“ über eine eigene Druckansicht. CSV enthält alle Faktoren.
+
 ## Serienmarathon (`apps/serien/`)
 
 - **Serie:** Suche über die TVmaze-API (`api.tvmaze.com`, ohne Schlüssel, Daten CC BY-SA) mit Staffeln, Folgen und Laufzeiten; alternativ von Hand anlegen (Staffeln × Folgen × Minuten). Nach dem Anlegen liegen alle Daten lokal.
