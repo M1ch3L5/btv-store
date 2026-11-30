@@ -1,6 +1,6 @@
 // Service Worker: Relax offline verfügbar machen (inklusive heruntergeladener Aufnahmen).
 // Bei Änderungen an Dateien oder neuen Aufnahmen die Versionsnummer erhöhen.
-const CACHE = 'relax-v4';
+const CACHE = 'relax-v6';
 importScripts('sounds/catalog.js');
 
 const CORE = ['./', '../../assets/pfau.js', '../../assets/pfau.svg', '../../assets/pfau-dunkel.svg', './index.html', './app.css', './app.js', './synth.js', './sounds/catalog.js', './tools/sound_search.json',

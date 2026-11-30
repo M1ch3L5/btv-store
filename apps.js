@@ -93,7 +93,7 @@ window.APPS = [
     category: 'Gesundheit',
     icon: 'apps/relax/icons/icon.svg',
     url: 'apps/relax/',
-    version: '1.1',
+    version: '1.2',
     size: '≈ 60 KB',
     offline: true,
     color: '#5b6fd6',
@@ -101,6 +101,10 @@ window.APPS = [
       'Regen, Meeresrauschen, Lagerfeuer, Vogelgezwitscher, Klangschale und mehr: Mische Klänge nach deiner Stimmung und stelle einen Timer, der am Ende sanft ausblendet. ' +
       'Die Klänge entstehen live in der App und funktionieren auch ohne Internet. Mit Internetverbindung kommen echte Naturaufnahmen und freie Musik von Wikimedia Commons dazu. Eigene Musikdateien kannst du ebenfalls hinzufügen.',
     features: [
+      'Internetradio mit ruhigen Sendern – unpassende Sender werden automatisch ausgefiltert',
+      'Atem-Begleiter (4-6, 4-7-8, 5-5, Box-Atmung)',
+      'Einschlaf-Modus mit Uhr und sanftem Naturklang-Wecker',
+      'Eigene Mischungen speichern',
       '11 Natur- und Entspannungsklänge, beliebig mischbar',
       '7 Stimmungen wie Regennacht, Am Meer oder Meditation',
       'Timer von 5 Minuten bis 2 Stunden mit sanftem Ausblenden und Gong',

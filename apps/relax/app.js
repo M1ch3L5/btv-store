@@ -31,7 +31,7 @@ const PRESETS = [
 function loadPrefs() {
   try { return JSON.parse(localStorage.getItem('relax.prefs')) || {}; } catch { return {}; }
 }
-const prefs = Object.assign({ mix: [], vol: {}, master: 0.8, timerMin: 30, gong: true }, loadPrefs());
+const prefs = Object.assign({ mix: [], vol: {}, master: 0.8, timerMin: 30, gong: true, saved: [], breath: '4-6', alarm: { on: false, time: '07:00' } }, loadPrefs());
 function savePrefs() { try { localStorage.setItem('relax.prefs', JSON.stringify(prefs)); } catch { /* egal */ } }
 
 let ownFiles = [];              // { id, name, url }
@@ -46,6 +46,7 @@ function channels() {
   Object.entries(SYN).forEach(([id, s]) => list.push({ id: 'syn:' + id, name: s.name, icon: s.icon, group: s.group, kind: 'synth' }));
   catalog().forEach((c) => list.push({ id: 'net:' + c.id, name: c.name, icon: c.icon || '🎧', group: c.group, kind: 'file', url: c.url || 'sounds/' + c.file, remote: !!c.url, credit: c }));
   ownFiles.forEach((f) => list.push({ id: 'own:' + f.id, name: f.name, icon: '🎵', group: 'eigene', kind: 'file', url: f.url }));
+  radioList().forEach((r) => list.push({ id: 'radio:' + r.id, name: r.name, icon: '📻', group: 'radio', kind: 'radio', url: r.url, tags: r.tags, country: r.country }));
   return list;
 }
 const channelById = (id) => channels().find((c) => c.id === id);
@@ -71,6 +72,18 @@ function startChannel(id) {
   gain.connect(master);
   gain.gain.setTargetAtTime(prefs.vol[id] ?? 0.7, ctx.currentTime, 0.6);  // sanft einblenden
   let stop;
+  if (ch.kind === 'radio') {
+    // Radio läuft direkt über das Audio-Element (Sender erlauben meist keinen Zugriff aus Web-Audio)
+    [...active.keys()].filter((k) => k.startsWith('radio:') && k !== id).forEach((k) => { stopChannel(k); prefs.mix = prefs.mix.filter((m) => m !== k); });
+    const el = new Audio();
+    el.src = ch.url; el.preload = 'none';
+    el.volume = Math.min(1, (prefs.vol[id] ?? 0.7) * prefs.master);
+    el.play().catch(() => toast('Dieser Sender ist gerade nicht erreichbar. Probier einen anderen.'));
+    gain.disconnect();
+    active.set(id, { radio: true, el, stop: () => { el.pause(); el.removeAttribute('src'); el.load(); } });
+    countClick(ch);
+    return;
+  }
   if (ch.kind === 'synth') {
     stop = SYN[id.slice(4)].start(ctx, gain);
   } else {
@@ -93,6 +106,7 @@ function stopChannel(id, fade = 0.4) {
   const a = active.get(id);
   if (!a) return;
   active.delete(id);
+  if (a.radio) { a.stop(); return; }
   a.gain.gain.setTargetAtTime(0, ctx.currentTime, fade / 3);
   setTimeout(() => { try { a.stop(); } catch { /* egal */ } a.gain.disconnect(); }, fade * 1000 + 200);
 }
@@ -115,6 +129,7 @@ async function play() {
 
 function pause() {
   if (!ctx) return;
+  active.forEach((a) => a.radio && a.el.pause());
   playing = false;
   active.forEach((a) => a.el && a.el.pause());
   ctx.suspend();
@@ -148,6 +163,7 @@ function tick() {
     master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
     master.gain.linearRampToValueAtTime(0.0001, ctx.currentTime + secs);
   }
+  if (timer.fading) active.forEach((a, id) => { if (a.radio) a.el.volume = Math.max(0, Math.min(1, (prefs.vol[id] ?? 0.7) * prefs.master * left / (FADE_SECS * 1000))); });
   if (left <= 0) {
     finishTimer();
     return;
@@ -223,7 +239,8 @@ function applyPreset(p) {
 function setVolume(id, v) {
   prefs.vol[id] = v;
   const a = active.get(id);
-  if (a) a.gain.gain.setTargetAtTime(v, ctx.currentTime, 0.05);
+  if (a && a.radio) a.el.volume = Math.min(1, v * prefs.master);
+  else if (a) a.gain.gain.setTargetAtTime(v, ctx.currentTime, 0.05);
   savePrefs();
 }
 
@@ -231,7 +248,7 @@ function setVolume(id, v) {
 function tile(ch) {
   const on = prefs.mix.includes(ch.id);
   const vol = prefs.vol[ch.id] ?? 0.7;
-  const label = ch.kind === 'synth' ? 'erzeugt' : ch.id.startsWith('own:') ? 'eigene Datei' : ch.remote ? 'Aufnahme · online' : 'Aufnahme';
+  const label = ch.kind === 'synth' ? 'erzeugt' : ch.kind === 'radio' ? `Radio · ${esc(radioTagLabel(ch.tags))}${ch.country ? ' · ' + esc(ch.country) : ''}` : ch.id.startsWith('own:') ? 'eigene Datei' : ch.remote ? 'Aufnahme · online' : 'Aufnahme';
   return `<div class="tile ${on ? 'on' : ''}" data-id="${esc(ch.id)}">
     <button class="tile-hit" data-action="toggle" aria-pressed="${on}" aria-label="${esc(ch.name)} ${on ? 'ausschalten' : 'einschalten'}">
       <span class="tile-icon">${ch.icon}</span>
@@ -248,6 +265,7 @@ function render() {
   const natur = all.filter((c) => c.group === 'natur');
   const musik = all.filter((c) => c.group === 'musik');
   const eigene = all.filter((c) => c.group === 'eigene');
+  const radio = all.filter((c) => c.group === 'radio');
   const netCount = catalog().length;
   $('presets').innerHTML = PRESETS.map((p, i) => {
     const on = JSON.stringify(Object.keys(p.mix).sort()) === JSON.stringify([...prefs.mix].sort());
@@ -258,6 +276,12 @@ function render() {
   $('gridEigene').innerHTML = eigene.map(tile).join('') +
     `<button class="tile add" id="addOwn"><span class="tile-icon">＋</span><span class="tile-name">Datei hinzufügen</span><span class="tile-kind">MP3, M4A, WAV …</span></button>`;
   $('netHint').hidden = netCount > 0;
+  $('gridRadio').innerHTML = radio.length ? radio.filter((c) => radioCat === 'alle' || (c.tags || '').includes(radioCat)).slice(0, 30).map(tile).join('') : '';
+  $('radioCats').innerHTML = radio.length ? [['alle', 'Alle'], ...RADIO_CATS.map((c) => [c.tag, c.name])].map(([k, l]) => `<button class="chip-btn ${radioCat === k ? 'on' : ''}" data-rcat="${k}">${l}</button>`).join('') : '';
+  $('radioHint').textContent = radioState === 'laden' ? 'Sender werden geladen …' : radioState === 'fehler' ? 'Die Senderliste konnte nicht geladen werden. Bist du online?' : radio.length ? `${radio.length} passende Sender – vorgefiltert auf ruhige Musik und Naturklänge.` : '';
+  $('loadRadio').hidden = radio.length > 0;
+  $('savedMixes').innerHTML = prefs.saved.map((m, i) => `<span class="saved"><button class="preset" data-saved="${i}"><span>⭐</span>${esc(m.name)}</button><button class="tile-del" data-delsaved="${i}" aria-label="${esc(m.name)} löschen">✕</button></span>`).join('') +
+    (prefs.mix.length ? '<button class="preset add" id="saveMix"><span>＋</span>Aktuelle Mischung speichern</button>' : '');
 
   const names = prefs.mix.map((id) => channelById(id)?.name).filter(Boolean);
   $('nowPlaying').textContent = names.length ? names.join(' · ') : 'Tippe auf einen Klang';
@@ -279,6 +303,14 @@ function renderTimer(left) {
 document.querySelector('main').addEventListener('click', (e) => {
   const preset = e.target.closest('[data-preset]');
   if (preset) { applyPreset(PRESETS[+preset.dataset.preset]); return; }
+  const sv = e.target.closest('[data-saved]');
+  if (sv) { applyPreset(prefs.saved[+sv.dataset.saved]); return; }
+  const ds = e.target.closest('[data-delsaved]');
+  if (ds) { const m = prefs.saved[+ds.dataset.delsaved]; if (confirm(`Mischung „${m.name}“ löschen?`)) { prefs.saved.splice(+ds.dataset.delsaved, 1); savePrefs(); render(); } return; }
+  if (e.target.closest('#saveMix')) { saveMix(); return; }
+  if (e.target.closest('#loadRadio')) { loadRadio(true); return; }
+  const rc = e.target.closest('[data-rcat]');
+  if (rc) { radioCat = rc.dataset.rcat; render(); return; }
   if (e.target.closest('#addOwn')) { $('fileInput').click(); return; }
   const el = e.target.closest('[data-action]');
   if (!el) return;
@@ -293,6 +325,7 @@ $('playBtn').addEventListener('click', () => (playing ? pause() : play()));
 $('masterVol').addEventListener('input', (e) => {
   prefs.master = +e.target.value;
   if (master && !timer.fading) master.gain.setTargetAtTime(prefs.master, ctx.currentTime, 0.05);
+  active.forEach((a, id) => { if (a.radio && !timer.fading) a.el.volume = Math.min(1, (prefs.vol[id] ?? 0.7) * prefs.master); });
   savePrefs();
 });
 
@@ -389,6 +422,134 @@ function updateMediaSession() {
   } catch { /* egal */ }
 }
 
+/* ---------------- Eigene Mischungen ---------------- */
+function saveMix() {
+  if (!prefs.mix.length) return;
+  const def = prefs.mix.map((id) => channelById(id)?.name).filter(Boolean).slice(0, 2).join(' & ');
+  const name = (prompt('Name der Mischung:', def) || '').trim().slice(0, 30);
+  if (!name) return;
+  prefs.saved.push({ name, icon: '⭐', mix: Object.fromEntries(prefs.mix.map((id) => [id, prefs.vol[id] ?? 0.7])) });
+  savePrefs(); render(); toast(`„${name}“ gespeichert ⭐`);
+}
+
+/* ---------------- Internetradio (radio-browser.info, vorgefiltert) ---------------- */
+const RADIO_CATS = [
+  { tag: 'ambient', name: 'Ambient' }, { tag: 'relax', name: 'Entspannung' }, { tag: 'meditation', name: 'Meditation' },
+  { tag: 'nature', name: 'Naturklänge' }, { tag: 'sleep', name: 'Schlafen' }, { tag: 'piano', name: 'Klavier & Klassik' }, { tag: 'chill', name: 'Chillout' }
+];
+const RADIO_QUERY = ['ambient', 'relaxation', 'meditation', 'nature sounds', 'nature', 'sleep', 'spa', 'piano', 'chillout', 'new age', 'calm', 'classical piano'];
+const GOOD = /(ambient|relax|meditat|nature|natur|sleep|schlaf|spa\b|piano|klavier|chill|lounge|new ?age|calm|zen|healing|yoga|downtempo|lo-?fi|classical|klassik)/i;
+const BAD = /(news|nachricht|talk|sport|fu(ss|ß)ball|football|rock|metal|punk|\bpop\b|hits|charts|top ?\d0|hip ?hop|\brap\b|schlager|techno|\bhouse\b|dance|edm|trance|party|oldies|\b[6-9]0s\b|christmas|weihnacht|relig|church|kirche|gospel|quran|koran|bible|bibel|islam|politi|comedy|kids|kinder|country|reggae|latin|salsa|dj ?set|club|bass|dubstep|drum|hardstyle|disco)/i;
+let radioCat = 'alle', radioState = '', radioCache = (() => { try { return JSON.parse(localStorage.getItem('relax.radio')) || null; } catch { return null; } })();
+const radioList = () => (radioCache && radioCache.list) || [];
+const radioTagLabel = (tags) => { const c = RADIO_CATS.find((x) => (tags || '').includes(x.tag)); return c ? c.name : 'Entspannung'; };
+const RADIO_HOSTS = ['https://de1.api.radio-browser.info', 'https://at1.api.radio-browser.info', 'https://nl1.api.radio-browser.info'];
+async function radioFetch(path) {
+  for (const h of RADIO_HOSTS) {
+    try { const r = await fetch(h + path); if (r.ok) return { data: await r.json(), host: h }; } catch { /* nächster Server */ }
+  }
+  throw new Error('offline');
+}
+/* Sender filtern: nur HTTPS, erreichbar, passendes Genre, nichts Unpassendes in Name oder Schlagworten */
+function radioOk(st) {
+  const txt = `${st.name} ${st.tags}`;
+  return st.url_resolved && st.url_resolved.startsWith('https://') && +st.lastcheckok === 1 && GOOD.test(st.tags || '') && !BAD.test(txt) && (!st.bitrate || st.bitrate >= 48);
+}
+async function loadRadio(force = false) {
+  if (!force && radioCache && radioCache.t > Date.now() - 3 * 864e5) return;
+  if (!navigator.onLine) { if (force) toast('Für das Radio brauchst du Internet.'); return; }
+  radioState = 'laden'; render();
+  try {
+    const seen = new Map();
+    for (const tag of RADIO_QUERY) {
+      const { data } = await radioFetch(`/json/stations/bytagexact/${encodeURIComponent(tag)}?hidebroken=true&order=clickcount&reverse=true&limit=40`);
+      for (const st of data) if (radioOk(st) && !seen.has(st.stationuuid)) seen.set(st.stationuuid, st);
+    }
+    const list = [...seen.values()].sort((a, b) => (b.clickcount + b.votes) - (a.clickcount + a.votes)).slice(0, 60).map((st) => ({
+      id: st.stationuuid, name: st.name.trim().slice(0, 40), url: st.url_resolved, country: st.countrycode || '',
+      tags: (st.tags || '').toLowerCase().replace('relaxation', 'relax').replace('chillout', 'chill').replace(/classical/g, 'piano classical')
+    }));
+    radioCache = { t: Date.now(), list };
+    try { localStorage.setItem('relax.radio', JSON.stringify(radioCache)); } catch { /* egal */ }
+    radioState = '';
+  } catch { radioState = 'fehler'; }
+  render();
+}
+function countClick(ch) { radioFetch(`/json/url/${ch.id.slice(6)}`).catch(() => {}); }
+
+/* ---------------- Atem-Begleiter ---------------- */
+const BREATHS = { '4-6': [['Einatmen', 4], ['Ausatmen', 6]], '4-7-8': [['Einatmen', 4], ['Halten', 7], ['Ausatmen', 8]], '5-5': [['Einatmen', 5], ['Ausatmen', 5]], 'Box': [['Einatmen', 4], ['Halten', 4], ['Ausatmen', 4], ['Halten', 4]] };
+let breathTimer = null;
+function runBreath(circle, text, on) {
+  clearTimeout(breathTimer);
+  if (!on) return;
+  const ph = BREATHS[prefs.breath] || BREATHS['4-6'];
+  let i = -1;
+  const step = () => {
+    i = (i + 1) % ph.length;
+    const [name, secs] = ph[i];
+    text.textContent = name;
+    circle.style.transition = `transform ${secs}s ease-in-out`;
+    if (/Ein/.test(name)) circle.style.transform = 'scale(1)'; else if (/Aus/.test(name)) circle.style.transform = 'scale(.55)';
+    breathTimer = setTimeout(step, secs * 1000);
+  };
+  step();
+}
+function openBreath() {
+  $('breatheOv').hidden = false;
+  $('breathSel').innerHTML = Object.keys(BREATHS).map((k) => `<button class="chip-btn ${prefs.breath === k ? 'on' : ''}" data-br="${k}">${k}</button>`).join('');
+  runBreath($('brCircle'), $('brText'), true);
+}
+function closeBreath() { $('breatheOv').hidden = true; clearTimeout(breathTimer); }
+
+/* ---------------- Einschlaf-Modus mit sanftem Wecker ---------------- */
+let sleepWake = null, alarmCheck = null, alarmRun = null;
+async function openSleep() {
+  if (!prefs.mix.length) applyPreset(PRESETS.find((p) => p.name === 'Einschlafen'));
+  else if (!playing) await play();
+  $('sleepOv').hidden = false;
+  $('sleepOv').classList.remove('awake');
+  $('alarmOn').checked = prefs.alarm.on; $('alarmTime').value = prefs.alarm.time;
+  sleepTick(); runBreath($('slCircle'), $('slText'), $('slBreath').checked);
+  clearInterval(alarmCheck);
+  alarmCheck = setInterval(sleepTick, 5000);
+  if (prefs.alarm.on) keepAwake();
+}
+async function keepAwake() { try { sleepWake = await navigator.wakeLock.request('screen'); } catch { /* egal */ } }
+function closeSleep() {
+  $('sleepOv').hidden = true; clearInterval(alarmCheck); clearTimeout(breathTimer);
+  stopAlarm();
+  if (sleepWake) { sleepWake.release().catch(() => {}); sleepWake = null; }
+}
+function sleepTick() {
+  const now = new Date();
+  $('slClock').textContent = now.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
+  $('slInfo').textContent = prefs.alarm.on ? `⏰ Wecker ${prefs.alarm.time} Uhr` : (playing && prefs.timerMin ? `Klang endet in ${fmt(Math.max(0, timer.endAt - Date.now()))}` : '');
+  if (prefs.alarm.on && !alarmRun) {
+    const [h, m] = prefs.alarm.time.split(':').map(Number);
+    if (now.getHours() === h && now.getMinutes() === m) startAlarm();
+  }
+}
+/* Sanft wecken: Vogelstimmen und Bach, über 90 Sekunden lauter werdend */
+function startAlarm() {
+  ensureCtx();
+  ctx.resume();
+  const g = ctx.createGain(); g.gain.value = 0.0001; g.connect(ctx.destination);
+  g.gain.exponentialRampToValueAtTime(0.7, ctx.currentTime + 90);
+  const stops = ['voegel', 'bach'].map((k) => SYN[k].start(ctx, g));
+  alarmRun = { g, stops };
+  $('sleepOv').classList.add('awake');
+  $('slText').textContent = 'Guten Morgen ☀️';
+  toast('Guten Morgen! ☀️', 6000);
+}
+function stopAlarm() {
+  if (!alarmRun) return;
+  const a = alarmRun; alarmRun = null;
+  a.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.5);
+  setTimeout(() => { a.stops.forEach((s) => { try { s(); } catch { /* egal */ } }); a.g.disconnect(); }, 2000);
+  prefs.alarm.on = false; savePrefs();
+}
+
 /* ---------------- Toast, Installation, Offline ---------------- */
 let toastTimer;
 function toast(text, ms = 3000) {
@@ -482,8 +643,18 @@ async function findRemoteSounds() {
 }
 
 /* Gespeicherte Auswahl bereinigen (gelöschte Quellen) und starten */
+$('breatheBtn').addEventListener('click', openBreath);
+$('sleepBtn').addEventListener('click', openSleep);
+$('brClose').addEventListener('click', closeBreath);
+$('breathSel').addEventListener('click', (e) => { const b = e.target.closest('[data-br]'); if (!b) return; prefs.breath = b.dataset.br; savePrefs(); openBreath(); });
+$('slClose').addEventListener('click', closeSleep);
+$('slStop').addEventListener('click', () => { stopAlarm(); closeSleep(); });
+$('slBreath').addEventListener('change', (e) => runBreath($('slCircle'), $('slText'), e.target.checked));
+$('alarmOn').addEventListener('change', (e) => { prefs.alarm.on = e.target.checked; savePrefs(); sleepTick(); if (e.target.checked) { keepAwake(); toast('Lass das Handy am Ladekabel und die App geöffnet – sonst kann der Wecker nicht klingeln.', 6000); } });
+$('alarmTime').addEventListener('change', (e) => { prefs.alarm.time = e.target.value || '07:00'; savePrefs(); sleepTick(); });
 loadOwn().then(() => {
   prefs.mix = prefs.mix.filter((id) => channelById(id));
   render();
   findRemoteSounds();
+  loadRadio();
 });

@@ -113,6 +113,9 @@ Danach `--only <id> --force` ausführen und in `sw.js` die Cache-Version erhöhe
 - 11 Klänge werden live im Browser erzeugt (`synth.js`, Web Audio API): Regen, Gewitter, Meer, Wind, Bach, Lagerfeuer, Vögel, Grillen, Klangschale, Klangteppich und braunes Rauschen. Dafür braucht es keine Audiodateien und keine Lizenzen.
 - Alle Klänge sind mischbar, jeweils mit eigener Lautstärke. Dazu kommen Stimmungen als Presets und ein Timer mit 30 Sekunden Ausblenden und optionalem Gong.
 - Eigene Audiodateien werden in IndexedDB gespeichert und bleiben auf dem Gerät.
+- Internetradio (radio-browser.info, online): Die App holt Sender zu ruhigen Tags (Ambient, Meditation, Natur, Schlaf, Piano …) und filtert streng: Nachrichten, Talk, Pop, Rock, Schlager, Party usw. werden nicht angezeigt, nur funktionierende HTTPS-Streams. Liste wird 3 Tage zwischengespeichert.
+- Atem-Begleiter (🫁) mit 4-6, 4-7-8, 5-5 und Box-Atmung; Einschlaf-Modus (😴) mit dunkler Uhr, Timer und Wecker, der Vögel und Bach über 90 Sekunden einblendet (App muss geöffnet bleiben, Handy am Ladekabel).
+- Eigene Mischungen lassen sich unter einem Namen speichern.
 - Echte Aufnahmen und freie Musik von Wikimedia Commons (CC0, gemeinfrei, CC BY, CC BY-SA): Mit Internetverbindung
   sucht die App sie selbst (Suchbegriffe in `tools/sound_search.json`) und spielt die MP3-Fassung direkt von Wikimedia ab
   (Kachel „Aufnahme · online“, Nachweise im Info-Dialog). Fest mitliefern lassen sie sich mit dem Skript:

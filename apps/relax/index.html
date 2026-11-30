@@ -34,6 +34,7 @@
     <section aria-labelledby="hPresets">
       <h2 id="hPresets">Stimmungen</h2>
       <div class="presets" id="presets"></div>
+      <div class="presets mine" id="savedMixes"></div>
     </section>
 
     <section aria-labelledby="hNatur">
@@ -45,6 +46,15 @@
       <h2 id="hMusik">Musik & Klang</h2>
       <div class="grid" id="gridMusik"></div>
       <p class="hint" id="netHint">Mit Internetverbindung lädt die App zusätzlich echte Naturaufnahmen und freie Musik von Wikimedia Commons. Ohne Internet erzeugt sie alle Klänge selbst.</p>
+    </section>
+
+    <section aria-labelledby="hRadio">
+      <h2 id="hRadio">Internetradio</h2>
+      <div class="radio-cats" id="radioCats"></div>
+      <div class="grid" id="gridRadio"></div>
+      <button class="chip-btn" id="loadRadio">📻 Entspannungs-Sender laden</button>
+      <p class="hint" id="radioHint"></p>
+      <p class="hint">Nur ruhige Sender mit Ambient, Meditation, Naturklängen, Klavier oder Chillout. Nachrichten, Talk, Pop, Rock und Ähnliches werden ausgefiltert. Quelle: radio-browser.info.</p>
     </section>
 
     <section aria-labelledby="hEigene">
@@ -59,9 +69,32 @@
     <div class="player-row">
       <button id="timerBtn" class="timer-btn" aria-label="Timer einstellen"></button>
       <button id="playBtn" class="play" aria-label="Abspielen">▶</button>
+      <button id="breatheBtn" class="round wide" aria-label="Atem-Begleiter">🫁</button>
+      <button id="sleepBtn" class="round wide" aria-label="Einschlaf-Modus">😴</button>
       <label class="master"><span aria-hidden="true">🔊</span><input id="masterVol" type="range" min="0" max="1" step="0.01" aria-label="Gesamtlautstärke"></label>
     </div>
   </div>
+
+  <!-- Atem-Begleiter -->
+  <section id="breatheOv" class="overlay" hidden>
+    <div class="ov-top"><b>Atem-Begleiter</b><button class="round" id="brClose" aria-label="Schließen">✕</button></div>
+    <div class="ov-stage"><div class="br-circle" id="brCircle"></div><p class="br-text" id="brText"></p></div>
+    <div class="radio-cats center" id="breathSel"></div>
+    <p class="hint center">Atme im Rhythmus des Kreises. Die Klänge laufen weiter.</p>
+  </section>
+
+  <!-- Einschlaf-Modus -->
+  <section id="sleepOv" class="overlay sleep" hidden>
+    <div class="ov-top"><span></span><button class="round" id="slClose" aria-label="Einschlaf-Modus beenden">✕</button></div>
+    <div class="sl-clock" id="slClock"></div>
+    <p class="sl-info" id="slInfo"></p>
+    <div class="ov-stage small"><div class="br-circle dim" id="slCircle"></div><p class="br-text" id="slText"></p></div>
+    <div class="sl-ctrl">
+      <label class="check"><input type="checkbox" id="slBreath" checked> Atemkreis</label>
+      <label class="check"><input type="checkbox" id="alarmOn"> Sanfter Wecker um <input type="time" id="alarmTime" value="07:00"></label>
+      <button class="chip-btn" id="slStop">Wecker aus · Aufstehen</button>
+    </div>
+  </section>
 
   <!-- Timer -->
   <dialog id="timerDlg" aria-labelledby="hTimer">
