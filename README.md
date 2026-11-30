@@ -169,6 +169,11 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - **Eigene Workouts:** Übungen hinzufügen, sortieren, Dauer wählen; Tages- und Wochenworkout lassen sich als eigenes Workout kopieren.
 - **Player:** Vorbereitung und Haltephase mit Countdown, Seitenwechsel, Signalton, Sprachansage, Wake Lock; Serie und Gesamtminuten werden gespeichert.
 
+### Neu in Version 1.1 (Rückenschule)
+- Rücken-Check auf der Startseite (Schmerz 0–10, steif, ausstrahlend): 0–3 normales Workout, 4–6 oder steif sanftes Programm (10 Min., nur leichte Übungen, kaum Kräftigung), ab 7 oder ausstrahlend nur Entspannung (6 Min.) mit Warnzeichen.
+- Programme: Rücken-Start (4 Wochen, 3×/Woche), Rücken-Stark (8 Wochen, 3×/Woche, 15–25 Min.), Büro-Rücken (4 Wochen, 5×/Woche); Fortschritt zählt beim Beenden einer Einheit.
+- Tab „Mehr“: drei 2-Minuten-Büropausen, Pausen-Erinnerungen als wiederkehrende Kalendertermine (werktags, Zeitraum und Abstand wählbar), Ergonomie-Tipps (Arbeitsplatz, Sitzen, Handy, Heben, Schlafen, Autofahren, Stehen) und Info.
+
 ## Achte auf deinen Körper (`apps/koerper/`)
 
 - **Profil:** Geburtsdatum, Fitness (sportlich / normal / unsportlich), Größe und Gewicht (Pflicht, der BMI wird daraus automatisch berechnet). **Wochenplan:** feste Aktivitäten pro Wochentag, die am jeweiligen Tag automatisch erscheinen und abgehakt werden.

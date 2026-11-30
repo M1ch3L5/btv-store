@@ -254,7 +254,7 @@ window.APPS = [
     category: 'Gesundheit',
     icon: 'apps/ruecken/icons/icon.svg',
     url: 'apps/ruecken/',
-    version: '1.0',
+    version: '1.1',
     size: '≈ 90 KB',
     offline: true,
     color: '#2f9e8f',
@@ -262,6 +262,9 @@ window.APPS = [
       '41 Übungen der Rückenschule aus Mobilisation, Kräftigung, Dehnung und Entspannung, jede mit animierter Figur, die die Bewegung vormacht. ' +
       'Jeden Tag gibt es eine Übung des Tages und ein neues 15-Minuten-Workout, jeden Montag ein 30-Minuten-Workout der Woche. Eigene Workouts stellst du dir mit wenigen Klicks zusammen. Der Player führt dich mit Timer, Signalton und Sprachansage durch alle Übungen.',
     features: [
+      'Rücken-Check: Workout passt sich an Schmerz und Steifheit an, mit Warnzeichen',
+      'Programme über 4 und 8 Wochen mit schrittweiser Steigerung',
+      'Menü „Mehr“: 2-Minuten-Büropausen mit Kalender-Erinnerung und Ergonomie-Tipps',
       '41 Übungen mit animierter Figur und Schritt-für-Schritt-Anleitung',
       'Übung des Tages',
       'Workout des Tages: jeden Tag neu, genau 15 Minuten',
