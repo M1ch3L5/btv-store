@@ -82,7 +82,23 @@ function credit(id) {
   return `Foto: <a href="${esc(c.source)}" target="_blank" rel="noopener">${esc(c.author || 'Wikimedia Commons')}</a> · ${lic}`;
 }
 /* Bild mit Nachweis. Ohne Foto erscheint ein neutraler Platzhalter. */
+/* ---------------- Darstellung: Foto oder animierte Figur ---------------- */
+let display = store('display', 'foto');            // 'foto' | 'figur'
+const FIGS = self.YOGA_FIG || {};
+let figStops = [];
+function stopFigs() { figStops.forEach((f) => f()); figStops = []; }
+function figure(p, cls = '', still = false) { return still && FIGS[p.id] ? `<figure class="photo fig-mode ${cls}">${FIG.svg(FIGS[p.id].B)}</figure>` : `<figure class="photo fig-mode ${cls}" data-fig="${p.id}"></figure>`; }
+/* Figuren in einem Bereich starten */
+function hydrateFigs(root = document) {
+  root.querySelectorAll('[data-fig]').forEach((el) => {
+    const f = FIGS[el.dataset.fig];
+    if (!f) { el.innerHTML = '<div class="ph"><span>🧘</span></div>'; return; }
+    figStops.push(FIG.animate(el, f.A, f.B, { period: 5200 }));
+  });
+}
+const toggleBtn = () => `<button class="btn btn-soft btn-sm" data-display="${display === 'figur' ? 'foto' : 'figur'}">${display === 'figur' ? '📷 Fotos zeigen' : '🧍‍♀️ Animierte Figur zeigen'}</button>`;
 function photo(p, opts = {}) {
+  if (display === 'figur') return figure(p, opts.cls || '', !!opts.still);
   const { cls = '', caption = true } = opts;
   const url = photoUrl(p.id);
   const data = `data-photo="${p.id}" data-opts='${esc(JSON.stringify(opts))}'`;
@@ -96,12 +112,14 @@ function photo(p, opts = {}) {
   </figure>`;
 }
 function thumb(p) {
+  if (display === 'figur' && FIGS[p.id]) return `<span class="thumb thumb-fig">${FIG.svg(FIGS[p.id].B)}</span>`;
   const url = photoUrl(p.id);
   return url
     ? `<img class="thumb" data-photo="${p.id}" data-kind="thumb" src="${esc(url)}"${url.startsWith('http') ? ' crossorigin="anonymous"' : ''} alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'thumb thumb-ph',textContent:'🧘'}))">`
     : `<span class="thumb thumb-ph" data-photo="${p.id}" data-kind="thumb">🧘</span>`;
 }
 function refreshPhotos(id) {
+  if (display === 'figur') return;
   document.querySelectorAll(`[data-photo="${id}"]`).forEach((el) => {
     el.outerHTML = el.dataset.kind === 'thumb' ? thumb(POSE[id]) : photo(POSE[id], JSON.parse(el.dataset.opts || '{}'));
   });
@@ -198,10 +216,13 @@ function nextPhoto(id) {
 }
 
 /* ---------------- Übungsprotokoll / Serie ---------------- */
-function logPractice() {
+function logPractice(min = 0, name = '') {
   const log = new Set(store('log', []));
   log.add(isoDay());
   persist('log', [...log].slice(-400));
+  const ses = store('sessions', []);
+  ses.push({ d: isoDay(), min: Math.round(min * 10) / 10, name });
+  persist('sessions', ses.slice(-500));
 }
 function streak() {
   const log = new Set(store('log', []));
@@ -269,6 +290,11 @@ function viewToday() {
       </div>
     </article>
 
+    ${new Date().getHours() >= 17 ? `<article class="card feature evening"><p class="eyebrow">🌙 Abendroutine</p><h2>Zur Ruhe kommen</h2>
+      <p class="muted">${esc(WORKOUT.abendruhe ? WORKOUT.abendruhe.description : 'Sanfte Haltungen für den Abend.')} Danach eine kurze 4-7-8-Atmung zum Einschlafen.</p>
+      <div class="actions"><button class="btn btn-primary" data-workout="abendruhe">▶ Abend-Yoga · ${WORKOUT.abendruhe ? minutes(workoutSeconds(WORKOUT.abendruhe)) : 10} Min.</button><button class="btn btn-soft" data-breath="478" data-min="3">🌙 4-7-8-Atmung</button></div></article>`
+    : `<article class="card feature"><p class="eyebrow">☀️ Guten Start</p><p class="muted">2 Minuten Wach-Atmung bringen Sauerstoff und Energie.</p><div class="actions"><button class="btn btn-soft" data-breath="wach" data-min="2">☀️ Wach-Atmung starten</button></div></article>`}
+    ${programCard()}
     <p class="muted small center">Morgen wartet eine neue Haltung auf dich. Am Montag gibt es ein neues Workout.</p>`;
 }
 
@@ -317,12 +343,12 @@ function viewPoses() {
   const list = poses.filter((p) => poseFilter === 'Alle' || p.level === poseFilter)
     .slice().sort((a, b) => a.name.localeCompare(b.name, 'de'));
   return `
-    <h1>Haltungen</h1>
+    <div class="row-head"><h1>Haltungen</h1>${toggleBtn()}</div>
     <div class="filter">${levels.map((l) => `<button class="pill" data-filter="${l}" aria-pressed="${l === poseFilter}">${l}</button>`).join('')}</div>
     <div class="grid">
       ${list.map((p) => `
         <a class="tile" href="#/haltung/${p.id}">
-          ${photo(p, { caption: false })}
+          ${photo(p, { caption: false, still: true })}
           <div class="tile-body"><h3>${esc(p.name)}</h3><p class="muted small">${esc(p.sanskrit)}</p></div>
         </a>`).join('')}
     </div>`;
@@ -335,7 +361,7 @@ function viewPose(id) {
   return `
     <a class="back" href="javascript:history.back()">‹ Zurück</a>
     ${photo(p, { cls: 'big' })}
-    <button class="link small" id="otherPhoto" data-id="${p.id}" ${REMOTE[p.id] && REMOTE[p.id].url ? '' : 'hidden'}>Foto passt nicht? Anderes Foto zeigen</button>
+    <div class="disp-row">${toggleBtn()}${display === 'foto' ? `<button class="link small" id="otherPhoto" data-id="${p.id}" ${REMOTE[p.id] && REMOTE[p.id].url ? '' : 'hidden'}>Foto passt nicht? Anderes Foto zeigen</button>` : ''}</div>
     <h1>${esc(p.name)}</h1>
     <p class="sanskrit">${esc(p.sanskrit)}</p>
     <div class="chips">${chips(p)}</div>
@@ -356,10 +382,207 @@ function viewPose(id) {
     ${used.length ? `<p class="muted small">Kommt vor in: ${used.map((w) => `<a href="#/workout/${w.id}">${esc(w.name)}</a>`).join(', ')}</p>` : ''}`;
 }
 
-function viewInfo() {
+/* ---------------- Programme ---------------- */
+const PROGRAMS = [
+  { id: 'einstieg', name: 'Yoga-Einstieg', icon: '🌱', text: '4 Wochen, 3 Einheiten pro Woche: vom sanften Erwachen zu Kraft und Balance.',
+    weeks: [['morgen-erwachen', 'rueckenfit', 'abendruhe'], ['morgen-erwachen', 'hueftoeffner', 'starker-rumpf'], ['kraft-balance', 'herz-oeffnen', 'hueftoeffner'], ['kraft-balance', 'starker-rumpf', 'herz-oeffnen']] },
+  { id: 'beweglich', name: 'Beweglich in 4 Wochen', icon: '🤸', text: '4 Wochen, 3 Einheiten pro Woche mit Schwerpunkt Hüfte, Rücken und Brust.',
+    weeks: [['rueckenfit', 'hueftoeffner', 'abendruhe'], ['herz-oeffnen', 'hueftoeffner', 'rueckenfit'], ['hueftoeffner', 'herz-oeffnen', 'morgen-erwachen'], ['herz-oeffnen', 'hueftoeffner', 'rueckenfit']] },
+  { id: 'balance', name: 'Kraft & Gleichgewicht', icon: '⚖️', text: '4 Wochen für Geübte, 3 Einheiten pro Woche, bis zur Balance für Fortgeschrittene.',
+    weeks: [['kraft-balance', 'starker-rumpf', 'abendruhe'], ['kraft-balance', 'starker-rumpf', 'herz-oeffnen'], ['gleichgewicht-plus', 'starker-rumpf', 'kraft-balance'], ['gleichgewicht-plus', 'kraft-balance', 'starker-rumpf']] }
+];
+const WORKOUT = Object.fromEntries(workouts.map((w) => [w.id, w]));
+function programState() {
+  const ps = store('program', null);
+  const pr = ps && PROGRAMS.find((x) => x.id === ps.id);
+  if (!pr) return null;
+  const days = Math.floor((Date.parse(isoDay()) - Date.parse(ps.start)) / 864e5);
+  const week = Math.min(pr.weeks.length, Math.floor(days / 7) + 1);
+  const ws = new Date(Date.parse(ps.start) + (week - 1) * 7 * 864e5).toISOString().slice(0, 10);
+  const doneWeek = ps.done.filter((d) => d >= ws).length;
+  const total = ps.done.length, all = pr.weeks.flat().length;
+  const finished = days >= pr.weeks.length * 7 || total >= all;
+  const wid = pr.weeks[week - 1][Math.min(doneWeek, pr.weeks[week - 1].length - 1)];
+  return { pr, ps, week, doneWeek, total, all, finished, next: WORKOUT[wid], doneToday: ps.done.includes(isoDay()), weekDone: doneWeek >= pr.weeks[week - 1].length };
+}
+function programDone() {
+  const ps = store('program', null);
+  if (!ps || ps.done.includes(isoDay())) return;
+  ps.done.push(isoDay()); persist('program', ps);
+}
+function programCard() {
+  const st = programState();
+  if (!st) return `<article class="card"><p class="eyebrow">Programme</p>
+    ${PROGRAMS.map((p) => `<div class="prog-row"><div><b>${p.icon} ${esc(p.name)}</b><small>${esc(p.text)}</small></div><button class="btn btn-soft btn-sm" data-prog="${p.id}">Starten</button></div>`).join('')}</article>`;
+  const dots = Array.from({ length: st.all }, (_, i) => `<i class="${i < st.total ? 'on' : ''}"></i>`).join('');
+  if (st.finished) return `<article class="card"><p class="eyebrow">${st.pr.icon} ${esc(st.pr.name)}</p><h2>🎉 Geschafft!</h2><div class="prog-dots">${dots}</div><p class="muted small">${st.total} von ${st.all} Einheiten.</p><button class="btn btn-soft btn-sm" data-action="progend">Programm beenden</button></article>`;
+  return `<article class="card"><div class="row-head"><p class="eyebrow">${st.pr.icon} ${esc(st.pr.name)} · Woche ${st.week} von ${st.pr.weeks.length}</p><button class="btn btn-soft btn-sm" data-action="progend">Beenden</button></div>
+    <div class="prog-dots">${dots}</div>
+    ${st.weekDone ? '<p class="small"><b>✅ Diese Woche geschafft.</b> Nächste Woche geht es weiter.</p>' : st.doneToday ? '<p class="small"><b>✅ Heute erledigt.</b></p>'
+      : `<p class="small">Nächste Einheit: <b>${esc(st.next.name)}</b> · ${minutes(workoutSeconds(st.next))} Min.</p><button class="btn btn-primary" data-progstart="1">▶ Einheit starten</button>`}</article>`;
+}
+
+/* ---------------- Atmen & Meditation ---------------- */
+const BREATHS = [
+  { id: 'wach', name: 'Wach-Atmung', icon: '☀️', desc: 'Kurz und belebend – ideal am Morgen.', ph: [['Einatmen', 4], ['Ausatmen', 2]], min: 2 },
+  { id: 'bauch', name: 'Bauchatmung', icon: '🫁', desc: 'Langsam in den Bauch atmen, länger aus als ein.', ph: [['Einatmen', 4], ['Ausatmen', 6]], min: 3 },
+  { id: 'box', name: 'Box-Atmung', icon: '⬛', desc: 'Gleichmäßig wie ein Quadrat – sammelt die Konzentration.', ph: [['Einatmen', 4], ['Halten', 4], ['Ausatmen', 4], ['Halten', 4]], min: 3 },
+  { id: 'kohaerent', name: 'Kohärentes Atmen', icon: '💗', desc: 'Etwa sechs Atemzüge pro Minute – bringt Herz und Atem in Einklang.', ph: [['Einatmen', 5], ['Ausatmen', 5]], min: 5 },
+  { id: '478', name: '4-7-8-Atmung', icon: '🌙', desc: 'Zum Runterkommen und Einschlafen.', ph: [['Einatmen', 4], ['Halten', 7], ['Ausatmen', 8]], min: 3 },
+  { id: 'wechsel', name: 'Wechselatmung', icon: '🔄', desc: 'Nadi Shodhana: abwechselnd durch ein Nasenloch atmen, das andere mit dem Finger verschließen.', ph: [['Links einatmen', 4], ['Rechts ausatmen', 4], ['Rechts einatmen', 4], ['Links ausatmen', 4]], min: 4 }
+];
+const MEDS = [
+  { id: 'atem', name: 'Atem beobachten', icon: '🍃', min: 3, cues: [[0, 'Setz dich bequem hin und schließ die Augen.'], [15, 'Spür, wie der Atem ganz von allein kommt und geht.'], [50, 'Folge dem Atem: an der Nase, in der Brust, im Bauch.'], [95, 'Wenn Gedanken kommen, ist das in Ordnung. Kehr sanft zum Atem zurück.'], [145, 'Noch ein paar ruhige Atemzüge.'], [170, 'Beweg Finger und Zehen und öffne langsam die Augen.']] },
+  { id: 'body', name: 'Body-Scan', icon: '🧘', min: 8, cues: [[0, 'Leg oder setz dich bequem hin und schließ die Augen.'], [20, 'Richte deine Aufmerksamkeit auf die Füße. Spür Wärme, Kribbeln oder Kontakt zum Boden.'], [70, 'Wandere zu den Unterschenkeln und Knien. Lass sie schwer werden.'], [120, 'Jetzt die Oberschenkel und das Becken.'], [170, 'Spür deinen Bauch, wie er sich mit dem Atem hebt und senkt.'], [220, 'Der Rücken: vom Kreuz bis zwischen die Schulterblätter. Lass los.'], [270, 'Brust und Schultern. Lass die Schultern sinken.'], [320, 'Arme und Hände, bis in die Fingerspitzen.'], [370, 'Nacken, Kiefer, Gesicht. Lass die Stirn weich werden.'], [420, 'Spür jetzt den ganzen Körper auf einmal, ruhig und entspannt.'], [465, 'Atme tiefer, beweg dich sanft und komm zurück.']] },
+  { id: 'dank', name: 'Dankbarkeit', icon: '🙏', min: 4, cues: [[0, 'Setz dich aufrecht hin und atme dreimal tief ein und aus.'], [30, 'Denk an einen Menschen, für den du dankbar bist. Sieh ihn vor dir.'], [90, 'Denk an etwas Schönes, das heute oder gestern passiert ist.'], [150, 'Denk an etwas an dir selbst, für das du dankbar bist.'], [210, 'Nimm dieses Gefühl mit in deinen Tag. Öffne langsam die Augen.']] },
+  { id: 'schlaf', name: 'Zur Ruhe kommen', icon: '🌙', min: 6, cues: [[0, 'Leg dich bequem hin. Der Tag ist vorbei.'], [20, 'Atme langsam aus, länger als du einatmest.'], [70, 'Mit jedem Ausatmen sinkt dein Körper ein Stück tiefer in die Unterlage.'], [130, 'Lass die Gedanken des Tages vorbeiziehen wie Wolken.'], [200, 'Deine Arme und Beine sind schwer und warm.'], [270, 'Du darfst jetzt ganz loslassen.'], [330, 'Bleib einfach liegen und ruh dich aus.']] }
+];
+function viewBreath() {
+  return `<h1>Atmen & Meditation</h1>
+    <p class="muted">Geführt mit Animation, Signalton und auf Wunsch Sprachansage.</p>
+    <h2 class="sec">🌬️ Atemübungen</h2>
+    <div class="breath-grid">${BREATHS.map((b) => `<article class="card br"><h3>${b.icon} ${esc(b.name)}</h3><p class="small muted">${esc(b.desc)}</p>
+      <p class="small">${b.ph.map(([n, s]) => `${esc(n)} ${s}`).join(' · ')}</p>
+      <div class="br-start"><select data-brmin="${b.id}" aria-label="Dauer">${[1, 2, 3, 5, 10].map((m) => `<option value="${m}" ${m === b.min ? 'selected' : ''}>${m} Min.</option>`).join('')}</select>
+      <button class="btn btn-primary btn-sm" data-breath="${b.id}">▶ Start</button></div></article>`).join('')}</div>
+    <h2 class="sec">🧘 Geführte Meditationen</h2>
+    <div class="breath-grid">${MEDS.map((m) => `<article class="card br"><h3>${m.icon} ${esc(m.name)}</h3><p class="small muted">${m.min} Minuten · ${m.cues.length} Anleitungen</p><button class="btn btn-primary btn-sm" data-med="${m.id}">▶ Start</button></article>`).join('')}
+      <article class="card br"><h3>🔔 Stille mit Gong</h3><p class="small muted">Meditieren ohne Anleitung, Gong zu Beginn, zur Hälfte und am Ende.</p>
+        <div class="br-start"><select id="silenceMin">${[5, 10, 15, 20, 30].map((m) => `<option value="${m}" ${m === 10 ? 'selected' : ''}>${m} Min.</option>`).join('')}</select><button class="btn btn-primary btn-sm" data-med="stille">▶ Start</button></div></article></div>
+    <p class="muted small">Atemübungen nie mit Gewalt. Wird dir schwindelig, atme normal weiter. Bei Atemwegs- oder Herzerkrankungen und in der Schwangerschaft das Atemanhalten weglassen.</p>`;
+}
+/* Atem- und Meditations-Player */
+const B = { timer: null, end: 0, run: null };
+function gong(freq = 432, dur = 2.5) {
+  if (!P.sound || !audioCtx) return;
+  try {
+    const t = audioCtx.currentTime;
+    [1, 2.01, 3.02].forEach((m, i) => {
+      const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = freq * m; o.type = 'sine';
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25 / (i + 1), t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + dur / (i + 1));
+      o.connect(g).connect(audioCtx.destination); o.start(t); o.stop(t + dur);
+    });
+  } catch { /* egal */ }
+}
+function openBreath(title) {
+  try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; }
+  $('breath').hidden = false; document.body.classList.add('no-scroll');
+  $('bTitle').textContent = title; $('bText').textContent = ''; $('bCue').textContent = '';
+  requestWakeLock();
+}
+function closeBreath() {
+  clearTimeout(B.timer); clearInterval(B.run); B.timer = null;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  $('breath').hidden = true; document.body.classList.remove('no-scroll'); releaseWakeLock();
+}
+function finishBreath(name, secs) {
+  clearTimeout(B.timer); clearInterval(B.run);
+  gong(528, 3);
+  logPractice(secs / 60, name);
+  $('bText').textContent = 'Geschafft 🙏'; $('bCue').textContent = `${Math.max(1, Math.round(secs / 60))} Minuten für dich.`; $('bTime').textContent = '';
+  $('bCircle').style.transform = 'scale(.75)';
+  say('Geschafft.');
+}
+function startBreath(id, min) {
+  const b = BREATHS.find((x) => x.id === id);
+  openBreath(b.name);
+  const cycle = b.ph.reduce((a, [, s]) => a + s, 0);
+  const rounds = Math.max(1, Math.round(min * 60 / cycle));
+  let r = 0, i = -1;
+  const total = rounds * cycle; const t0 = Date.now();
+  $('bCircle').style.transition = 'transform 1s ease';
+  $('bCircle').style.transform = 'scale(.6)';
+  const step = () => {
+    i++;
+    if (i >= b.ph.length) { i = 0; r++; }
+    if (r >= rounds) { finishBreath(b.name, total); return; }
+    const [name, secs] = b.ph[i];
+    const inhale = /einatmen/i.test(name), exhale = /ausatmen/i.test(name);
+    $('bText').textContent = name;
+    $('bCue').textContent = `Runde ${r + 1} von ${rounds}`;
+    $('bCircle').style.transition = `transform ${secs}s ${inhale || exhale ? 'ease-in-out' : 'linear'}`;
+    if (inhale) $('bCircle').style.transform = 'scale(1)'; else if (exhale) $('bCircle').style.transform = 'scale(.6)';
+    beep(inhale ? 520 : exhale ? 392 : 440, 0.12);
+    say(name.replace('Links', 'Links').replace('Rechts', 'Rechts'));
+    B.timer = setTimeout(step, secs * 1000);
+  };
+  clearInterval(B.run);
+  B.run = setInterval(() => { const left = Math.max(0, total - (Date.now() - t0) / 1000); $('bTime').textContent = `${Math.floor(left / 60)}:${pad(Math.floor(left % 60))}`; }, 250);
+  B.timer = setTimeout(step, 1500);
+  $('bText').textContent = 'Gleich geht’s los';
+}
+function startMed(id) {
+  const m = id === 'stille' ? (() => { const min = +($('silenceMin') ? $('silenceMin').value : 10); return { id, name: 'Stille', min, cues: [[0, 'Setz dich bequem hin. Gong.'], [Math.round(min * 30), 'Halbzeit'], [min * 60 - 1, '']] }; })() : MEDS.find((x) => x.id === id);
+  openBreath(m.name);
+  const total = m.min * 60, t0 = Date.now();
+  $('bCircle').style.transition = 'transform 6s ease-in-out';
+  let k = 0, up = false;
+  gong();
+  clearInterval(B.run);
+  B.run = setInterval(() => {
+    const el = (Date.now() - t0) / 1000;
+    if (el >= total) { finishBreath(m.name, total); return; }
+    const left = total - el;
+    $('bTime').textContent = `${Math.floor(left / 60)}:${pad(Math.floor(left % 60))}`;
+    while (k < m.cues.length && m.cues[k][0] <= el) {
+      const txt = m.cues[k][1];
+      if (txt) { $('bText').textContent = id === 'stille' ? '🔔' : ''; $('bCue').textContent = txt; say(txt); }
+      if (id === 'stille' && k > 0 && m.cues[k][0] < total - 2) gong(480, 2.5);
+      k++;
+    }
+    if (Math.floor(el) % 6 === 0 && !up) { up = true; $('bCircle').style.transform = 'scale(.95)'; } else if (Math.floor(el) % 6 === 3 && up) { up = false; $('bCircle').style.transform = 'scale(.7)'; }
+  }, 250);
+}
+
+/* ---------------- Mehr: Verlauf, Einstellungen, Erinnerung ---------------- */
+function viewMore() {
+  const ses = store('sessions', []), log = store('log', []);
+  const totalMin = Math.round(ses.reduce((a, x) => a + (x.min || 0), 0));
+  const days = [];
+  for (let i = 27; i >= 0; i--) {
+    const d = new Date(Date.now() - i * 864e5), k = isoDay(d);
+    const m = ses.filter((x) => x.d === k).reduce((a, x) => a + x.min, 0);
+    days.push(`<i class="${log.includes(k) ? 'on' : ''}${i === 0 ? ' today' : ''}" title="${d.toLocaleDateString('de-DE')}${m ? ': ' + Math.round(m) + ' Min.' : ''}"></i>`);
+  }
+  const rem = store('remind', { morning: '07:00', evening: '', days: [0, 1, 2, 3, 4, 5, 6] });
+  return `<h1>Mehr</h1>
+    <section class="card"><h2>📈 Verlauf</h2>
+      <div class="stats"><div class="stat"><strong>${streak()}</strong><span>Tage in Folge</span></div><div class="stat"><strong>${log.length}</strong><span>Übungstage</span></div><div class="stat"><strong>${totalMin}</strong><span>Minuten (seit Version 1.3)</span></div></div>
+      <div class="cal">${days.join('')}</div>
+      <p class="muted small">Die letzten 4 Wochen – jedes Kästchen ist ein Tag.</p>
+      ${ses.length ? `<ul class="last">${ses.slice(-6).reverse().map((x) => `<li><span>${new Date(x.d + 'T12:00').toLocaleDateString('de-DE', { weekday: 'short', day: 'numeric', month: 'short' })} · ${esc(x.name || 'Yoga')}</span><b>${Math.max(1, Math.round(x.min))} Min.</b></li>`).join('')}</ul>` : ''}
+    </section>
+    <section class="card"><h2>🖼️ Darstellung der Haltungen</h2>
+      <div class="seg"><button data-display="foto" aria-pressed="${display === 'foto'}">📷 Fotos</button><button data-display="figur" aria-pressed="${display === 'figur'}">🧍‍♀️ Animierte Figur</button></div>
+      <p class="muted small">Die animierte Figur zeigt jede Haltung als Bewegung, ist überall gleich und funktioniert ohne Internet. Seitlich geöffnete Haltungen (z. B. Krieger II, Dreieck, Baum) sind dabei vereinfacht von der Seite gezeigt.</p></section>
+    <section class="card"><h2>⏰ Erinnerung</h2>
+      <p class="muted small">Lade Kalendereinträge herunter: Dein Kalender erinnert dich zuverlässig, auch wenn die App geschlossen ist.</p>
+      <div class="remind"><label>Morgens <input type="time" id="remMorning" value="${rem.morning}"></label><label>Abends (optional) <input type="time" id="remEvening" value="${rem.evening}"></label></div>
+      <div class="days">${['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'].map((d, i) => `<label class="day"><input type="checkbox" data-remday="${i}" ${rem.days.includes(i) ? 'checked' : ''}><span>${d}</span></label>`).join('')}</div>
+      <button class="btn btn-soft" data-action="ics">📅 Kalendereintrag herunterladen</button></section>
+    ${viewInfo(true)}`;
+}
+function downloadIcs() {
+  const rem = store('remind', { morning: '07:00', evening: '', days: [0, 1, 2, 3, 4, 5, 6] });
+  if (!rem.days.length) { toast('Bitte mindestens einen Tag wählen.'); return; }
+  const WDK = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
+  const d = new Date(Date.now() + 864e5), day = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}`;
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const url = location.href.split('#')[0];
+  const ev = (t, sum) => ['BEGIN:VEVENT', `UID:yoga-${t.replace(':', '')}-${Date.now()}@btv-app-store`, `DTSTAMP:${stamp}`, `DTSTART:${day}T${t.replace(':', '')}00`, 'DURATION:PT15M',
+    `RRULE:FREQ=WEEKLY;BYDAY=${rem.days.map((i) => WDK[i]).join(',')}`, `SUMMARY:${sum}`, `DESCRIPTION:${url}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${sum}`, 'TRIGGER:PT0S', 'END:VALARM', 'END:VEVENT'].join('\r\n');
+  const events = [rem.morning && ev(rem.morning, 'Yoga am Morgen 🧘'), rem.evening && ev(rem.evening, 'Abendroutine: Yoga & Atmen 🌙')].filter(Boolean);
+  const txt = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Yoga am Morgen//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', ...events, 'END:VCALENDAR'].join('\r\n') + '\r\n';
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([txt], { type: 'text/calendar;charset=utf-8' })); a.download = 'yoga-erinnerung.ics';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('Kalendereintrag geladen – Datei öffnen, um ihn zu übernehmen.');
+}
+
+function viewInfo(embedded = false) {
   const credited = poses.filter((p) => creditOf(p.id));
   return `
-    <h1>Info</h1>
+    ${embedded ? '' : '<h1>Info</h1>'}
     <section class="card">
       <h2>So funktioniert die App</h2>
       <ul class="benefits">
@@ -392,17 +615,37 @@ function route() {
   const [, page = '', arg] = location.hash.split('/');
   const html = {
     '': viewToday, workouts: viewWorkouts, workout: () => viewWorkout(arg),
-    haltungen: viewPoses, haltung: () => viewPose(arg), info: viewInfo
+    haltungen: viewPoses, haltung: () => viewPose(arg), info: viewInfo, atmen: viewBreath, mehr: viewMore
   }[page];
+  stopFigs();
   view.innerHTML = (html || viewNotFound)();
-  const tab = { '': 'heute', workout: 'workouts', haltung: 'haltungen' }[page] ?? page;
+  hydrateFigs(view);
+  const tab = { '': 'heute', workout: 'workouts', haltung: 'haltungen', info: 'mehr' }[page] ?? page;
   document.querySelectorAll('.tabbar a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
   window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
+view.addEventListener('change', (e) => {
+  const rem = store('remind', { morning: '07:00', evening: '', days: [0, 1, 2, 3, 4, 5, 6] });
+  if (e.target.id === 'remMorning') { rem.morning = e.target.value; persist('remind', rem); }
+  else if (e.target.id === 'remEvening') { rem.evening = e.target.value; persist('remind', rem); }
+  else if (e.target.dataset.remday !== undefined) { const i = +e.target.dataset.remday; rem.days = e.target.checked ? [...new Set([...rem.days, i])].sort() : rem.days.filter((d) => d !== i); persist('remind', rem); }
+});
+$('bClose').addEventListener('click', closeBreath);
 
 view.addEventListener('click', (e) => {
   if (e.target.id === 'otherPhoto') { nextPhoto(e.target.dataset.id); return; }
+  const x = e.target.closest('[data-display],[data-prog],[data-progstart],[data-action],[data-breath],[data-med]');
+  if (x) {
+    if (x.dataset.display) { display = x.dataset.display; persist('display', display); const y = scrollY; route(); scrollTo(0, y); toast(display === 'figur' ? 'Haltungen werden als animierte Figur gezeigt' : 'Haltungen werden als Foto gezeigt'); }
+    else if (x.dataset.prog) { persist('program', { id: x.dataset.prog, start: isoDay(), done: [] }); route(); toast('Programm gestartet – viel Freude!'); }
+    else if (x.dataset.progstart) { const st = programState(); if (st && st.next) startPlayer(`${st.pr.name}: ${st.next.name}`, st.next.steps, { program: true }); }
+    else if (x.dataset.action === 'progend') { if (confirm('Programm beenden?')) { persist('program', null); route(); } }
+    else if (x.dataset.action === 'ics') downloadIcs();
+    else if (x.dataset.breath) { const sel = document.querySelector(`[data-brmin="${x.dataset.breath}"]`); startBreath(x.dataset.breath, +(x.dataset.min || (sel && sel.value) || 3)); }
+    else if (x.dataset.med) startMed(x.dataset.med);
+    return;
+  }
   const t = e.target.closest('[data-practice],[data-workout],[data-filter]');
   if (!t) return;
   if (t.dataset.practice) {
@@ -440,7 +683,8 @@ function buildSequence(steps) {
   return seq;
 }
 
-function startPlayer(title, steps) {
+function startPlayer(title, steps, { program = false } = {}) {
+  P.program = program;
   try { audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)(); } catch { audioCtx = null; }
   P.title = title;
   P.seq = buildSequence(steps);
@@ -474,7 +718,9 @@ function enterPhase(phase) {
 function renderPlayer() {
   const item = P.seq[P.i];
   const p = item.p;
+  stopFigs();
   $('pPhoto').innerHTML = photo(p);
+  hydrateFigs($('pPhoto'));
   $('pName').textContent = p.name;
   $('pSide').textContent = item.side;
   const prev = P.seq[P.i - 1];
@@ -535,8 +781,9 @@ function pause() {
 
 function finish() {
   pause();
-  logPractice();
   const secs = P.seq.reduce((s, x) => s + x.secs, 0);
+  logPractice(secs / 60, P.title);
+  if (P.program) programDone();
   $('pDoneText').textContent = `Du hast ${P.seq.length === 1 ? 'die Haltung' : P.seq.length + ' Übungen'} geschafft – ${minutes(secs)} Min. Yoga. Serie: ${streak()} ${streak() === 1 ? 'Tag' : 'Tage'}.`;
   $('pDone').hidden = false;
   beep(523, 0.2); setTimeout(() => beep(784, 0.35), 220);
@@ -546,6 +793,7 @@ function finish() {
 
 function closePlayer() {
   pause();
+  stopFigs();
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   $('player').hidden = true;
   document.body.classList.remove('no-scroll');

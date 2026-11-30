@@ -67,6 +67,12 @@ Alle vier Apps nutzen denselben Figuren-Zeichner `figure.js` (jeweils als Kopie 
 - 28 Haltungen und 8 Workouts. Die Inhalte stehen in `apps/yoga/data.js`.
 - Geführter Player mit Timer, Signalton, optionaler Sprachansage und Wake Lock (der Bildschirm bleibt an).
 
+### Neu in Version 1.3 (Yoga)
+- Darstellung wählbar (Mehr → Darstellung oder Knopf bei den Haltungen): Foto oder animierte Figur (`figure.js` wie in den anderen Sport-Apps, Haltungen in `figposes.js`; seitlich geöffnete Haltungen vereinfacht in Seitenansicht). In Listen steht die Figur still, in Detail und Player bewegt sie sich.
+- Tab „Atmen“: sechs Atemübungen mit pulsierendem Kreis (Wach-, Bauch-, Box-, kohärentes, 4-7-8-, Wechselatmung; Dauer wählbar) und vier geführte Meditationen (Text und Sprachansage) plus Stille-Timer mit Gong.
+- Heute: ab 17 Uhr Abendroutine (Abend-Yoga + 4-7-8-Atmung), sonst Wach-Atmung; Programme (Yoga-Einstieg, Beweglich in 4 Wochen, Kraft & Gleichgewicht, je 3 Einheiten pro Woche).
+- Tab „Mehr“: Verlauf (Serie, Übungstage, Minuten, 4-Wochen-Kalender, letzte Einheiten), Darstellung, Erinnerung morgens/abends als Kalendertermin, Info und Bildnachweise.
+
 ### Fotos
 
 Die Fotos kommen von **Wikimedia Commons**, nur unter freien Lizenzen (CC0, gemeinfrei, CC BY, CC BY-SA).
