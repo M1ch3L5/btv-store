@@ -9,11 +9,11 @@ window.APPS = [
   {
     id: 'countdown',
     name: 'Countdown',
-    tagline: 'Zähl die Tage bis zu deinem Ziel',
+    tagline: 'Mehrere Countdowns mit Feiertagen, Ferien und Zwischenstopps',
     category: 'Produktivität',
     icon: 'apps/countdown/icons/icon.svg',
     url: 'apps/countdown/',
-    version: '1.0',
+    version: '2.0',
     size: '≈ 40 KB',
     offline: true,
     color: '#6d5dfc',
@@ -21,6 +21,9 @@ window.APPS = [
       'Gib ein Zieldatum ein, und der Countdown startet sofort. Er zeigt dir Tage, Stunden, Minuten und Sekunden an. ' +
       'Unterwegs kannst du Zwischenstopps setzen. Jeder wird auf dem Fortschrittsbalken markiert und mit Konfetti gefeiert, sobald du ihn erreichst.',
     features: [
+      'Mehrere Countdowns als Kacheln, jeder mit eigenem Hintergrundbild',
+      'Die nächsten Feiertage und Schulferien deines Bundeslands automatisch vorgeschlagen, weitere aus einer Liste',
+      'Teilen als Bild oder als Link zum Übernehmen',
       'Countdown startet automatisch beim Öffnen',
       'Zwischenstopps (Meilensteine) jederzeit hinzufügen',
       'Fortschrittsbalken mit Markierungen',

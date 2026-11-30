@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Countdown</title>
-  <meta name="description" content="Countdown bis zu deinem Ziel – mit Zwischenstopps.">
+  <meta name="description" content="Mehrere Countdowns mit Zwischenstopps, Feiertagen und Schulferien, Hintergrundbild und Teilen.">
   <meta name="theme-color" content="#6d5dfc">
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
@@ -18,16 +18,30 @@
 
   <header class="topbar">
     <div class="brand">
+      <button id="backBtn" class="btn-icon back" aria-label="Zur Übersicht" hidden>‹</button>
       <img src="icons/icon.svg" alt="" width="32" height="32">
       <span>Countdown</span>
     </div>
     <div class="topbar-actions">
       <button id="installBtn" class="btn btn-ghost" hidden>⬇ Installieren</button>
-      <button id="editBtn" class="btn btn-ghost" hidden>✎ Bearbeiten</button>
+      <button id="shareBtn" class="btn btn-ghost" hidden aria-label="Teilen">↗<span class="lbl"> Teilen</span></button>
+      <button id="editBtn" class="btn btn-ghost" hidden aria-label="Bearbeiten">✎<span class="lbl"> Bearbeiten</span></button>
     </div>
   </header>
 
   <main>
+    <!-- ============ Übersicht ============ -->
+    <section id="listView" class="view" hidden>
+      <div class="list-top"><h1>Meine Countdowns</h1><button id="newCdBtn" class="btn btn-primary">+ Neu</button></div>
+      <div id="cdTiles" class="tiles"></div>
+      <p id="noCd" class="muted" hidden>Noch kein Countdown. Leg los oder übernimm einen Vorschlag unten!</p>
+      <div id="suggest" class="card suggest"></div>
+      <details class="card settings"><summary>⚙️ Bundesland für Feiertage und Ferien</summary>
+        <label class="field"><span>Bundesland</span><select id="region"></select></label>
+        <p class="muted small">Feiertage und Schulferien kommen von der freien OpenHolidays-Datenbank. Feiertage rechnet die App auch ohne Internet selbst aus.</p>
+      </details>
+    </section>
+
     <!-- ============ Einrichtung ============ -->
     <section id="setupView" class="view" hidden>
       <div class="card setup-card">
@@ -49,6 +63,13 @@
               <span>Uhrzeit</span>
               <input id="fTime" type="time" value="00:00" required>
             </label>
+          </div>
+
+          <div class="field bg-field">
+            <span>Hintergrundbild (optional)</span>
+            <div class="bg-row"><div id="bgPreview" class="bg-preview"></div>
+              <label class="btn btn-soft">📷 Bild wählen<input id="fBg" type="file" accept="image/*" hidden></label>
+              <button type="button" id="bgRemove" class="btn btn-ghost" hidden>Entfernen</button></div>
           </div>
 
           <div class="milestone-editor">
@@ -92,7 +113,7 @@
           <div class="done-emoji">🎉</div>
           <h2>Geschafft!</h2>
           <p>Dein Ziel ist erreicht.</p>
-          <button id="newBtn" class="btn btn-primary">Neuen Countdown anlegen</button>
+          <button id="newBtn" class="btn btn-primary">Zur Übersicht</button>
         </div>
       </div>
 
@@ -147,6 +168,27 @@
         <button type="submit" class="btn btn-primary" value="ok">Hinzufügen</button>
       </div>
     </form>
+  </dialog>
+
+  <!-- ============ Dialog: Feiertage & Ferien ============ -->
+  <dialog id="holDialog">
+    <div class="dialog-body">
+      <div class="list-head"><h2>Feiertage & Ferien</h2><button class="btn-icon" id="holClose" aria-label="Schließen">✕</button></div>
+      <div id="holList" class="hol-list"></div>
+    </div>
+  </dialog>
+
+  <!-- ============ Dialog: Teilen ============ -->
+  <dialog id="shareDialog">
+    <div class="dialog-body">
+      <div class="list-head"><h2>Countdown teilen</h2><button class="btn-icon" id="shareClose" aria-label="Schließen">✕</button></div>
+      <canvas id="shareCanvas" width="1080" height="1080" class="share-canvas"></canvas>
+      <div class="form-actions">
+        <button class="btn btn-soft" id="shareImg">🖼️ Als Bild teilen</button>
+        <button class="btn btn-primary" id="shareLink">🔗 Link teilen</button>
+      </div>
+      <p class="muted small">Über den Link kann jemand den Countdown mit Zwischenstopps in die eigene App übernehmen.</p>
+    </div>
   </dialog>
 
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>

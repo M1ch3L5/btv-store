@@ -1,6 +1,6 @@
 // Service Worker: macht die Countdown-App offline-fähig.
 // Bei Änderungen an den Dateien die Versionsnummer erhöhen.
-const CACHE = 'countdown-v2';
+const CACHE = 'countdown-v3';
 const FILES = [
   './', '../../assets/pfau.js', '../../assets/pfau.svg', '../../assets/pfau-dunkel.svg',
   './index.html',

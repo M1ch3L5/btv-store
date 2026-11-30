@@ -55,6 +55,12 @@ Alle vier Apps nutzen denselben Figuren-Zeichner `figure.js` (jeweils als Kopie 
 - Fortschrittsbalken mit Markierungen, hervorgehobener nächster Zwischenstopp, Konfetti beim Erreichen.
 - Alle Daten liegen nur im `localStorage` des Geräts.
 
+### Neu in Version 2.0 (Countdown)
+- Mehrere Countdowns (`countdown.v2`, der alte Einzel-Countdown wird übernommen), Übersicht als Kacheln mit Restzeit und Fortschritt; Detailansicht wie bisher mit Zwischenstopps und Konfetti.
+- Hintergrundbild je Countdown (verkleinert, in IndexedDB).
+- Feiertage: werden für alle 16 Bundesländer selbst berechnet (Osterformel, auch offline); Schulferien kommen von der OpenHolidays-API (7 Tage zwischengespeichert). Automatisch vorgeschlagen werden nur der nächste Feiertag und die nächsten Ferien, alle weiteren (auch Heiligabend, Silvester, Valentinstag) aus einer Auswahlliste.
+- Teilen: als Bild (1080 × 1080, mit Hintergrundbild) über das Teilen-Menü oder als Link `?neu=…`, über den man den Countdown samt Zwischenstopps übernehmen kann.
+
 ## Yoga-App (`apps/yoga/`)
 
 - **Haltung des Tages** (wechselt um Mitternacht) und **Workout der Woche** (wechselt montags).
