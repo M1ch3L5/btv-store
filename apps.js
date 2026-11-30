@@ -65,7 +65,7 @@ window.APPS = [
     category: 'Planung',
     icon: 'apps/hochzeit/icons/icon.svg',
     url: 'apps/hochzeit/',
-    version: '1.0',
+    version: '1.2',
     size: '≈ 90 KB',
     offline: true,
     color: '#a8505f',
@@ -73,6 +73,10 @@ window.APPS = [
       'Plant eure Hochzeit Schritt für Schritt. Ihr wählt aus, was zu euch passt: Polterabend, standesamtliche, kirchliche oder freie Trauung und Feier, jeweils mit eigenem Datum. ' +
       'Daraus entsteht eine Checkliste mit über 80 Aufgaben, deren Fälligkeiten sich automatisch an euren Terminen ausrichten. Dazu kommen Gästeliste, Budget und Tagesabläufe.',
     features: [
+      'Sitzplan mit Tischen, automatischer Verteilung und Hinweisen',
+      'Online-Zusagen: jeder Gast antwortet über seinen eigenen Link (optionaler Dienst)',
+      'Dienstleister in der Nähe über OpenStreetMap finden und ins Budget übernehmen',
+      'Druckansichten und CSV-Export, Abgleich der Planung zwischen beiden Partnern',
       'Polterabend, Standesamt, Kirche, freie Trauung und Feier frei kombinierbar',
       'Checkliste mit automatischen Fälligkeiten, je nach Konfession angepasst',
       'Gästeliste mit Einladungen pro Termin, Zu- und Absagen und Essenswünschen',

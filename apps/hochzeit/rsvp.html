@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Hochzeitseinladung</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#a8505f">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <style>
+    :root { --bg: #fbf6f2; --card: #fff; --text: #3a2a2d; --muted: #7d6a6d; --brand: #a8505f; --border: #eadcd6; color-scheme: light dark; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #1b1416; --card: #261c1f; --text: #f5e9ec; --muted: #c2adb2; --brand: #e08a99; --border: #3d2d31; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: Georgia, "Times New Roman", serif; background: var(--bg); color: var(--text); line-height: 1.5; }
+    main { max-width: 560px; margin: 0 auto; padding: 28px 18px 40px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 22px 20px; margin: 0 0 16px; }
+    h1 { font-size: 1.9rem; text-align: center; margin: 6px 0; color: var(--brand); font-weight: 400; }
+    .center { text-align: center; }
+    .muted { color: var(--muted); }
+    .ev { display: flex; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .ev:last-child { border-bottom: 0; }
+    .ev > span { font-size: 1.5rem; }
+    label { display: block; margin: 12px 0 4px; font-family: system-ui, sans-serif; font-weight: 600; font-size: .92rem; }
+    select, input, textarea { width: 100%; font: inherit; font-family: system-ui, sans-serif; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--card); color: var(--text); }
+    .choice { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 6px; }
+    .choice button { font: inherit; font-family: system-ui, sans-serif; font-weight: 700; padding: 14px; border-radius: 14px; border: 2px solid var(--border); background: var(--card); color: var(--text); cursor: pointer; }
+    .choice button[aria-pressed="true"] { border-color: var(--brand); background: color-mix(in srgb, var(--brand) 14%, var(--card)); }
+    .send { width: 100%; margin-top: 18px; padding: 14px; border: 0; border-radius: 999px; background: var(--brand); color: #fff; font: 700 1rem system-ui, sans-serif; cursor: pointer; }
+    .send:disabled { opacity: .5; }
+    .err { color: #c92a2a; font-family: system-ui, sans-serif; font-size: .9rem; }
+    .ring { font-size: 2.6rem; text-align: center; }
+  </style>
+</head>
+<body>
+  <main id="app"><p class="center muted">Einladung wird geladen …</p></main>
+  <script>
+    'use strict';
+    const $ = (id) => document.getElementById(id);
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    let D = null;
+    try { D = JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(1).replace(/-/g, '+').replace(/_/g, '/'))))); } catch { D = null; }
+    const app = $('app');
+    const fmt = (iso) => { if (!iso) return 'Datum folgt'; const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); };
+    const KEY = 'rsvp.sent.' + (D && D.g);
+    if (!D || !D.u || !D.w || !D.g) {
+      app.innerHTML = '<section class="card center"><p>Dieser Einladungslink ist unvollständig. Bitte frag beim Brautpaar nach einem neuen Link.</p></section>';
+    } else {
+      let choice = '';
+      const sent = (() => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } })();
+      app.innerHTML = `
+        <div class="ring">💍</div>
+        <h1>${esc(D.c)}</h1>
+        <p class="center muted">heiraten – und wir würden uns sehr freuen, wenn du dabei bist!</p>
+        <section class="card">
+          <p>Liebe/r <b>${esc(D.n)}</b>,</p>
+          ${(D.e || []).map(([icon, name, date, time, place]) => `<div class="ev"><span>${esc(icon)}</span><div><b>${esc(name)}</b><br><span class="muted">${esc(fmt(date))}${time ? ', ' + esc(time) + ' Uhr' : ''}${place ? '<br>' + esc(place) : ''}</span></div></div>`).join('')}
+        </section>
+        <section class="card">
+          ${sent ? `<p class="center">Du hast bereits geantwortet (${sent.rsvp === 'ja' ? 'Zusage 🎉' : 'Absage'}). Du kannst deine Antwort hier ändern.</p>` : ''}
+          <label>Bist du dabei?</label>
+          <div class="choice"><button type="button" data-c="ja">🎉 Ja, ich komme</button><button type="button" data-c="nein">😢 Leider nicht</button></div>
+          <div id="more" hidden>
+            <label for="plus">Begleitpersonen</label>
+            <select id="plus">${Array.from({ length: Math.max(1, (D.p || 0) + 1) }, (_, i) => `<option value="${i}" ${i === (D.p || 0) ? 'selected' : ''}>${i === 0 ? 'keine' : i}</option>`).join('')}</select>
+            <label for="diet">Essen</label>
+            <select id="diet"><option>alles</option><option>vegetarisch</option><option>vegan</option><option>Kindermenü</option><option>Allergie/Unverträglichkeit</option></select>
+          </div>
+          <label for="msg">Nachricht an das Brautpaar (optional)</label>
+          <textarea id="msg" rows="3" maxlength="300" placeholder="z. B. Allergien, Liedwunsch, liebe Grüße …"></textarea>
+          <p id="err" class="err"></p>
+          <button class="send" id="send" disabled>Antwort senden</button>
+        </section>
+        <p class="center muted" style="font-size:.8rem">Deine Antwort geht nur an das Brautpaar.</p>`;
+      app.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', () => {
+        choice = b.dataset.c;
+        app.querySelectorAll('[data-c]').forEach((x) => x.setAttribute('aria-pressed', x === b));
+        $('more').hidden = choice !== 'ja';
+        $('send').disabled = false;
+      }));
+      $('send').addEventListener('click', async () => {
+        $('send').disabled = true; $('err').textContent = '';
+        const a = { rsvp: choice, plus: choice === 'ja' ? +$('plus').value : 0, diet: choice === 'ja' ? $('diet').value : '', msg: $('msg').value.trim().slice(0, 300) };
+        try {
+          const res = await fetch(`${D.u}/answer`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ w: D.w, g: D.g, a }) });
+          if (!res.ok) throw new Error();
+          try { localStorage.setItem(KEY, JSON.stringify(a)); } catch { /* egal */ }
+          app.innerHTML = `<div class="ring">${choice === 'ja' ? '🥂' : '💌'}</div><h1>Danke, ${esc(D.n)}!</h1><section class="card center"><p>${choice === 'ja' ? 'Wir freuen uns riesig auf dich!' : 'Schade, dass du nicht kommen kannst – danke für deine Antwort.'}</p><p class="muted">${esc(D.c)}</p></section>`;
+        } catch {
+          $('err').textContent = 'Das Senden hat nicht geklappt. Bitte versuch es später noch einmal oder antworte dem Brautpaar direkt.';
+          $('send').disabled = false;
+        }
+      });
+    }
+  </script>
+</body>
+</html>

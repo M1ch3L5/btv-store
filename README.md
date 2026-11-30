@@ -102,6 +102,12 @@ Danach `--only <id> --force` ausführen und in `sw.js` die Cache-Version erhöhe
 - Gästeliste mit Einladungen pro Termin, Budget mit Dienstleistern und ein Tagesablauf für jeden Termin.
 - Die Daten bleiben lokal. Über Einstellungen → Export/Import lassen sie sich zwischen beiden Partnern austauschen.
 
+### Neu in Version 1.2 (Hochzeitsplaner)
+- Sitzplan (`#/sitzplan`): runde oder eckige Tische mit Platzzahl, Gäste per Antippen zuordnen (Begleitung sitzt mit), Warnung bei Überbelegung, Hinweise zu Kindermenü und Essenswünschen, automatische Verteilung nach Seite und Gruppe.
+- Online-Zusagen: persönlicher Link je Gast zu `rsvp.html` (Einladung mit Terminen, Zu-/Absage, Begleitung, Essen, Nachricht). Gespeichert wird über den Cloudflare-Worker in `rsvp-dienst/` (Anleitung dort); Abruf nur mit geheimem Schlüssel der App.
+- Dienstleister in der Nähe (`#/dienstleister`): Fotograf, Florist, Konditorei, Braut-/Festmode, Friseur, Juwelier, Location, Druckerei über Overpass/OpenStreetMap; Übernahme als Budgetposten mit Kontakt.
+- Druckansichten (Gästeliste, Ablaufplan, Budget, Sitzplan, Aufgaben) und CSV-Export für Excel; Planung per Teilen-Menü senden und „Datei abgleichen“ (Zusammenführen nach Änderungszeit) statt nur ersetzen.
+
 ## Relax (`apps/relax/`)
 
 - 11 Klänge werden live im Browser erzeugt (`synth.js`, Web Audio API): Regen, Gewitter, Meer, Wind, Bach, Lagerfeuer, Vögel, Grillen, Klangschale, Klangteppich und braunes Rauschen. Dafür braucht es keine Audiodateien und keine Lizenzen.

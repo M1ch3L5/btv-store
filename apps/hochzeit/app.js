@@ -445,6 +445,7 @@ function viewGuests() {
   const rsvpLabel = { offen: 'offen', ja: 'zugesagt', nein: 'abgesagt' };
   return `
     <div class="page-head"><h1>Gäste</h1><button class="btn btn-primary btn-sm" data-action="new-guest">+ Gast</button></div>
+    <div class="actions wrap"><a class="btn btn-soft btn-sm" href="#/sitzplan">🪑 Sitzplan</a>${rsvpReady() ? '<button class="btn btn-soft btn-sm" data-action="rsvp-fetch">📥 Online-Antworten abrufen</button>' : '<a class="btn btn-soft btn-sm" href="#/einstellungen">🔗 Online-Zusagen einrichten</a>'}<a class="btn btn-soft btn-sm" href="#/druck/gaeste">🖨️ Gästeliste</a><button class="btn btn-soft btn-sm" data-action="csv-gaeste">📄 CSV</button></div>
     <div class="stats4">
       <div><strong>${s.invited}</strong><span>eingeladen</span></div>
       <div class="ok"><strong>${s.yes}</strong><span>zugesagt</span></div>
@@ -467,7 +468,8 @@ function viewGuests() {
           <span class="guest-name">${esc(g.name)}${g.plus ? ` <span class="plus">+${g.plus}</span>` : ''}</span>
           <span class="muted small">${esc(g.group || '')}${g.side ? ' · ' + esc(whoLabel(g.side)) : ''} · ${(g.events || []).filter(isOn).map((k) => EV[k].icon).join(' ') || 'keine Einladung'}</span>
         </button>
-        <button class="rsvp rsvp-${g.rsvp || 'offen'}" data-action="cycle-rsvp" data-id="${g.id}" title="Antippen zum Ändern">${rsvpLabel[g.rsvp || 'offen']}</button>
+        ${rsvpReady() ? `<button class="icon-btn small-ic" data-action="rsvp-link" data-id="${g.id}" title="Einladungslink teilen" aria-label="Einladungslink für ${esc(g.name)} teilen">🔗</button>` : ''}
+        <button class="rsvp rsvp-${g.rsvp || 'offen'}" data-action="cycle-rsvp" data-id="${g.id}" title="Antippen zum Ändern">${rsvpLabel[g.rsvp || 'offen']}${g.online ? ' 🌐' : ''}</button>
       </li>`).join('')}</ul>`
       : `<p class="empty">${state.guests.length ? 'Keine Treffer.' : 'Noch keine Gäste. Fangt mit der Familie an!'}</p>`}`;
 }
@@ -481,6 +483,7 @@ function viewBudget() {
   const pctExp = b.total ? Math.min(100, b.expected / b.total * 100) : 0;
   return `
     <div class="page-head"><h1>Budget</h1><button class="btn btn-primary btn-sm" data-action="new-item">+ Posten</button></div>
+    <div class="actions wrap"><a class="btn btn-soft btn-sm" href="#/dienstleister">🔎 Dienstleister in der Nähe</a><a class="btn btn-soft btn-sm" href="#/druck/budget">🖨️ Drucken</a><button class="btn btn-soft btn-sm" data-action="csv-budget">📄 CSV</button></div>
     <section class="card">
       <label class="field"><span>Gesamtbudget</span>
         <input id="budgetTotal" inputmode="decimal" value="${b.total || ''}" placeholder="z. B. 15000"></label>
@@ -518,12 +521,29 @@ function viewSettings() {
       </div>
     </section>
     <section class="card">
-      <h2>Daten teilen & sichern</h2>
-      <p class="muted small">Eure Planung liegt nur auf diesem Gerät. Exportiert sie als Datei, um sie zu sichern oder auf dem Handy eures Partners zu importieren. Beim Import wird der Stand auf dem Gerät ersetzt.</p>
-      <div class="actions">
-        <button class="btn btn-primary" data-action="export">⬇ Exportieren</button>
-        <button class="btn btn-soft" data-action="import">⬆ Importieren</button>
+      <h2>Gemeinsam planen & sichern</h2>
+      <p class="muted small">Eure Planung liegt nur auf diesem Gerät. Schickt sie euch gegenseitig als Datei: Beim <b>Abgleichen</b> werden Gäste, Aufgaben und Budgetposten beider Geräte zusammengeführt – bei Änderungen am selben Eintrag gewinnt die neuere. <b>Ersetzen</b> übernimmt den Stand der Datei komplett.</p>
+      <div class="actions wrap">
+        <button class="btn btn-primary" data-action="export">📤 Planung senden / sichern</button>
+        <button class="btn btn-soft" data-action="import-merge">🔄 Datei abgleichen</button>
+        <button class="btn btn-ghost" data-action="import">⬆ Datei ersetzen</button>
       </div>
+    </section>
+    <section class="card">
+      <h2>🔗 Online-Zusagen per Link</h2>
+      <p class="muted small">Jeder Gast bekommt einen eigenen Link zu einer kleinen Einladungsseite und kann dort zu- oder absagen, Essenswünsche und Begleitung angeben. Die Antworten holt ihr mit einem Tipp in die Gästeliste. Dafür braucht es einen kleinen kostenlosen Online-Dienst (Cloudflare Worker) – die Anleitung liegt im Ordner <code>apps/hochzeit/rsvp-dienst</code>.</p>
+      <label class="field"><span>Adresse des Dienstes</span><input id="rsvpUrl" value="${esc(state.rsvp?.url || '')}" placeholder="https://hochzeit-rsvp.dein-name.workers.dev"></label>
+      ${state.rsvp?.url ? `<div class="actions wrap"><button class="btn btn-soft" data-action="rsvp-register">✓ Verbindung prüfen</button><button class="btn btn-soft" data-action="rsvp-fetch">📥 Antworten abrufen</button></div>
+        <p class="muted small">${state.rsvp.registered ? '✅ Verbunden. Einladungslinks teilt ihr in der Gästeliste über 🔗.' : 'Noch nicht verbunden – tippt auf „Verbindung prüfen“.'}${state.rsvp.last ? ` Zuletzt abgerufen: ${new Date(state.rsvp.last).toLocaleString('de-DE')}.` : ''}</p>` : ''}
+    </section>
+    <section class="card">
+      <h2>🖨️ Export & Druck</h2>
+      <div class="actions wrap">
+        <a class="btn btn-soft btn-sm" href="#/druck/gaeste">Gästeliste</a><a class="btn btn-soft btn-sm" href="#/druck/ablauf">Ablaufplan</a>
+        <a class="btn btn-soft btn-sm" href="#/druck/budget">Budget</a><a class="btn btn-soft btn-sm" href="#/druck/sitzplan">Sitzplan</a><a class="btn btn-soft btn-sm" href="#/druck/aufgaben">Aufgaben</a>
+      </div>
+      <p class="muted small">Druckansicht öffnen und „Drucken“ wählen – dort lässt sich auch als PDF speichern. Tabellen für Excel:</p>
+      <div class="actions wrap"><button class="btn btn-ghost btn-sm" data-action="csv-gaeste">📄 Gäste (CSV)</button><button class="btn btn-ghost btn-sm" data-action="csv-budget">📄 Budget (CSV)</button><button class="btn btn-ghost btn-sm" data-action="csv-aufgaben">📄 Aufgaben (CSV)</button></div>
     </section>
     <section class="card">
       <h2>Neu beginnen</h2>
@@ -552,14 +572,16 @@ function route() {
   const [, page = '', arg] = location.hash.split('/');
   const pages = {
     '': viewOverview, termine: viewEvents, termin: () => viewEvent(arg), aufgaben: () => viewTasks(arg),
-    gaeste: viewGuests, budget: viewBudget, einstellungen: viewSettings
+    gaeste: viewGuests, budget: viewBudget, einstellungen: viewSettings,
+    sitzplan: viewSeating, dienstleister: viewVendors, druck: () => viewPrint(arg)
   };
   const y = window.scrollY;
   const same = route.last === location.hash;
   view.innerHTML = (pages[page] || viewNotFound)();
   route.last = location.hash;
   window.scrollTo(0, same ? y : 0);
-  const tab = { termin: 'termine' }[page] ?? page;
+  const tab = { termin: 'termine', sitzplan: 'gaeste', dienstleister: 'budget' }[page] ?? page;
+  if (page === 'dienstleister') bindVendors();
   nav.querySelectorAll('a').forEach((a) => a.classList.toggle('active', a.dataset.tab === tab));
 }
 window.addEventListener('hashchange', route);
@@ -574,7 +596,7 @@ view.addEventListener('click', (e) => {
   const id = el.dataset.id;
   if (a === 'toggle-task') {
     const t = state.tasks.find((x) => x.id === id);
-    t.done = el.checked; save();
+    t.done = el.checked; t.u = Date.now(); save();
     if (t.done) toast('Erledigt ✓');
     setTimeout(route, 250);
   } else if (a === 'edit-task') taskDialog(state.tasks.find((x) => x.id === id));
@@ -584,7 +606,7 @@ view.addEventListener('click', (e) => {
   else if (a === 'edit-guest') guestDialog(state.guests.find((x) => x.id === id));
   else if (a === 'cycle-rsvp') {
     const g = state.guests.find((x) => x.id === id);
-    g.rsvp = { offen: 'ja', ja: 'nein', nein: 'offen' }[g.rsvp || 'offen']; save(); route();
+    g.rsvp = { offen: 'ja', ja: 'nein', nein: 'offen' }[g.rsvp || 'offen']; g.u = Date.now(); save(); route();
   } else if (a === 'guest-filter') { guestFilter = el.dataset.f; route(); }
   else if (a === 'new-item') itemDialog(null);
   else if (a === 'edit-item') itemDialog(state.budget.items.find((x) => x.id === id));
@@ -592,7 +614,25 @@ view.addEventListener('click', (e) => {
     const ev = state.events[el.dataset.ev];
     ev.schedule = ev.schedule.filter((s) => s.id !== id); save(); route();
   } else if (a === 'export') exportData();
-  else if (a === 'import') $('importFile').click();
+  else if (a === 'import') { importMode = 'replace'; $('importFile').click(); }
+  else if (a === 'import-merge') { importMode = 'merge'; $('importFile').click(); }
+  else if (a === 'csv-gaeste') csvGuests();
+  else if (a === 'csv-budget') csvBudget();
+  else if (a === 'csv-aufgaben') csvTasks();
+  else if (a === 'print') window.print();
+  else if (a === 'add-table') tableDialog(null);
+  else if (a === 'edit-table') tableDialog(state.tables.find((x) => x.id === id));
+  else if (a === 'seat-guest') seatDialog(state.guests.find((x) => x.id === id));
+  else if (a === 'unseat') { const g = state.guests.find((x) => x.id === id); g.table = ''; g.u = Date.now(); save(); route(); }
+  else if (a === 'auto-seat') autoSeat();
+  else if (a === 'seat-filter') { seatAll = !seatAll; route(); }
+  else if (a === 'rsvp-register') rsvpRegister();
+  else if (a === 'rsvp-fetch') rsvpFetch();
+  else if (a === 'rsvp-link') rsvpShare(state.guests.find((x) => x.id === id));
+  else if (a === 'vendor-search') vendorSearch();
+  else if (a === 'vendor-locate') vendorLocate();
+  else if (a === 'vendor-take') vendorTake(+el.dataset.i);
+  else if (a === 'vendor-cat') { vendorCat = el.dataset.c; route(); }
   else if (a === 'reset') {
     if (!confirm('Wirklich die gesamte Planung löschen? Das kann nicht rückgängig gemacht werden.')) return;
     state = null;
@@ -618,6 +658,8 @@ view.addEventListener('change', (e) => {
   } else if (el.id === 'budgetTotal') {
     if (isNegative(el.value)) { toast('Das Gesamtbudget darf nicht negativ sein.'); el.value = state.budget.total || ''; return; }
     state.budget.total = money(el.value); save(); route();
+  } else if (el.id === 'rsvpUrl') {
+    state.rsvp = { ...(state.rsvp || {}), url: el.value.trim().replace(/\/+$/, ''), registered: false }; save(); route();
   } else if (el.id === 'nameA' || el.id === 'nameB') {
     state.names[el.id === 'nameA' ? 'a' : 'b'] = el.value.trim(); save(); toast('Gespeichert');
   }
@@ -732,7 +774,7 @@ function guestDialog(g) {
       const target = g || { id: uid() };
       Object.assign(target, {
         name, plus: Math.max(0, parseInt(f.get('plus'), 10) || 0), group: f.get('group'), side: f.get('side'),
-        events: f.getAll('ev'), rsvp: f.get('rsvp'), diet: f.get('diet'), note: f.get('note').trim()
+        events: f.getAll('ev'), rsvp: f.get('rsvp'), diet: f.get('diet'), note: f.get('note').trim(), u: Date.now()
       });
       if (isNew) state.guests.push(target);
       if (isNew) setTimeout(() => toast(`${name} hinzugefügt`), 50);
@@ -764,7 +806,7 @@ function itemDialog(i) {
       if (isNegative(f.get('planned')) || isNegative(f.get('actual'))) return 'Beträge dürfen nicht negativ sein.';
       const target = i || { id: uid() };
       Object.assign(target, { name, cat: f.get('cat'), planned: money(f.get('planned')), actual: money(f.get('actual')), paid: !!f.get('paid'),
-        vendor: f.get('vendor').trim(), contact: f.get('contact').trim(), note: f.get('note').trim() });
+        vendor: f.get('vendor').trim(), contact: f.get('contact').trim(), note: f.get('note').trim(), u: Date.now() });
       if (isNew) state.budget.items.push(target);
     },
     onDelete: isNew ? null : () => { state.budget.items = state.budget.items.filter((x) => x.id !== i.id); }
@@ -774,13 +816,23 @@ function itemDialog(i) {
 /* ---------------- Export / Import ---------------- */
 function exportData() {
   const blob = new Blob([JSON.stringify({ app: 'hochzeitsplaner', exported: new Date().toISOString(), data: state }, null, 2)], { type: 'application/json' });
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `hochzeitsplanung-${todayIso()}.json`;
-  document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  const name = `hochzeitsplanung-${todayIso()}.json`;
+  const file = new File([blob], name, { type: 'application/json' });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    navigator.share({ files: [file], title: 'Hochzeitsplanung', text: `Unsere Hochzeitsplanung (${coupleName()}) – in der App unter Einstellungen „Datei abgleichen“ öffnen.` })
+      .then(() => toast('Geteilt ✓')).catch((e) => { if (e.name !== 'AbortError') downloadBlob(blob, name); });
+    return;
+  }
+  downloadBlob(blob, name);
   toast('Datei wurde gespeichert');
 }
+function downloadBlob(blob, name) {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+let importMode = 'replace';
 $('importFile').addEventListener('change', async (e) => {
   const file = e.target.files[0];
   e.target.value = '';
@@ -789,6 +841,12 @@ $('importFile').addEventListener('change', async (e) => {
     const json = JSON.parse(await file.text());
     const data = json.app === 'hochzeitsplaner' ? json.data : null;
     if (!data || !data.events || !Array.isArray(data.tasks)) throw new Error('format');
+    if (state && importMode === 'merge') {
+      const r = mergeState(data);
+      ensureTemplates(); save(); route();
+      toast(`Abgeglichen: ${r.added} neu, ${r.updated} aktualisiert ✓`, 4000);
+      return;
+    }
     if (state && !confirm('Die aktuelle Planung auf diesem Gerät wird ersetzt. Fortfahren?')) return;
     state = data;
     ensureTemplates();
@@ -798,6 +856,294 @@ $('importFile').addEventListener('change', async (e) => {
     toast('Die Datei konnte nicht gelesen werden.');
   }
 });
+
+/* =========================================================
+   Abgleich zwischen beiden Partnern
+   ========================================================= */
+function mergeState(other) {
+  let added = 0, updated = 0;
+  const mergeList = (mine, theirs) => {
+    const byId = new Map(mine.map((x) => [x.id, x]));
+    for (const t of theirs || []) {
+      const m = byId.get(t.id);
+      if (!m) { mine.push(t); added++; }
+      else if ((t.u || 0) > (m.u || 0)) { Object.assign(m, t); updated++; }
+    }
+  };
+  mergeList(state.guests, other.guests);
+  mergeList(state.tasks, other.tasks);
+  state.budget.items = state.budget.items || [];
+  mergeList(state.budget.items, other.budget && other.budget.items);
+  state.tables = state.tables || [];
+  mergeList(state.tables, other.tables);
+  for (const k of EV_KEYS) {   // Termine: leere Felder ergänzen, Ablaufpunkte zusammenführen
+    const a = state.events[k], b = other.events && other.events[k];
+    if (!a || !b) continue;
+    for (const f of ['date', 'time', 'place', 'address', 'notes']) if (!a[f] && b[f]) { a[f] = b[f]; updated++; }
+    if (b.on && !a.on) a.on = true;
+    a.schedule = a.schedule || [];
+    mergeList(a.schedule, b.schedule);
+  }
+  if (!state.budget.total && other.budget && other.budget.total) state.budget.total = other.budget.total;
+  if (!state.rsvp?.url && other.rsvp?.url) state.rsvp = other.rsvp;
+  return { added, updated };
+}
+
+/* =========================================================
+   Sitzplan
+   ========================================================= */
+let seatAll = false;
+const seatGuests = () => state.guests.filter((g) => seatAll ? g.rsvp !== 'nein' : g.rsvp === 'ja');
+const tablePersons = (t) => state.guests.filter((g) => g.table === t.id && g.rsvp !== 'nein').reduce((a, g) => a + guestPersons(g), 0);
+function tableSvg(t) {
+  const guests = state.guests.filter((g) => g.table === t.id && g.rsvp !== 'nein');
+  const persons = tablePersons(t), n = Math.max(t.seats, 1);
+  const seats = Array.from({ length: n }, (_, i) => {
+    const a = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const [x, y] = t.shape === 'eckig' ? (() => { const per = Math.ceil(n / 2), col = i % per, top = i < per; return [20 + (col + 0.5) * (120 / per), top ? 22 : 98]; })() : [80 + Math.cos(a) * 46, 60 + Math.sin(a) * 46];
+    return `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="8" class="${i < persons ? 'taken' : 'free'}"/>`;
+  }).join('');
+  const over = persons > t.seats;
+  const kids = guests.filter((g) => g.diet === 'Kindermenü').length, allerg = guests.filter((g) => /Allergie|vegan|vegetarisch/.test(g.diet || '')).length;
+  return `<svg viewBox="0 0 160 120" class="table-svg ${over ? 'over' : ''}" aria-hidden="true">
+    ${t.shape === 'eckig' ? '<rect x="20" y="36" width="120" height="48" rx="8" class="tbl"/>' : '<circle cx="80" cy="60" r="32" class="tbl"/>'}
+    ${seats}<text x="80" y="64" text-anchor="middle">${persons}/${t.seats}</text></svg>
+    ${over ? `<p class="small warn">⚠️ ${persons - t.seats} Person(en) zu viel</p>` : ''}${kids ? `<p class="small muted">🧒 ${kids} Kindermenü</p>` : ''}${allerg ? `<p class="small muted">🥗 ${allerg} besondere Essenswünsche</p>` : ''}`;
+}
+function viewSeating() {
+  state.tables = state.tables || [];
+  const list = seatGuests();
+  const free = list.filter((g) => !g.table || !state.tables.some((t) => t.id === g.table));
+  const freeP = free.reduce((a, g) => a + guestPersons(g), 0);
+  const seatsTotal = state.tables.reduce((a, t) => a + t.seats, 0);
+  const needP = list.reduce((a, g) => a + guestPersons(g), 0);
+  return `<a class="back" href="#/gaeste">‹ Gäste</a>
+    <div class="page-head"><h1>Sitzplan</h1><button class="btn btn-primary btn-sm" data-action="add-table">+ Tisch</button></div>
+    <p class="muted small">${needP} Personen ${seatAll ? '(zugesagt und offen)' : '(zugesagt)'} · ${seatsTotal} Plätze an ${state.tables.length} Tischen${needP > seatsTotal ? ` · <b>es fehlen ${needP - seatsTotal} Plätze</b>` : ''}</p>
+    <div class="actions wrap"><button class="btn btn-soft btn-sm" data-action="auto-seat">✨ Automatisch verteilen</button><button class="btn btn-ghost btn-sm" data-action="seat-filter">${seatAll ? 'Nur Zusagen zeigen' : 'Auch offene Antworten einplanen'}</button><a class="btn btn-ghost btn-sm" href="#/druck/sitzplan">🖨️ Drucken</a></div>
+    ${free.length ? `<section class="card"><h2>Noch ohne Platz <span class="muted small">(${freeP} Personen)</span></h2>
+      <div class="chips">${free.map((g) => `<button class="chip-btn" data-action="seat-guest" data-id="${g.id}">${esc(g.name)}${g.plus ? ` +${g.plus}` : ''}${g.diet === 'Kindermenü' ? ' 🧒' : ''}</button>`).join('')}</div>
+      <p class="muted small">Antippen, um einen Tisch zu wählen. Begleitpersonen sitzen automatisch mit am Tisch.</p></section>` : list.length ? '<p class="small">✅ Alle Gäste haben einen Platz.</p>' : '<p class="muted small">Sobald Gäste zusagen, könnt ihr sie hier an Tische setzen.</p>'}
+    <div class="tables">${state.tables.map((t) => `<section class="card table-card">
+      <div class="page-head"><h2>${esc(t.name)}</h2><button class="icon-btn" data-action="edit-table" data-id="${t.id}" aria-label="Tisch bearbeiten">✎</button></div>
+      ${tableSvg(t)}
+      <div class="chips">${state.guests.filter((g) => g.table === t.id && g.rsvp !== 'nein').map((g) => `<span class="chip">${esc(g.name)}${g.plus ? ` +${g.plus}` : ''}<button class="x" data-action="unseat" data-id="${g.id}" aria-label="${esc(g.name)} vom Tisch nehmen">✕</button></span>`).join('') || '<span class="muted small">noch leer</span>'}</div>
+    </section>`).join('')}</div>
+    <p class="muted small">Tipps: Paare und Familien zusammensetzen, Kinder in die Nähe der Eltern, ältere Gäste nicht direkt neben die Musik. Das Brautpaar sitzt oft an einem eigenen Tisch mit Trauzeugen.</p>`;
+}
+function tableDialog(t) {
+  const isNew = !t;
+  openDialog({
+    title: isNew ? 'Tisch hinzufügen' : 'Tisch bearbeiten',
+    body: `<label class="field"><span>Name</span><input name="name" maxlength="40" value="${esc(t?.name || `Tisch ${(state.tables || []).length + 1}`)}"></label>
+      <div class="field-row"><label class="field"><span>Plätze</span><input type="number" name="seats" min="2" max="40" value="${t?.seats || 8}"></label>
+      <label class="field"><span>Form</span><select name="shape"><option value="rund" ${t?.shape !== 'eckig' ? 'selected' : ''}>rund</option><option value="eckig" ${t?.shape === 'eckig' ? 'selected' : ''}>eckig</option></select></label></div>`,
+    onSave: (f) => {
+      const target = t || { id: uid() };
+      Object.assign(target, { name: f.get('name').trim() || 'Tisch', seats: Math.min(40, Math.max(2, parseInt(f.get('seats'), 10) || 8)), shape: f.get('shape'), u: Date.now() });
+      if (isNew) state.tables.push(target);
+    },
+    onDelete: isNew ? null : () => { state.tables = state.tables.filter((x) => x.id !== t.id); state.guests.forEach((g) => { if (g.table === t.id) g.table = ''; }); }
+  });
+}
+function seatDialog(g) {
+  if (!state.tables.length) { toast('Legt zuerst einen Tisch an.'); return; }
+  openDialog({
+    title: `Platz für ${g.name}${g.plus ? ` (+${g.plus})` : ''}`,
+    body: `<div class="seat-pick">${state.tables.map((t) => { const freeS = t.seats - tablePersons(t); return `<label class="inline"><input type="radio" name="table" value="${t.id}" ${freeS < guestPersons(g) ? '' : ''}> ${esc(t.name)} <span class="muted small">(${Math.max(0, freeS)} frei${freeS < guestPersons(g) ? ', zu wenig Platz' : ''})</span></label>`; }).join('')}</div>`,
+    onSave: (f) => { const tid = f.get('table'); if (!tid) return 'Bitte einen Tisch wählen.'; g.table = tid; g.u = Date.now(); }
+  });
+}
+function autoSeat() {
+  const list = seatGuests().filter((g) => !g.table || !state.tables.some((t) => t.id === g.table));
+  if (!list.length) { toast('Alle Gäste haben schon einen Platz.'); return; }
+  list.sort((a, b) => (a.side || '').localeCompare(b.side || '') || (a.group || '').localeCompare(b.group || '') || guestPersons(b) - guestPersons(a));
+  let created = 0;
+  for (const g of list) {
+    let t = state.tables.find((x) => x.seats - tablePersons(x) >= guestPersons(g) && state.guests.some((o) => o.table === x.id && o.group === g.group && o.side === g.side))
+      || state.tables.find((x) => x.seats - tablePersons(x) >= guestPersons(g));
+    if (!t) { t = { id: uid(), name: `Tisch ${state.tables.length + 1}`, seats: Math.max(8, guestPersons(g)), shape: 'rund', u: Date.now() }; state.tables.push(t); created++; }
+    g.table = t.id; g.u = Date.now();
+  }
+  save(); route();
+  toast(`${list.length} Gäste verteilt${created ? `, ${created} Tisch(e) neu angelegt` : ''}. Ihr könnt alles anpassen.`, 4000);
+}
+
+/* =========================================================
+   Druck & CSV
+   ========================================================= */
+function csvDownload(rows, name) {
+  const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const txt = '﻿' + rows.map((r) => r.map(q).join(';')).join('\r\n');
+  downloadBlob(new Blob([txt], { type: 'text/csv;charset=utf-8' }), name);
+  toast('Tabelle gespeichert – öffnet sich in Excel, Numbers oder LibreOffice.');
+}
+const rsvpText = { offen: 'offen', ja: 'zugesagt', nein: 'abgesagt' };
+const tableName = (g) => (state.tables || []).find((t) => t.id === g.table)?.name || '';
+function csvGuests() {
+  csvDownload([['Name', 'Begleitung', 'Personen', 'Gruppe', 'Gast von', 'Eingeladen zu', 'Antwort', 'Essen', 'Tisch', 'Notiz'],
+    ...state.guests.map((g) => [g.name, g.plus || 0, guestPersons(g), g.group || '', g.side ? whoLabel(g.side) : '', (g.events || []).filter(isOn).map((k) => EV[k].name).join(', '), rsvpText[g.rsvp || 'offen'], g.diet || '', tableName(g), g.note || ''])], `gaesteliste-${todayIso()}.csv`);
+}
+function csvBudget() {
+  csvDownload([['Kategorie', 'Posten', 'Geplant (€)', 'Tatsächlich (€)', 'Bezahlt', 'Dienstleister', 'Kontakt', 'Notiz'],
+    ...state.budget.items.map((i) => [i.cat, i.name, String(i.planned || 0).replace('.', ','), String(i.actual || 0).replace('.', ','), i.paid ? 'ja' : 'nein', i.vendor || '', i.contact || '', i.note || ''])], `budget-${todayIso()}.csv`);
+}
+function csvTasks() {
+  csvDownload([['Aufgabe', 'Termin', 'Fällig', 'Zuständig', 'Erledigt', 'Notiz'],
+    ...visibleTasks().map((t) => [t.title, evName(t.ev || 'main'), dueOf(t) ? fmtShort(dueOf(t)) : '', whoLabel(t.who), t.done ? 'ja' : 'nein', t.note || ''])], `aufgaben-${todayIso()}.csv`);
+}
+function viewPrint(what) {
+  const head = (t) => `<div class="print-bar noprint"><a class="back" href="javascript:history.back()">‹ Zurück</a><button class="btn btn-primary btn-sm" data-action="print">🖨️ Drucken / PDF</button></div>
+    <div class="print-page"><h1>${esc(t)}</h1><p class="muted small">${esc(coupleName())}${mainDate() ? ' · ' + fmtLong(mainDate()) : ''} · Stand ${fmtShort(todayIso())}</p>`;
+  if (what === 'gaeste') {
+    const list = [...state.guests].sort((a, b) => a.name.localeCompare(b.name, 'de'));
+    const s = guestStats();
+    return head('Gästeliste') + `<p class="small">${s.invited} Personen eingeladen · ${s.yes} zugesagt · ${s.no} abgesagt · ${s.open} offen</p>
+      <table class="print-table"><tr><th>Name</th><th>Pers.</th><th>Gruppe</th><th>Antwort</th><th>Essen</th><th>Tisch</th></tr>
+      ${list.map((g) => `<tr><td>${esc(g.name)}</td><td>${guestPersons(g)}</td><td>${esc(g.group || '')}</td><td>${rsvpText[g.rsvp || 'offen']}</td><td>${esc(g.diet === 'alles' ? '' : g.diet || '')}</td><td>${esc(tableName(g))}</td></tr>`).join('')}</table></div>`;
+  }
+  if (what === 'budget') {
+    const b = budgetStats();
+    return head('Budget') + `<p class="small">Geplant ${euro(b.planned)} · erwartet ${euro(b.expected)} · bezahlt ${euro(b.paid)}${b.total ? ` · Budget ${euro(b.total)}` : ''}</p>
+      <table class="print-table"><tr><th>Kategorie</th><th>Posten</th><th>Geplant</th><th>Tatsächlich</th><th>Bezahlt</th><th>Dienstleister</th></tr>
+      ${state.budget.items.map((i) => `<tr><td>${esc(i.cat)}</td><td>${esc(i.name)}</td><td>${euro(i.planned)}</td><td>${i.actual ? euro(i.actual) : ''}</td><td>${i.paid ? '✓' : ''}</td><td>${esc(i.vendor || '')}</td></tr>`).join('')}</table></div>`;
+  }
+  if (what === 'ablauf') {
+    return head('Ablaufplan') + onEvents().map((k) => { const e = state.events[k]; return `<h2>${EV[k].icon} ${esc(EV[k].name)}</h2><p class="small">${e.date ? fmtLong(e.date) : 'Datum offen'}${e.time ? `, ${esc(e.time)} Uhr` : ''}${e.place ? ` · ${esc(e.place)}` : ''}${e.address ? `, ${esc(e.address)}` : ''}</p>
+      ${(e.schedule || []).length ? `<table class="print-table">${[...e.schedule].sort((a, b) => (a.time || '').localeCompare(b.time || '')).map((x) => `<tr><td style="width:70px">${esc(x.time || '')}</td><td>${esc(x.text)}</td></tr>`).join('')}</table>` : '<p class="muted small">Noch kein Ablauf eingetragen.</p>'}`; }).join('') + '</div>';
+  }
+  if (what === 'sitzplan') {
+    return head('Sitzplan') + `<div class="print-tables">${(state.tables || []).map((t) => `<div class="pt"><h3>${esc(t.name)} <small>(${tablePersons(t)}/${t.seats})</small></h3><ul>${state.guests.filter((g) => g.table === t.id && g.rsvp !== 'nein').map((g) => `<li>${esc(g.name)}${g.plus ? ` + ${g.plus}` : ''}${g.diet && g.diet !== 'alles' ? ` <i>(${esc(g.diet)})</i>` : ''}</li>`).join('')}</ul></div>`).join('') || '<p>Noch keine Tische angelegt.</p>'}</div></div>`;
+  }
+  if (what === 'aufgaben') {
+    const list = visibleTasks().filter((t) => !t.done).sort((a, b) => (dueOf(a) || '9').localeCompare(dueOf(b) || '9'));
+    return head('Offene Aufgaben') + `<table class="print-table"><tr><th></th><th>Aufgabe</th><th>Fällig</th><th>Wer</th></tr>${list.map((t) => `<tr><td>☐</td><td>${esc(t.title)}</td><td>${dueOf(t) ? fmtShort(dueOf(t)) : ''}</td><td>${esc(whoLabel(t.who))}</td></tr>`).join('')}</table></div>`;
+  }
+  return viewNotFound();
+}
+
+/* =========================================================
+   Online-Zusagen (RSVP) über einen kleinen Cloudflare-Worker
+   ========================================================= */
+const rsvpReady = () => !!(state && state.rsvp && state.rsvp.url && state.rsvp.registered);
+const randKey = (n = 24) => Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => b.toString(36).padStart(2, '0')).join('').slice(0, n);
+async function sha256(t) { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return Array.from(new Uint8Array(h), (b) => b.toString(16).padStart(2, '0')).join(''); }
+async function rsvpRegister() {
+  const r = state.rsvp || {};
+  if (!r.url) return;
+  r.w = r.w || randKey(16); r.k = r.k || randKey(32);
+  try {
+    const res = await fetch(`${r.url}/register`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ w: r.w, keyHash: await sha256(r.k) }) });
+    if (!res.ok) throw new Error(await res.text());
+    r.registered = true; state.rsvp = r; save(); route();
+    toast('Verbunden ✓ – jetzt könnt ihr Einladungslinks teilen.');
+  } catch (e) { state.rsvp = r; save(); toast('Der Dienst antwortet nicht. Stimmt die Adresse und ist eure Seite in ALLOWED_ORIGINS eingetragen?', 6000); }
+}
+function rsvpLink(g) {
+  g.token = g.token || randKey(12);
+  const ev = (g.events || []).filter(isOn).map((k) => [EV[k].icon, EV[k].name, state.events[k].date || '', state.events[k].time || '', state.events[k].place || '']);
+  const payload = { u: state.rsvp.url, w: state.rsvp.w, g: g.token, n: g.name, p: g.plus || 0, c: coupleName(), e: ev };
+  const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(payload)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return new URL(`rsvp.html#${b64}`, location.href).href;
+}
+async function rsvpShare(g) {
+  const url = rsvpLink(g); save();
+  const text = `Liebe/r ${g.name}, wir heiraten! 💍 Bitte sag uns hier, ob du dabei bist: ${url}`;
+  if (navigator.share) { try { await navigator.share({ title: `Einladung von ${coupleName()}`, text }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(text); toast('Einladungstext mit Link kopiert – jetzt in den Messenger einfügen.', 4000); } catch { prompt('Link kopieren:', url); }
+}
+async function rsvpFetch() {
+  const r = state.rsvp;
+  if (!r || !r.url || !r.w) { toast('Richtet zuerst die Online-Zusagen in den Einstellungen ein.'); return; }
+  try {
+    const res = await fetch(`${r.url}/answers?w=${encodeURIComponent(r.w)}&k=${encodeURIComponent(r.k)}`);
+    if (!res.ok) throw new Error('http');
+    const list = await res.json();
+    let n = 0;
+    for (const a of list) {
+      const g = state.guests.find((x) => x.token === a.g);
+      if (!g || (g.answeredAt || 0) >= a.t) continue;
+      g.rsvp = a.rsvp === 'ja' ? 'ja' : a.rsvp === 'nein' ? 'nein' : 'offen';
+      if (a.plus !== undefined) g.plus = Math.max(0, Math.min(20, parseInt(a.plus, 10) || 0));
+      if (a.diet) g.diet = a.diet;
+      if (a.msg) g.note = [g.note, `Nachricht: ${a.msg}`].filter(Boolean).join(' · ').slice(0, 300);
+      g.online = true; g.answeredAt = a.t; g.u = Date.now(); n++;
+    }
+    r.last = Date.now(); save(); route();
+    toast(n ? `${n} neue Antwort(en) übernommen 🎉` : 'Keine neuen Antworten.', 4000);
+  } catch { toast('Antworten konnten nicht abgerufen werden. Seid ihr online?', 4000); }
+}
+
+/* =========================================================
+   Dienstleister in der Nähe (OpenStreetMap / Overpass)
+   ========================================================= */
+const VENDOR_CATS = [
+  { id: 'foto', name: 'Fotograf', icon: '📷', budget: 'Fotografie & Video', q: ['["craft"="photographer"]', '["shop"="photo"]'] },
+  { id: 'blumen', name: 'Florist', icon: '💐', budget: 'Blumen & Deko', q: ['["shop"="florist"]'] },
+  { id: 'torte', name: 'Konditorei', icon: '🎂', budget: 'Location & Catering', q: ['["shop"="pastry"]', '["craft"="confectionery"]', '["shop"="confectionery"]'] },
+  { id: 'mode', name: 'Braut- & Festmode', icon: '👗', budget: 'Kleidung & Styling', q: ['["shop"="wedding"]', '["shop"="clothes"]["clothes"~"wedding|bridal"]', '["shop"="bridal"]'] },
+  { id: 'friseur', name: 'Friseur & Make-up', icon: '💇', budget: 'Kleidung & Styling', q: ['["shop"="hairdresser"]', '["shop"="beauty"]'] },
+  { id: 'schmuck', name: 'Juwelier (Ringe)', icon: '💍', budget: 'Ringe', q: ['["shop"="jewelry"]'] },
+  { id: 'location', name: 'Festsaal & Location', icon: '🏰', budget: 'Location & Catering', q: ['["amenity"="events_venue"]', '["amenity"="conference_centre"]', '["tourism"="hotel"]["stars"~"[3-5]"]'] },
+  { id: 'druck', name: 'Druckerei (Karten)', icon: '✉️', budget: 'Papeterie', q: ['["shop"="copyshop"]', '["craft"="printer"]'] }
+];
+let vendorCat = 'foto', vendorRes = [], vendorMsg = '';
+function viewVendors() {
+  const vp = state.vendorPlace || {};
+  return `<a class="back" href="#/budget">‹ Budget</a><h1>Dienstleister in der Nähe</h1>
+    <p class="muted small">Daten von OpenStreetMap. Nicht jeder Betrieb ist eingetragen – schaut auch bei Empfehlungen aus dem Freundeskreis.</p>
+    <section class="card"><div class="field-row"><label class="field"><span>Ort</span><input id="vPlace" value="${esc(vp.name || state.events[mainKey()]?.place || '')}" placeholder="z. B. Brühl"></label>
+      <label class="field"><span>Umkreis</span><select id="vRadius">${[5, 10, 20, 30].map((k) => `<option value="${k}" ${(vp.r || 10) === k ? 'selected' : ''}>${k} km</option>`).join('')}</select></label></div>
+      <div class="filter">${VENDOR_CATS.map((c) => `<button class="pill" data-action="vendor-cat" data-c="${c.id}" aria-pressed="${vendorCat === c.id}">${c.icon} ${c.name}</button>`).join('')}</div>
+      <div class="actions wrap"><button class="btn btn-primary" data-action="vendor-search">🔎 Suchen</button><button class="btn btn-ghost" data-action="vendor-locate">📍 Mein Standort</button></div></section>
+    <div id="vendorList">${vendorList()}</div>`;
+}
+function vendorList() {
+  if (vendorMsg) return `<p class="muted">${esc(vendorMsg)}</p>`;
+  if (!vendorRes.length) return '';
+  return `<p class="muted small">${vendorRes.length} Treffer, nach Entfernung sortiert.</p>` + vendorRes.map((v, i) => `<section class="card vendor">
+    <h3>${esc(v.name)}</h3><p class="small muted">${esc(v.addr || '')}${v.km != null ? ` · ${v.km.toFixed(1).replace('.', ',')} km` : ''}</p>
+    <p class="small">${v.phone ? `📞 <a href="tel:${esc(v.phone)}">${esc(v.phone)}</a> ` : ''}${v.web ? `🌐 <a href="${esc(v.web)}" target="_blank" rel="noopener">Website</a> ` : ''}<a href="https://www.openstreetmap.org/${v.type}/${v.id}" target="_blank" rel="noopener">🗺️ Karte</a></p>
+    <button class="btn btn-soft btn-sm" data-action="vendor-take" data-i="${i}">＋ Als Budgetposten übernehmen</button></section>`).join('');
+}
+function bindVendors() { /* Eingaben werden beim Suchen gelesen */ }
+const kmBetween = (a, b) => { const R = 6371, r = Math.PI / 180, x = Math.sin((b.lat - a.lat) * r / 2) ** 2 + Math.cos(a.lat * r) * Math.cos(b.lat * r) * Math.sin((b.lon - a.lon) * r / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
+async function vendorLocate() {
+  if (!navigator.geolocation) { toast('Standort nicht verfügbar.'); return; }
+  navigator.geolocation.getCurrentPosition((p) => { state.vendorPlace = { name: 'Mein Standort', lat: p.coords.latitude, lon: p.coords.longitude, r: +$('vRadius').value }; save(); vendorSearch(true); }, () => toast('Standort nicht freigegeben.'));
+}
+async function vendorSearch(useSaved = false) {
+  const name = $('vPlace').value.trim(), r = +$('vRadius').value;
+  vendorMsg = 'Suche läuft …'; $('vendorList').innerHTML = vendorList();
+  try {
+    let vp = state.vendorPlace;
+    if (!useSaved || !vp || vp.lat == null) {
+      if (!name) { vendorMsg = 'Bitte einen Ort eingeben.'; $('vendorList').innerHTML = vendorList(); return; }
+      if (!vp || vp.name !== name || vp.lat == null) {
+        const g = await fetch(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=de,at,ch&q=${encodeURIComponent(name)}`, { headers: { 'Accept-Language': 'de' } }).then((x) => x.json());
+        if (!g.length) { vendorMsg = 'Ort nicht gefunden.'; $('vendorList').innerHTML = vendorList(); return; }
+        vp = { name, lat: +g[0].lat, lon: +g[0].lon };
+      }
+    }
+    vp.r = r; state.vendorPlace = vp; save();
+    const cat = VENDOR_CATS.find((c) => c.id === vendorCat);
+    const parts = cat.q.map((f) => `nwr${f}(around:${r * 1000},${vp.lat},${vp.lon});`).join('');
+    const data = await fetch('https://overpass-api.de/api/interpreter', { method: 'POST', body: 'data=' + encodeURIComponent(`[out:json][timeout:25];(${parts});out center tags 60;`) }).then((x) => x.json());
+    vendorRes = (data.elements || []).filter((e) => e.tags && e.tags.name).map((e) => {
+      const t = e.tags, lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
+      return { id: e.id, type: e.type, name: t.name, phone: t.phone || t['contact:phone'] || '', web: t.website || t['contact:website'] || '', addr: [[t['addr:street'], t['addr:housenumber']].filter(Boolean).join(' '), [t['addr:postcode'], t['addr:city']].filter(Boolean).join(' ')].filter(Boolean).join(', '), km: lat != null ? kmBetween(vp, { lat, lon }) : null, cat };
+    }).sort((a, b) => (a.km ?? 99) - (b.km ?? 99)).slice(0, 40);
+    vendorMsg = vendorRes.length ? '' : 'Keine Treffer in diesem Umkreis. Probiert einen größeren Umkreis.';
+  } catch { vendorMsg = 'Suche nicht möglich – seid ihr online? Der OpenStreetMap-Dienst ist manchmal ausgelastet, dann bitte später noch einmal.'; }
+  $('vendorList').innerHTML = vendorList();
+}
+function vendorTake(i) {
+  const v = vendorRes[i];
+  if (!v) return;
+  const cat = W.categories.includes(v.cat.budget) ? v.cat.budget : 'Sonstiges';
+  state.budget.items.push({ id: uid(), cat, name: v.cat.name, vendor: v.name, contact: [v.phone, v.web, v.addr].filter(Boolean).join(' · '), planned: 0, actual: 0, paid: false, note: 'aus der Dienstleistersuche', u: Date.now() });
+  save(); toast(`„${v.name}“ im Budget ergänzt ✓`);
+}
 
 /* ---------------- Toast, Installation, Offline ---------------- */
 let toastTimer;
@@ -823,5 +1169,5 @@ if (new URLSearchParams(location.search).has('install') && !isStandalone && isIO
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state && !dlg.open) route(); });
 
-if (state) { ensureTemplates(); fixNegativeMoney(); }
+if (state) { ensureTemplates(); fixNegativeMoney(); state.tables = state.tables || []; }
 route();
