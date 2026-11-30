@@ -1,12 +1,151 @@
 {
-  "_hinweis": "Suchbegriffe pro Aufnahme. group: natur oder musik. Mit \"file\": \"File:Name.ogg\" lässt sich eine bestimmte Commons-Datei festlegen.",
-  "rain-real":    { "name": "Regen (Aufnahme)",       "icon": "☔", "group": "natur", "terms": ["rain sound recording", "Regen Geräusch", "rain ambience"] },
-  "sea-real":     { "name": "Brandung (Aufnahme)",    "icon": "🐚", "group": "natur", "terms": ["ocean waves sound", "sea waves recording", "Meeresrauschen"] },
-  "forest-real":  { "name": "Wald am Morgen",         "icon": "🌳", "group": "natur", "terms": ["forest birds ambience", "dawn chorus recording", "birdsong forest"] },
-  "stream-real":  { "name": "Gebirgsbach",            "icon": "💧", "group": "natur", "terms": ["stream water sound", "brook recording", "creek ambience"] },
-  "thunder-real": { "name": "Donner (Aufnahme)",      "icon": "🌩️", "group": "natur", "terms": ["thunderstorm recording", "thunder sound"] },
-  "fire-real":    { "name": "Kaminfeuer",             "icon": "🪵", "group": "natur", "terms": ["fireplace crackling sound", "campfire sound"] },
-  "music-1":      { "name": "Ruhige Klaviermusik",    "icon": "🎹", "group": "musik", "terms": ["calm piano music", "relaxing piano", "Gymnopédie"] },
-  "music-2":      { "name": "Ambient-Musik",          "icon": "🌌", "group": "musik", "terms": ["ambient music relaxing", "meditation music"] },
-  "music-3":      { "name": "Gitarre",                "icon": "🎸", "group": "musik", "terms": ["acoustic guitar calm", "classical guitar"] }
+ "_hinweis": "Suchbegriffe pro Aufnahme. group: natur oder musik. Mit \"file\": \"File:Name.ogg\" lässt sich eine bestimmte Commons-Datei festlegen. \"must\": der Dateiname muss eines dieser Wörter enthalten. \"rev\" erhöhen, damit die Apps neu suchen.",
+ "rain-real": {
+  "name": "Regen (Aufnahme)",
+  "icon": "☔",
+  "group": "natur",
+  "terms": [
+   "rain sound recording",
+   "Regen Geräusch",
+   "rain ambience"
+  ],
+  "must": [
+   "rain",
+   "regen",
+   "drizzle",
+   "shower"
+  ],
+  "rev": 2
+ },
+ "sea-real": {
+  "name": "Meeresrauschen (Aufnahme)",
+  "icon": "🌊",
+  "group": "natur",
+  "terms": [
+   "ocean waves beach",
+   "sea waves shore",
+   "Meeresrauschen",
+   "surf waves recording",
+   "waves crashing"
+  ],
+  "must": [
+   "wave",
+   "ocean",
+   "sea",
+   "surf",
+   "beach",
+   "shore",
+   "coast",
+   "meer",
+   "welle",
+   "strand",
+   "küste",
+   "kueste"
+  ],
+  "rev": 2
+ },
+ "forest-real": {
+  "name": "Wald am Morgen",
+  "icon": "🌳",
+  "group": "natur",
+  "terms": [
+   "forest birds ambience",
+   "dawn chorus recording",
+   "birdsong forest"
+  ],
+  "must": [
+   "bird",
+   "forest",
+   "dawn",
+   "wald",
+   "vogel",
+   "chorus",
+   "woodland"
+  ],
+  "rev": 2
+ },
+ "stream-real": {
+  "name": "Gebirgsbach",
+  "icon": "💧",
+  "group": "natur",
+  "terms": [
+   "stream water sound",
+   "brook recording",
+   "creek ambience"
+  ],
+  "must": [
+   "stream",
+   "brook",
+   "creek",
+   "river",
+   "bach",
+   "water",
+   "wasser",
+   "fluss",
+   "waterfall"
+  ],
+  "rev": 2
+ },
+ "thunder-real": {
+  "name": "Donner (Aufnahme)",
+  "icon": "🌩️",
+  "group": "natur",
+  "terms": [
+   "thunderstorm recording",
+   "thunder sound"
+  ],
+  "must": [
+   "thunder",
+   "storm",
+   "gewitter",
+   "donner"
+  ],
+  "rev": 2
+ },
+ "fire-real": {
+  "name": "Kaminfeuer",
+  "icon": "🪵",
+  "group": "natur",
+  "terms": [
+   "fireplace crackling sound",
+   "campfire sound"
+  ],
+  "must": [
+   "fire",
+   "feuer",
+   "crackl",
+   "camp",
+   "kamin",
+   "fireplace"
+  ],
+  "rev": 2
+ },
+ "music-1": {
+  "name": "Ruhige Klaviermusik",
+  "icon": "🎹",
+  "group": "musik",
+  "terms": [
+   "calm piano music",
+   "relaxing piano",
+   "Gymnopédie"
+  ]
+ },
+ "music-2": {
+  "name": "Ambient-Musik",
+  "icon": "🌌",
+  "group": "musik",
+  "terms": [
+   "ambient music relaxing",
+   "meditation music"
+  ]
+ },
+ "music-3": {
+  "name": "Gitarre",
+  "icon": "🎸",
+  "group": "musik",
+  "terms": [
+   "acoustic guitar calm",
+   "classical guitar"
+  ]
+ }
 }

@@ -444,6 +444,14 @@ async function commonsAudio(params) {
       };
     });
 }
+/* Dateiname prüfen: Naturklänge dürfen keine Musik sein (z. B. ein Marsch namens „Brandung“)
+   und müssen zum Klang passen (Liste „must“ in sound_search.json) */
+const NOT_NATURE = /(march|marsch|milit|anthem|hymn|hymne|song|lied|band|orchest|music|musik|symphon|sinfon|polka|walzer|waltz|choir|chor\b)/i;
+function titleOk(title, c) {
+  const t = (title || '').toLowerCase();
+  if (c.group === 'natur' && NOT_NATURE.test(t)) return false;
+  return !c.must || c.must.some((w) => t.includes(w));
+}
 async function findRemoteSounds() {
   if (!navigator.onLine) return;
   let cfg;
@@ -452,7 +460,7 @@ async function findRemoteSounds() {
   for (const [id, c] of Object.entries(cfg)) {
     if (id.startsWith('_') || LOCAL_CATALOG.some((l) => l.id === id)) continue;
     const known = REMOTE_SOUNDS[id];
-    if (known && known.checked > now - 30 * 864e5) continue;
+    if (known && known.checked > now - 30 * 864e5 && (known.rev || 1) === (c.rev || 1)) continue;
     const taken = new Set(Object.values(REMOTE_SOUNDS).filter((r) => r.id !== id).map((r) => r.title));
     let hit = null;
     try {
@@ -460,13 +468,14 @@ async function findRemoteSounds() {
       for (const term of c.terms) {
         if (hit) break;
         const list = await commonsAudio({ generator: 'search', gsrsearch: term + ' filetype:audio', gsrnamespace: 6, gsrlimit: 25 });
-        hit = list.find((x) => x.ok && x.url && x.duration >= MIN_SECS && x.duration <= MAX_SECS && !taken.has(x.title));
+        hit = list.find((x) => x.ok && x.url && x.duration >= MIN_SECS && x.duration <= MAX_SECS && !taken.has(x.title) && titleOk(x.title, c));
       }
     } catch { return; } // Wikimedia nicht erreichbar: beim nächsten Öffnen erneut versuchen
     REMOTE_SOUNDS[id] = hit
       ? { id, name: c.name, icon: c.icon, group: c.group, url: hit.url, title: hit.title.replace(/^File:/, ''), author: hit.author,
           license: hit.license, licenseUrl: hit.licenseUrl, source: hit.source, duration: Math.round(hit.duration), checked: now }
       : { id, checked: now };
+    REMOTE_SOUNDS[id].rev = c.rev || 1;
     try { localStorage.setItem('relax.net', JSON.stringify(REMOTE_SOUNDS)); } catch { /* egal */ }
     render();
   }

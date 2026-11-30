@@ -39,6 +39,9 @@ const fmtShort = (iso) => fmtDate(iso, { day: '2-digit', month: '2-digit', year:
 const fmtLong = (iso) => fmtDate(iso, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 const euro = (n) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(n || 0);
 const num = (v) => { const n = parseFloat(String(v).replace(/\./g, '').replace(',', '.')); return Number.isFinite(n) ? n : 0; };
+/* Geldbeträge: keine negativen Werte zulassen */
+const isNegative = (v) => /-/.test(String(v ?? '')) || num(v) < 0;
+const money = (v) => Math.max(0, num(v));
 
 function relDays(iso) {
   if (!iso) return '';
@@ -121,6 +124,12 @@ function guestStats(filterEv) {
   });
   return s;
 }
+/* Ältere Daten: negative Beträge auf 0 setzen */
+function fixNegativeMoney() {
+  if (!state || !state.budget) return;
+  state.budget.total = money(state.budget.total);
+  state.budget.items.forEach((it) => { it.planned = money(it.planned); it.actual = money(it.actual); });
+}
 function budgetStats() {
   const items = state.budget.items;
   const planned = items.reduce((s, i) => s + num(i.planned), 0);
@@ -202,6 +211,7 @@ function bindSetup() {
       $('setupError').textContent = 'Wählt mindestens eine Trauung aus: Standesamt, Kirche oder freie Trauung.';
       return;
     }
+    if (isNegative(f.get('budget'))) { $('setupError').textContent = 'Das Gesamtbudget darf nicht negativ sein.'; return; }
     const events = {};
     EV_KEYS.forEach((k) => {
       events[k] = { on: k === 'verlobung' || !!f.get('on_' + k), date: f.get('date_' + k) || '', time: '', place: '', address: '', notes: '', schedule: [] };
@@ -211,7 +221,7 @@ function bindSetup() {
       v: 1, created: todayIso(),
       names: { a: f.get('a').trim(), b: f.get('b').trim() },
       events, tasks: [], removedTpl: [], guests: [],
-      budget: { total: num(f.get('budget')), items: [] }, budgetTpl: []
+      budget: { total: money(f.get('budget')), items: [] }, budgetTpl: []
     };
     ensureTemplates();
     [null, ...INVITABLE].forEach(ensureBudgetFor);
@@ -606,7 +616,8 @@ view.addEventListener('change', (e) => {
     save();
     if (['date', 'konf'].includes(el.dataset.evField)) route();
   } else if (el.id === 'budgetTotal') {
-    state.budget.total = num(el.value); save(); route();
+    if (isNegative(el.value)) { toast('Das Gesamtbudget darf nicht negativ sein.'); el.value = state.budget.total || ''; return; }
+    state.budget.total = money(el.value); save(); route();
   } else if (el.id === 'nameA' || el.id === 'nameB') {
     state.names[el.id === 'nameA' ? 'a' : 'b'] = el.value.trim(); save(); toast('Gespeichert');
   }
@@ -750,8 +761,9 @@ function itemDialog(i) {
     onSave: (f) => {
       const name = f.get('name').trim();
       if (!name) return 'Bitte eine Bezeichnung eingeben.';
+      if (isNegative(f.get('planned')) || isNegative(f.get('actual'))) return 'Beträge dürfen nicht negativ sein.';
       const target = i || { id: uid() };
-      Object.assign(target, { name, cat: f.get('cat'), planned: num(f.get('planned')), actual: num(f.get('actual')), paid: !!f.get('paid'),
+      Object.assign(target, { name, cat: f.get('cat'), planned: money(f.get('planned')), actual: money(f.get('actual')), paid: !!f.get('paid'),
         vendor: f.get('vendor').trim(), contact: f.get('contact').trim(), note: f.get('note').trim() });
       if (isNew) state.budget.items.push(target);
     },
@@ -811,5 +823,5 @@ if (new URLSearchParams(location.search).has('install') && !isStandalone && isIO
 if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => {});
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state && !dlg.open) route(); });
 
-if (state) ensureTemplates();
+if (state) { ensureTemplates(); fixNegativeMoney(); }
 route();
