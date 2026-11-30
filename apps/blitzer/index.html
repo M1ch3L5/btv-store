@@ -34,6 +34,7 @@
 
     <section class="speed-row">
       <div class="speed"><b id="spd">–</b><span>km/h</span></div>
+      <div class="road" id="roadBox"><div id="roadSign" class="road-sign" hidden><span id="roadVal"></span></div><small id="roadName"></small></div>
       <div class="gps"><span id="gpsAcc">GPS aus</span><span id="nearInfo"></span></div>
     </section>
 
@@ -45,6 +46,22 @@
   <main id="v-karte" class="view" hidden>
     <div id="map"></div>
     <button id="locateBtn" class="map-btn" aria-label="Mein Standort">◎</button>
+  </main>
+
+  <!-- Route vorab prüfen -->
+  <main id="v-route" class="view" hidden>
+    <form class="card" id="routeForm">
+      <h2>Route vorab prüfen</h2>
+      <p class="muted small">Welche festen Blitzer liegen auf meiner Strecke? Das Planen vor der Fahrt ist auch für Fahrerinnen und Fahrer erlaubt.</p>
+      <div class="route-inputs">
+        <label><span>Start</span><input id="routeFrom" placeholder="Mein Standort" autocomplete="off" enterkeyhint="next"></label>
+        <button type="button" id="routeSwap" class="swap" aria-label="Start und Ziel tauschen">⇅</button>
+        <label><span>Ziel</span><input id="routeTo" placeholder="z. B. Köln Hbf oder Hauptstraße 1, Bonn" autocomplete="off" enterkeyhint="search"></label>
+      </div>
+      <button id="routeBtn" class="btn btn-go btn-block">🔎 Route prüfen</button>
+    </form>
+    <div id="routeMap"></div>
+    <section id="routeResult" class="card"><p class="muted small">Die Route wird mit OpenStreetMap-Diensten berechnet (Adresssuche: Nominatim, Routing: OSRM). Dafür werden nur Start und Ziel übertragen.</p></section>
   </main>
 
   <!-- Daten & Einstellungen -->
@@ -70,6 +87,8 @@
           <option value="1000">1000 m</option>
         </select>
       </label>
+      <label class="row"><span>Tempolimit der Straße anzeigen<small class="muted">online, aus OpenStreetMap</small></span><input type="checkbox" id="setRoad"></label>
+      <label class="row"><span>Hinweis bei Überschreitung</span><input type="checkbox" id="setOver"></label>
       <label class="row"><span>Automatisch nur im WLAN aktualisieren</span><input type="checkbox" id="setWifi"></label>
       <button id="demoBtn" class="btn btn-soft btn-block">🚗 Testfahrt simulieren</button>
       <p class="muted small">Die Testfahrt fährt am Bildschirm etwa eine Minute lang mit 50 km/h auf einen Blitzer zu, so kannst du Ton und Anzeige zu Hause ausprobieren.</p>
@@ -81,7 +100,8 @@
         <li><b>Welche Blitzer?</b> Nur fest installierte Anlagen, die in OpenStreetMap eingetragen sind. Mobile Blitzer sind nicht enthalten. Die Daten können unvollständig oder veraltet sein.</li>
         <li><b>Aktualisierung:</b> Beim Öffnen mit Internet (höchstens einmal am Tag), sobald das Gerät wieder online geht oder ins WLAN wechselt, und, wo der Browser es erlaubt (Chrome auf Android, installierte App), auch gelegentlich im Hintergrund.</li>
         <li><b>Fehler gefunden?</b> Jeder Blitzer auf der Karte hat einen Link zu OpenStreetMap. Dort kann jede und jeder Einträge korrigieren; die App übernimmt sie bei der nächsten Aktualisierung.</li>
-        <li><b>Datenschutz:</b> Dein Standort wird nur auf dem Gerät verarbeitet und nirgendwohin gesendet.</li>
+        <li><b>Tempolimit der Straße:</b> Die App lädt die Straßen im Umkreis von etwa 600 m aus OpenStreetMap und ordnet deine Position zu. Ein grauer Rand bedeutet, das Limit wurde aus der Straßenart abgeleitet; Schilder mit Zeitbeschränkungen, Baustellen und Wechselverkehrszeichen kennt die App nicht. Maßgeblich sind immer die Schilder vor Ort.</li>
+        <li><b>Datenschutz:</b> Für die Warnung wird dein Standort nur auf dem Gerät verarbeitet. Für das Tempolimit wird ein gerundeter Punkt (auf etwa 1 m) an den Overpass-Server von OpenStreetMap geschickt, für die Routenprüfung Start und Ziel an Nominatim und den Routing-Dienst – ohne Namen oder Konto.</li>
       </ul>
       <p class="muted small">Blitzerdaten und Karte © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap-Mitwirkende</a> (ODbL). Kartenbibliothek: Leaflet (BSD-2).</p>
     </section>
@@ -91,6 +111,7 @@
   <nav class="tabbar" aria-label="Hauptnavigation">
     <a href="#/" data-tab=""><span aria-hidden="true">📡</span>Warner</a>
     <a href="#/karte" data-tab="karte"><span aria-hidden="true">🗺️</span>Karte</a>
+    <a href="#/route" data-tab="route"><span aria-hidden="true">🧭</span>Route</a>
     <a href="#/daten" data-tab="daten"><span aria-hidden="true">⚙️</span>Daten</a>
   </nav>
 
@@ -110,6 +131,7 @@
   <script src="vendor/leaflet/leaflet.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
+  <script src="plus.js"></script>
   <script src="../../assets/pfau.js"></script>
 </body>
 </html>

@@ -43,7 +43,7 @@ self.BLITZ = (() => {
     });
   }
 
-  const DEFAULTS = { sound: true, voice: true, vibrate: true, distance: 'auto', wifiOnly: true };
+  const DEFAULTS = { sound: true, voice: true, vibrate: true, distance: 'auto', wifiOnly: true, roadLimit: true, overWarn: false };
   async function settings() { return { ...DEFAULTS, ...((await get('settings')) || {}) }; }
   async function saveSettings(s) { await put('settings', s); }
 

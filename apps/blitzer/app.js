@@ -157,10 +157,12 @@ async function loadPrefs() {
   $('setVibrate').checked = prefs.vibrate;
   $('setDistance').value = prefs.distance;
   $('setWifi').checked = prefs.wifiOnly;
+  $('setRoad').checked = prefs.roadLimit;
+  $('setOver').checked = prefs.overWarn;
 }
-['setSound', 'setVoice', 'setVibrate', 'setDistance', 'setWifi'].forEach((id) => $(id).addEventListener('change', () => {
+['setSound', 'setVoice', 'setVibrate', 'setDistance', 'setWifi', 'setRoad', 'setOver'].forEach((id) => $(id).addEventListener('change', () => {
   prefs = { sound: $('setSound').checked, voice: $('setVoice').checked, vibrate: $('setVibrate').checked,
-    distance: $('setDistance').value, wifiOnly: $('setWifi').checked };
+    distance: $('setDistance').value, wifiOnly: $('setWifi').checked, roadLimit: $('setRoad').checked, overWarn: $('setOver').checked };
   BLITZ.saveSettings(prefs);
 }));
 $('updateBtn').addEventListener('click', () => runUpdate('manual'));
@@ -216,6 +218,7 @@ function onPosition(lat, lon, speedMs, gpsHeading, accuracy) {
   } else last = { lat, lon, t: now };
   if (Number.isFinite(gpsHeading) && gpsHeading !== null && (kmh || 0) > 5) heading = gpsHeading;
   kmh = Math.max(0, Math.round(kmh || 0));
+  if (typeof roadTick === 'function') roadTick(lat, lon, kmh);
 
   $('spd').textContent = kmh;
   $('gpsAcc').textContent = accuracy ? `GPS ± ${Math.round(accuracy)} m` : 'GPS';
@@ -288,6 +291,7 @@ function setRunning(on) {
     $('spd').textContent = '–';
     $('gpsAcc').textContent = 'GPS aus';
     $('nearInfo').textContent = '';
+    $('roadSign').hidden = true; $('roadName').textContent = ''; $('spd').parentNode.classList.remove('over-road');
   }
 }
 
@@ -381,12 +385,14 @@ $('locateBtn').addEventListener('click', () => {
 /* ---------------- Navigation ---------------- */
 function route() {
   const page = location.hash.replace(/^#\/?/, '');
-  const tab = ['karte', 'daten'].includes(page) ? page : '';
+  const tab = ['karte', 'daten', 'route'].includes(page) ? page : '';
   $('v-warner').hidden = tab !== '';
   $('v-karte').hidden = tab !== 'karte';
   $('v-daten').hidden = tab !== 'daten';
+  $('v-route').hidden = tab !== 'route';
   document.querySelectorAll('.tabbar a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
   if (tab === 'karte') initMap();
+  if (tab === 'route' && typeof initRouteMap === 'function') initRouteMap();
 }
 window.addEventListener('hashchange', route);
 

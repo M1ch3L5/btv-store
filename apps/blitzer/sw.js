@@ -1,10 +1,10 @@
 // Service Worker: Blitzer-Warner offline verfügbar machen und Daten im Hintergrund aktualisieren.
 // Bei Änderungen an den App-Dateien die Versionsnummer erhöhen.
-const CACHE = 'blitzer-v2';
+const CACHE = 'blitzer-v3';
 const TILES = 'blitzer-tiles'; // zuletzt angesehene Kartenkacheln (begrenzt)
 importScripts('data.js');
 
-const FILES = ['./', '../../assets/pfau.js', '../../assets/pfau.svg', '../../assets/pfau-dunkel.svg', './index.html', './app.css', './app.js', './data.js', './manifest.webmanifest',
+const FILES = ['./', '../../assets/pfau.js', '../../assets/pfau.svg', '../../assets/pfau-dunkel.svg', './index.html', './app.css', './app.js', './data.js', './plus.js', './manifest.webmanifest',
   './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css', './vendor/leaflet/images/layers.png',
   './vendor/leaflet/images/layers-2x.png', './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 

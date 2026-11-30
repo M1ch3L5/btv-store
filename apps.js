@@ -151,7 +151,7 @@ window.APPS = [
     category: 'Unterwegs',
     icon: 'apps/blitzer/icons/icon.svg',
     url: 'apps/blitzer/',
-    version: '1.0',
+    version: '1.1',
     size: '≈ 200 KB + ca. 1 MB Daten',
     offline: true,
     color: '#e63946',
@@ -160,6 +160,8 @@ window.APPS = [
       'Die Daten werden automatisch aktualisiert und korrigiert: beim Öffnen, sobald das Handy wieder online geht oder ins WLAN wechselt und (Chrome/Android) gelegentlich im Hintergrund. ' +
       'Hinweis: In Deutschland dürfen Fahrerinnen und Fahrer Blitzer-Warner während der Fahrt nicht nutzen (§ 23 Abs. 1c StVO). Die Warnfunktion ist für Beifahrer gedacht, die Karte zur Planung vor der Fahrt.',
     features: [
+      'Tempolimit der aktuellen Straße aus OpenStreetMap (online), auf Wunsch mit Hinweis bei Überschreitung',
+      'Route vorab prüfen: alle festen Blitzer entlang der Strecke mit Kilometerangabe und Karte',
       'Warnung in Fahrtrichtung mit Entfernung, Tempolimit und Signalton',
       'Sprachansage und Vibration, Warnabstand automatisch nach Tempo',
       'Karte mit allen festen Blitzern in Deutschland',
