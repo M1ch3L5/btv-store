@@ -185,6 +185,11 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - **Workout des Tages** (`buildDaily` in `app.js`): fester Zufallsstartwert aus dem Datum, Reihenfolge Mobilisation Rumpf → Mobilisation Beine → Stabilisation Rumpf/Beine im Wechsel, höchstens 300 Sekunden inklusive 5 s Vorbereitung je Übung/Seite; Restzeit wird auf die Stabilisationsübungen verteilt (bis 45 s). Anspruchsvolle Übungen (Level 3) nur in eigenen Workouts.
 - **Eigene Workouts** aus allen Übungen, das Tagesworkout lässt sich als Vorlage kopieren.
 
+### Neu in Version 1.1 (Rumpf & Beine)
+- Einstellungen-Tab: Dauer 5/10/15 Minuten, Schwierigkeit leicht/mittel/schwer (Übungsstufe, 25/30/35 s je Übung), automatische Steigerung (alle 2 Wochen +5 s, ab Stufe 2 schwerere Übungen, höchstens Stufe 4).
+- Sportart-Vorbereitung (`data.js`, `RUMPF.sports`): feste Programme für Volleyball, Beachvolleyball, Fußball, Handball, Basketball, Laufen, Tennis/Badminton, Skifahren, Radfahren; mit Sportart enthält das Workout des Tages etwa zur Hälfte passende Übungen.
+- 5 neue Übungen: Strecksprung mit weicher Landung, einbeinige Kniebeuge, Arme in Y-Form heben, Nordic Hamstring, einbeiniger Zehenstand.
+
 ## Studi-Kalender (`apps/studikalender/`)
 
 - **Termin-Arten:** Vorlesung, Training, Spiel, Prüfung, Lerngruppe, Job, Sonstiges, jeweils mit eigenen Feldern (`TYPES` in `app.js`). Einmalig, wöchentlich oder alle 2 Wochen, mit Enddatum, Ausfallterminen und Option „nur in der Vorlesungszeit“.

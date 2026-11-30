@@ -1,15 +1,17 @@
 'use strict';
 
 /* =========================================================
-   Rumpf & Beine – 5 Minuten
-   – tägliches Mobilisierungs- und Stabilisierungs-Workout (höchstens 5 Minuten)
+   Rumpf & Beine
+   – tägliches Mobilisierungs- und Stabilisierungs-Workout (5, 10 oder 15 Minuten),
+     Schwierigkeit, Steigerung und Sportart-Vorbereitung in den Einstellungen
    – großer Übungskatalog für Rumpf und Beine mit animierten Figuren
    – eigene Workouts zusammenstellen
    – Player mit Timer, Signalton, Sprachansage; Serie & Statistik
    Alle Daten bleiben auf dem Gerät.
    ========================================================= */
 
-const { exercises, zones, cats } = self.RUMPF;
+const { exercises, zones, cats, sports } = self.RUMPF;
+const SPORT = Object.fromEntries(sports.map((s) => [s.id, s]));
 const EX = Object.fromEntries(exercises.map((e) => [e.id, e]));
 const PREP = 5;                 // Sekunden Vorbereitung vor jeder Übung / Seite
 const $ = (id) => document.getElementById(id);
@@ -32,6 +34,18 @@ state.log = state.log || [];
 state.minutes = state.minutes || 0;
 state.sound = state.sound ?? true;
 state.voice = state.voice ?? false;
+/* Einstellungen: Dauer, Schwierigkeit, Steigerung, Sportart */
+state.settings = { dur: 5, level: 'mittel', progress: false, progStart: '', sport: '', ...(state.settings || {}) };
+const S = state.settings;
+const LEVELS = { leicht: { label: 'Leicht', max: 1, secs: 25 }, mittel: { label: 'Mittel', max: 2, secs: 30 }, schwer: { label: 'Schwer', max: 3, secs: 35 } };
+/* Steigerung: alle 2 Wochen eine Stufe (bis Stufe 4): +5 Sekunden je Übung, ab Stufe 2 auch schwerere Übungen */
+function stage() {
+  if (!S.progress || !S.progStart) return 0;
+  const days = Math.floor((Date.parse(isoDay()) - Date.parse(S.progStart)) / 864e5);
+  return Math.max(0, Math.min(4, Math.floor(days / 14)));
+}
+const baseSecs = () => LEVELS[S.level].secs + stage() * 5;
+const maxLevel = () => Math.min(3, LEVELS[S.level].max + (stage() >= 2 ? 1 : 0));
 function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* egal */ } }
 
 /* ---------------- Tag & Woche ---------------- */
@@ -48,23 +62,33 @@ const totalSecs = (steps) => steps.reduce((a, s) => a + (EX[s[0]] ? stepSecs(s) 
 /* Tägliches Workout, höchstens 5 Minuten (inklusive Vorbereitung):
    erst mobilisieren (Rumpf, Beine), dann stabilisieren (Rumpf und Beine im Wechsel).
    Die Auswahl hängt vom Datum ab: jeden Tag neu, aber am selben Tag immer gleich. */
-const MAX_SECS = 5 * 60;
 function buildDaily(seed) {
+  const MAX_SECS = S.dur * 60;
   const rnd = mulberry(seed);
   const used = new Set();
+  const sp = S.sport && SPORT[S.sport] ? new Set(SPORT[S.sport].ex) : null;
   const pick = (zone, cat) => {
-    const pool = exercises.filter((e) => e.zone === zone && e.cat === cat && !used.has(e.id) && e.level < 3);
+    let pool = exercises.filter((e) => e.zone === zone && e.cat === cat && !used.has(e.id) && e.level <= maxLevel());
+    if (!pool.length) pool = exercises.filter((e) => e.zone === zone && e.cat === cat && !used.has(e.id) && e.level <= Math.min(maxLevel() + 1, S.level === 'leicht' ? 2 : 3));
     if (!pool.length) return null;
-    const e = pool[Math.floor(rnd() * pool.length)];
+    // Sportart gewählt: etwa die Hälfte der Übungen aus dem Sportprogramm
+    const spPool = sp ? pool.filter((e) => sp.has(e.id)) : [];
+    const from = spPool.length && rnd() < 0.55 ? spPool : pool;
+    // Schwer: anspruchsvollere Übungen bevorzugen
+    const weighted = S.level === 'schwer' ? from.flatMap((e) => (e.level >= 2 ? [e, e] : [e])) : from;
+    const e = weighted[Math.floor(rnd() * weighted.length)];
     used.add(e.id);
     return e;
   };
-  const order = [['Rumpf', 'Mobilisation'], ['Beine', 'Mobilisation'], ['Rumpf', 'Stabilisation'], ['Beine', 'Stabilisation'], ['Rumpf', 'Stabilisation'], ['Beine', 'Stabilisation'], ['Rumpf', 'Mobilisation'], ['Rumpf', 'Stabilisation']];
+  const base = [['Rumpf', 'Mobilisation'], ['Beine', 'Mobilisation'], ['Rumpf', 'Stabilisation'], ['Beine', 'Stabilisation'], ['Rumpf', 'Stabilisation'], ['Beine', 'Stabilisation'], ['Rumpf', 'Mobilisation'], ['Rumpf', 'Stabilisation']];
+  const more = [['Beine', 'Mobilisation'], ['Beine', 'Stabilisation'], ['Rumpf', 'Stabilisation'], ['Beine', 'Stabilisation'], ['Rumpf', 'Mobilisation'], ['Rumpf', 'Stabilisation']];
+  const order = S.dur <= 5 ? base : [...base, ...more, ...(S.dur >= 15 ? [...more, ...more] : [])];
+  const bs = baseSecs();
   const steps = [];
   for (const [zone, cat] of order) {
     const e = pick(zone, cat);
     if (!e) continue;
-    const secs = cat === 'Mobilisation' ? 30 : 30;
+    const secs = cat === 'Mobilisation' ? Math.min(bs, 40) : bs;
     if (totalSecs([...steps, [e.id, 20]]) > MAX_SECS) continue; // passt auch mit kürzester Dauer nicht mehr
     steps.push([e.id, secs]);
     if (totalSecs(steps) > MAX_SECS) steps[steps.length - 1][1] = 20;
@@ -73,13 +97,19 @@ function buildDaily(seed) {
   // verbleibende Zeit gleichmäßig auf die Stabilisationsübungen verteilen (bis 45 s)
   for (let guard = 0; guard < 60; guard++) {
     const free = MAX_SECS - totalSecs(steps);
-    const j = steps.findIndex(([id, s]) => EX[id].cat === 'Stabilisation' && s < 45 && (EX[id].sides ? 10 : 5) <= free && s === Math.min(...steps.filter(([i2]) => EX[i2].cat === 'Stabilisation').map(([, s2]) => s2)));
+    const j = steps.findIndex(([id, s]) => EX[id].cat === 'Stabilisation' && s < bs + 15 && (EX[id].sides ? 10 : 5) <= free && s === Math.min(...steps.filter(([i2]) => EX[i2].cat === 'Stabilisation').map(([, s2]) => s2)));
     if (j < 0) break;
     steps[j][1] += 5;
   }
   return steps;
 }
-const dailyWorkout = () => ({ id: 'tag', name: 'Workout des Tages', steps: buildDaily(dayNumber() * 7919 + 3) });
+const dailyWorkout = () => ({ id: 'tag', name: 'Workout des Tages', steps: buildDaily(dayNumber() * 7919 + 3 + S.dur * 31 + (S.sport ? S.sport.length * 101 : 0) + S.level.length * 7) });
+/* Vorbereitung für die gewählte Sportart: feste Abfolge */
+const sportWorkout = () => {
+  const sp = SPORT[S.sport];
+  if (!sp) return null;
+  return { id: 'sport', name: `Vorbereitung ${sp.name}`, steps: sp.ex.filter((id) => EX[id]).map((id) => [id, EX[id].cat === 'Mobilisation' ? 30 : Math.min(baseSecs(), EX[id].level === 3 ? 30 : 45)]) };
+};
 
 /* ---------------- Figuren ---------------- */
 let stopAnims = [];
@@ -113,10 +143,17 @@ function viewToday() {
       <p class="eyebrow">Workout des Tages · ${new Date().toLocaleDateString('de-DE', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
       <div class="dur">${fmtTime(total)} <small>Minuten · ${w.steps.length} Übungen</small></div>
       <div class="wk-strip" aria-hidden="true">${w.steps.map(([id, s]) => `<i style="background:${colorOf(EX[id])};flex:${stepSecs([id, s])}"></i>`).join('')}</div>
-      <p class="small muted">Erst mobilisieren, dann Rumpf und Beine stabilisieren. Morgen gibt es neue Übungen.</p>
+      <p class="small muted">Erst mobilisieren, dann Rumpf und Beine stabilisieren · ${LEVELS[S.level].label}${stage() ? ` · Stufe ${stage()}` : ''}${S.sport ? ` · mit Übungen für ${esc(SPORT[S.sport].name)}` : ''}. Morgen gibt es neue Übungen. <a href="#/einstellungen">Ändern</a></p>
       ${done ? '<p class="small"><b>✅ Heute schon geschafft. Stark!</b></p>' : ''}
       <button class="btn btn-primary btn-block" data-start="tag">▶ ${done ? 'Noch einmal' : 'Jetzt starten'}</button>
     </section>
+    ${(() => { const sw = sportWorkout(); if (!sw) return `<section class="card sportcard"><p class="eyebrow">Sportart-Vorbereitung</p><p class="small">Du spielst Volleyball, Beachvolleyball, Fußball oder machst eine andere Sportart? Wähle sie in den Einstellungen – dann gibt es ein passendes Vorbereitungsprogramm.</p><a class="btn btn-soft btn-sm" href="#/einstellungen">Sportart wählen</a></section>`;
+      const sp = SPORT[S.sport];
+      return `<section class="card sportcard"><p class="eyebrow">${sp.icon} Vorbereitung ${esc(sp.name)}</p>
+        <div class="dur">${fmtTime(totalSecs(sw.steps))} <small>Minuten · ${sw.steps.length} Übungen</small></div>
+        <div class="wk-strip" aria-hidden="true">${sw.steps.map(([id, s]) => `<i style="background:${colorOf(EX[id])};flex:${stepSecs([id, s])}"></i>`).join('')}</div>
+        <p class="small muted">${esc(sp.tip)} Ideal vor dem Training oder an trainingsfreien Tagen.</p>
+        <button class="btn btn-primary btn-block" data-start="sport">▶ Vorbereitung starten</button></section>`; })()}
     <h2>Die Übungen von heute</h2>
     <div class="today-list">${w.steps.map(([id, s], i) => { const e = EX[id]; return `<a class="tl-item" href="#/uebung/${id}">
       <span class="num">${i + 1}</span><div class="figbox">${still(e)}</div>
@@ -183,10 +220,31 @@ function viewBuilder(id) {
     </div>`;
 }
 
-function viewInfo() {
-  return `<h1>Info</h1>
+function viewSettings() {
+  const st = stage();
+  return `<h1>Einstellungen</h1>
+    <section class="card"><h2>Dauer des Workouts</h2>
+      <div class="seg">${[5, 10, 15].map((m) => `<button data-sdur="${m}" aria-pressed="${S.dur === m}">${m} Minuten</button>`).join('')}</div>
+      <p class="small muted">Inklusive kurzer Vorbereitung vor jeder Übung.</p></section>
+    <section class="card"><h2>Schwierigkeit</h2>
+      <div class="seg">${Object.entries(LEVELS).map(([k, v]) => `<button data-slevel="${k}" aria-pressed="${S.level === k}">${v.label}</button>`).join('')}</div>
+      <p class="small muted">${S.level === 'leicht' ? 'Nur leichte Übungen, je 25 Sekunden – ideal zum Einstieg.' : S.level === 'mittel' ? 'Leichte und mittlere Übungen, je 30 Sekunden.' : 'Auch anspruchsvolle Übungen, je 35 Sekunden.'}</p></section>
+    <section class="card"><h2>Steigerung</h2>
+      <label class="switch"><input type="checkbox" id="sProg" ${S.progress ? 'checked' : ''}> Automatisch steigern</label>
+      <p class="small muted">Alle zwei Wochen eine Stufe höher (bis Stufe 4): jede Übung dauert 5 Sekunden länger, ab Stufe 2 kommen schwerere Übungen dazu.</p>
+      ${S.progress ? `<p class="small"><b>Aktuell: Stufe ${st} von 4</b> · ${baseSecs()} Sekunden je Übung${st < 4 ? ` · nächste Stufe am ${new Date(Date.parse(S.progStart) + (st + 1) * 14 * 864e5).toLocaleDateString('de-DE')}` : ''}</p>
+        <button class="btn btn-soft btn-sm" data-action="progreset">Wieder bei Stufe 0 beginnen</button>` : ''}</section>
+    <section class="card"><h2>Sportart</h2>
+      <p class="small muted">Mit Sportart enthält das Workout des Tages passende Übungen, und auf der Startseite gibt es ein Vorbereitungsprogramm.</p>
+      <div class="sports"><button data-ssport="" aria-pressed="${!S.sport}">➖ Keine</button>${sports.map((sp) => `<button data-ssport="${sp.id}" aria-pressed="${S.sport === sp.id}">${sp.icon} ${esc(sp.name)}</button>`).join('')}</div>
+      ${S.sport ? `<p class="small">${esc(SPORT[S.sport].tip)}</p>` : ''}</section>
+    ${viewInfo(true)}`;
+}
+function viewInfo(embedded = false) {
+  return `${embedded ? '' : '<h1>Info</h1>'}
     <section class="card"><h2>So funktioniert die App</h2><ul class="small">
-      <li><b>Workout des Tages:</b> jeden Tag neu, nie länger als 5 Minuten (inklusive kurzer Vorbereitung vor jeder Übung). Es beginnt mit Mobilisation für Rumpf und Beine und geht dann zur Stabilisation über.</li>
+      <li><b>Workout des Tages:</b> jeden Tag neu, 5, 10 oder 15 Minuten lang (inklusive kurzer Vorbereitung vor jeder Übung). Es beginnt mit Mobilisation für Rumpf und Beine und geht dann zur Stabilisation über. Schwierigkeit, Steigerung und Sportart stellst du in den Einstellungen ein.</li>
+      <li><b>Sportart-Vorbereitung:</b> feste Programme u. a. für Volleyball und Beachvolleyball (Sprunggelenk, Knie, Schulter, Rumpf).</li>
       <li><b>Übungen:</b> ${exercises.length} Übungen, filterbar nach Bereich (Rumpf, Beine) und Art (Mobilisation, Stabilisation). Die Figur zeigt jede Bewegung.</li>
       <li><b>Eigene Workouts:</b> Übungen auswählen, sortieren und die Dauer festlegen.</li>
       <li>Der Player zeigt immer die aktuelle Übung als animierte Figur, mit Timer, Signalton und auf Wunsch Sprachansage.</li>
@@ -214,18 +272,23 @@ function route() {
   else if (page === 'uebung') { view.innerHTML = viewExercise(arg); if (EX[arg]) animateIn($('detailFig'), EX[arg]); }
   else if (page === 'eigene') view.innerHTML = arg ? viewBuilder(arg) : viewCustomList();
   else if (page === 'info') view.innerHTML = viewInfo();
+  else if (page === 'einstellungen') view.innerHTML = viewSettings();
   else view.innerHTML = viewNotFound();
 }
 window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
 
 /* ---------------- Interaktion ---------------- */
-const findWorkout = (id) => id === 'tag' ? dailyWorkout() : state.custom.find((w) => w.id === id);
+const findWorkout = (id) => id === 'tag' ? dailyWorkout() : id === 'sport' ? sportWorkout() : state.custom.find((w) => w.id === id);
 const currentCustom = () => { const [p, id] = location.hash.replace(/^#\/?/, '').split('/'); return p === 'eigene' && state.custom.find((w) => w.id === id); };
 
 view.addEventListener('click', (ev) => {
   const t = ev.target.closest('button');
   if (!t) return;
   const w = currentCustom();
+  if (t.dataset.sdur) { S.dur = +t.dataset.sdur; save(); route(); return; }
+  if (t.dataset.slevel) { S.level = t.dataset.slevel; save(); route(); return; }
+  if (t.dataset.ssport !== undefined) { S.sport = t.dataset.ssport; save(); const y = scrollY; route(); scrollTo(0, y); return; }
+  if (t.dataset.action === 'progreset') { S.progStart = isoDay(); save(); route(); toast('Steigerung beginnt neu bei Stufe 0'); return; }
   if (t.dataset.fzone) { fZone = t.dataset.fzone; route(); }
   else if (t.dataset.fcat) { fCat = t.dataset.fcat; route(); }
   else if (t.dataset.start) { const wk = findWorkout(t.dataset.start); if (wk) startPlayer(wk.name, wk.steps); }
@@ -248,6 +311,7 @@ view.addEventListener('click', (ev) => {
   else if (w && t.dataset.del) { w.steps.splice(+t.dataset.del, 1); save(); route(); }
 });
 view.addEventListener('change', (ev) => {
+  if (ev.target.id === 'sProg') { S.progress = ev.target.checked; if (S.progress && !S.progStart) S.progStart = isoDay(); save(); route(); return; }
   const w = currentCustom();
   if (!w) return;
   if (ev.target.dataset.secs !== undefined) { w.steps[+ev.target.dataset.secs][1] = +ev.target.value; save(); route(); }

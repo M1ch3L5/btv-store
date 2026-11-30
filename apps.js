@@ -300,24 +300,24 @@ window.APPS = [
   {
     id: 'rumpf',
     name: 'Rumpf & Beine',
-    tagline: 'Täglich 5 Minuten mobilisieren und stabilisieren',
+    tagline: 'Täglich 5–15 Minuten mobilisieren und stabilisieren',
     category: 'Gesundheit',
     icon: 'apps/rumpf/icons/icon.svg',
     url: 'apps/rumpf/',
-    version: '1.0',
-    size: '≈ 90 KB',
+    version: '1.1',
+    size: '≈ 100 KB',
     offline: true,
     color: '#5b5bd6',
     description:
-      'Jeden Tag ein neues Workout von höchstens 5 Minuten: erst Rumpf und Beine mobilisieren, dann stabilisieren. Jede Übung zeigt eine animierte Figur, auch während des Trainings. ' +
-      'Aus 43 Übungen für Rumpf und Beine stellst du dir außerdem eigene Workouts zusammen.',
+      'Jeden Tag ein neues Workout von 5, 10 oder 15 Minuten: erst Rumpf und Beine mobilisieren, dann stabilisieren. Jede Übung zeigt eine animierte Figur, auch während des Trainings. ' +
+      'Schwierigkeit und automatische Steigerung stellst du selbst ein, für Volleyball, Beachvolleyball und andere Sportarten gibt es passende Vorbereitungsprogramme.',
     features: [
-      'Workout des Tages: jeden Tag neu, nie länger als 5 Minuten',
-      'Erst Mobilisation, dann Stabilisation, Rumpf und Beine im Wechsel',
-      '43 Übungen mit animierter Figur, filterbar nach Rumpf/Beine und Mobilisation/Stabilisation',
+      'Workout des Tages: jeden Tag neu, 5, 10 oder 15 Minuten',
+      'Schwierigkeit leicht, mittel oder schwer, automatische Steigerung alle zwei Wochen',
+      'Sportart-Vorbereitung u. a. für Volleyball und Beachvolleyball, Fußball, Handball, Laufen, Ski',
+      '48 Übungen mit animierter Figur, darunter Sprunglandung, einbeinige Kniebeuge und Nordic Hamstring',
       'Eigene Workouts: Übungen auswählen, sortieren, Dauer festlegen',
-      'Player zeigt immer die aktuelle Übung, mit Timer, Signalton und Sprachansage',
-      'Trainingsserie und Statistik, funktioniert offline'
+      'Player mit Timer, Signalton und Sprachansage, Trainingsserie, offline'
     ]
   },
   {

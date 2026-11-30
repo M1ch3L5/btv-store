@@ -335,5 +335,62 @@
   ];
   const ZC = {"becken-kippen": ["Rumpf", "Mobilisation"], "katze-kuh": ["Rumpf", "Mobilisation"], "fersensitz": ["Rumpf", "Mobilisation"], "arm-zur-decke": ["Rumpf", "Mobilisation"], "knie-brust-wechsel": ["Rumpf", "Mobilisation"], "becken-stand": ["Rumpf", "Mobilisation"], "sphinx": ["Rumpf", "Mobilisation"], "katzenbuckel-sitz": ["Rumpf", "Mobilisation"], "hueftbeuger": ["Beine", "Mobilisation"], "beinrueckseite": ["Beine", "Mobilisation"], "gesaess": ["Beine", "Mobilisation"], "knie-brust": ["Beine", "Mobilisation"], "vorbeuge-sitz": ["Beine", "Mobilisation"], "unterarmstuetz": ["Rumpf", "Stabilisation"], "unterarmstuetz-knie": ["Rumpf", "Stabilisation"], "diagonal": ["Rumpf", "Stabilisation"], "dead-bug": ["Rumpf", "Stabilisation"], "curl-up": ["Rumpf", "Stabilisation"], "superman": ["Rumpf", "Stabilisation"], "schwimmer": ["Rumpf", "Stabilisation"], "rueckenstrecker": ["Rumpf", "Stabilisation"], "hueftstrecken": ["Rumpf", "Stabilisation"], "wand-engel": ["Rumpf", "Stabilisation"], "kniebeuge": ["Beine", "Stabilisation"], "ausfallschritt": ["Beine", "Stabilisation"], "wandsitzen": ["Beine", "Stabilisation"], "bruecke": ["Beine", "Stabilisation"], "bruecke-einbeinig": ["Beine", "Stabilisation"]};
   const taken = base.filter((e) => ZC[e.id]).map((e) => ({ ...e, zone: ZC[e.id][0], cat: ZC[e.id][1], secs: Math.min(e.secs, 40) }));
-  self.RUMPF.exercises = [...taken, ...add];
+  /* ---------- Zusätzliche Übungen für Sprung- und Ballsportarten ---------- */
+  const sport = [
+    { id: 'sprung-landung', name: 'Strecksprung mit weicher Landung', zone: 'Beine', cat: 'Stabilisation', pos: 'Stand', secs: 30, level: 3,
+      reps: '6–8 Sprünge, nach jeder Landung 2 Sekunden stabil halten',
+      steps: ['Hüftbreit stehen, in eine halbe Kniebeuge gehen, die Arme schwingen nach hinten.', 'Kraftvoll nach oben abspringen, die Arme gehen mit nach oben.', 'Leise und weich auf den Fußballen landen, die Knie zeigen über die Fußspitzen und knicken nicht nach innen.', 'In der Landung kurz stabil halten, dann der nächste Sprung.'],
+      focus: 'Trainiert die saubere Landung – die wichtigste Vorbeugung gegen Knie- und Sprunggelenksverletzungen im Volleyball und anderen Sprungsportarten.',
+      caution: 'Nur ohne Knie- oder Sprunggelenksbeschwerden. Auf weichem Untergrund oder in Turnschuhen üben.',
+      A: P(STAND, { hip: [118, 146], sh: [150, 100], a1: { p: [112, 132] }, a2: { p: [116, 134] } }),
+      B: P(STAND, { hip: [150, 90], sh: [152, 34], l1: { p: [154, 180], fa: 60 }, l2: { p: [146, 180], fa: 60 }, a1: { p: [160, -6] }, a2: { p: [150, -4] } }) },
+    { id: 'einbein-kniebeuge', name: 'Einbeinige Kniebeuge', zone: 'Beine', cat: 'Stabilisation', pos: 'Stand', secs: 30, sides: true, level: 3,
+      reps: 'Langsam, etwa 6-mal je Seite',
+      steps: ['Auf einem Bein stehen, das andere Bein leicht nach vorn heben, die Arme nach vorn.', 'Langsam in eine kleine Kniebeuge gehen, das Gesäß schiebt nach hinten.', 'Das Knie bleibt über dem Fuß und knickt nicht nach innen.', 'Kontrolliert wieder aufrichten.'],
+      focus: 'Kräftigt Oberschenkel und Gesäß einbeinig und schult die Knieachse – wie bei Absprung und Landung.',
+      caution: 'Nur so tief, wie du das Knie gerade halten kannst.',
+      A: P(STAND, { l1: { p: [188, 160], fa: 0, b: -1 }, a1: { p: [204, 86] }, a2: { p: [202, 90] } }),
+      B: P(STAND, { hip: [128, 136], sh: [160, 88], l1: { p: [212, 166], fa: -10 }, l2: { p: [146, 194], fa: 0 }, a1: { p: [210, 96] }, a2: { p: [208, 100] } }) },
+    { id: 'y-heben', name: 'Arme in Y-Form heben', zone: 'Rumpf', cat: 'Stabilisation', pos: 'Bauchlage', secs: 30, level: 2,
+      reps: 'Langsam heben, 2 Sekunden halten, etwa 8-mal',
+      steps: ['Bauchlage, die Arme schräg nach vorn ausgestreckt wie ein Y, Daumen zeigen nach oben.', 'Stirn knapp über dem Boden, der Blick geht nach unten.', 'Arme und Brust leicht anheben, die Schulterblätter ziehen nach hinten unten.', 'Langsam wieder ablegen.'],
+      focus: 'Stärkt die Muskeln zwischen den Schulterblättern und schützt die Schulter bei Aufschlag, Angriff und Würfen.',
+      A: P(PRONE, { a1: { p: [40, 193] }, a2: { p: [44, 194] } }),
+      B: P(PRONE, { sh: [104, 185], a1: { p: [44, 172] }, a2: { p: [48, 174] } }) },
+    { id: 'nordic', name: 'Nordic Hamstring (vorsichtig)', zone: 'Beine', cat: 'Stabilisation', pos: 'Kniestand', secs: 30, level: 3,
+      reps: 'Langsam nach vorn lassen, etwa 4–5-mal',
+      steps: ['Aufrecht knien, die Fersen werden festgehalten (Partner) oder unter einem Sofa eingeklemmt.', 'Den Körper gerade halten und langsam nach vorn sinken lassen.', 'So weit, wie du die Bewegung mit der Oberschenkelrückseite bremsen kannst, dann mit den Händen abfangen.', 'Mit den Händen abdrücken und zurück in den Kniestand.'],
+      focus: 'Kräftigt die Oberschenkelrückseite exzentrisch – nachweislich wirksam gegen Zerrungen bei Sprints und Sprüngen.',
+      caution: 'Anspruchsvoll: anfangs nur ein kleines Stück nach vorn. Weiche Unterlage unter die Knie legen.',
+      A: { hip: [150, 148], sh: [152, 92], f: 1, l1: { p: [104, 194], fa: 180 }, l2: { p: [108, 194], fa: 180 }, a1: { p: [166, 140] }, a2: { p: [162, 142] } },
+      B: { hip: [176, 157], sh: [208, 111], f: 1, l1: { p: [104, 194], fa: 180 }, l2: { p: [108, 194], fa: 180 }, a1: { p: [226, 152] }, a2: { p: [222, 154] } } },
+    { id: 'wade-einbein', name: 'Einbeiniger Zehenstand', zone: 'Beine', cat: 'Stabilisation', pos: 'Stand', secs: 30, sides: true, level: 2,
+      reps: 'Langsam hoch und runter, etwa 12-mal je Seite',
+      steps: ['Auf einem Bein stehen, das andere Bein hinten anwinkeln. Bei Bedarf eine Hand an die Wand.', 'Langsam auf den Fußballen hochdrücken, so hoch es geht.', 'Kurz halten und langsam absenken.'],
+      focus: 'Kräftigt Wade und Achillessehne und stabilisiert das Sprunggelenk – wichtig für Sprünge, besonders im Sand.',
+      A: P(STAND, { l1: { p: [122, 150], fa: 170 }, a1: { p: [158, 102] }, a2: { p: [150, 104] } }),
+      B: P(STAND, { hip: [150, 98], sh: [150, 42], l2: { p: [146, 186], fa: 62 }, l1: { p: [122, 142], fa: 170 }, a1: { p: [158, 96] }, a2: { p: [150, 98] } }) }
+  ];
+  /* Sportart-Vorbereitung: feste Abfolgen (Aufwärmen, Stabilität, Kraft) */
+  self.RUMPF.sports = [
+    { id: 'volleyball', name: 'Volleyball', icon: '🏐', ex: ['knieheben', 'beinpendeln', 'tiefe-hocke', 'wade-einbein', 'einbeinstand', 'sprung-landung', 'einbein-kniebeuge', 'y-heben', 'wand-engel', 'unterarmstuetz', 'dead-bug'],
+      tip: 'Schwerpunkte: Sprunggelenk und Knie für Absprung und Landung, Schulter für Aufschlag und Angriff, Rumpf für die Körperspannung am Netz.' },
+    { id: 'beachvolleyball', name: 'Beachvolleyball', icon: '🏖️', ex: ['knieheben', 'wade-wand', 'tiefe-hocke', 'wadenheben', 'wade-einbein', 'einbeinstand', 'sprung-landung', 'ausfallschritt', 'y-heben', 'unterarmstuetz', 'hueftstrecken'],
+      tip: 'Im Sand arbeiten Waden, Achillessehne und Fußmuskeln besonders hart. Mach das Programm am besten barfuß im Sand und steigere die Sprünge langsam.' },
+    { id: 'fussball', name: 'Fußball', icon: '⚽', ex: ['beinpendeln', 'knieheben', 'ausfallschritt', 'nordic', 'einbeinstand', 'einbein-kniebeuge', 'sprung-landung', 'unterarmstuetz', 'bruecke-einbeinig'],
+      tip: 'Angelehnt an das Präventionsprogramm „FIFA 11+“: Oberschenkelrückseite, Knieachse und Rumpf.' },
+    { id: 'handball', name: 'Handball', icon: '🤾', ex: ['knieheben', 'beinpendeln', 'ausfallschritt', 'einbeinstand', 'sprung-landung', 'einbein-kniebeuge', 'nordic', 'y-heben', 'unterarmstuetz'],
+      tip: 'Landungen nach dem Sprungwurf und schnelle Richtungswechsel: Knie und Sprunggelenk stabilisieren, Wurfschulter kräftigen.' },
+    { id: 'basketball', name: 'Basketball', icon: '🏀', ex: ['knieheben', 'tiefe-hocke', 'wade-einbein', 'einbeinstand', 'sprung-landung', 'einbein-kniebeuge', 'nordic', 'unterarmstuetz', 'dead-bug'],
+      tip: 'Viele Sprünge und Stopps: saubere Landung, Sprunggelenk und Rumpf.' },
+    { id: 'laufen', name: 'Laufen', icon: '🏃', ex: ['beinpendeln', 'wade-wand', 'bruecke', 'einbeinstand', 'wade-einbein', 'ausfallschritt', 'hueftstrecken', 'unterarmstuetz'],
+      tip: 'Gesäß, Waden und Rumpf tragen jeden Schritt – gut gegen Läuferknie und Achillesbeschwerden.' },
+    { id: 'tennis', name: 'Tennis / Badminton', icon: '🎾', ex: ['arm-zur-decke', 'beinpendeln', 'ausfallschritt', 'einbeinstand', 'y-heben', 'wand-engel', 'unterarmstuetz', 'dead-bug'],
+      tip: 'Rumpfrotation, Ausfallschritte und eine stabile Schulter.' },
+    { id: 'ski', name: 'Skifahren', icon: '🎿', ex: ['tiefe-hocke', 'wandsitzen', 'kniebeuge', 'einbein-kniebeuge', 'ausfallschritt', 'einbeinstand', 'unterarmstuetz', 'sprung-landung'],
+      tip: 'Kraftausdauer in den Oberschenkeln und Kniestabilität – ideal ein paar Wochen vor dem Skiurlaub.' },
+    { id: 'rad', name: 'Radfahren', icon: '🚴', ex: ['hueftbeuger', 'beinrueckseite', 'katze-kuh', 'bruecke', 'superman', 'unterarmstuetz', 'rueckenstrecker'],
+      tip: 'Gegenpol zur gebeugten Haltung auf dem Rad: Hüfte öffnen, Rücken und Gesäß kräftigen.' }
+  ];
+  self.RUMPF.exercises = [...taken, ...add, ...sport];
 })();

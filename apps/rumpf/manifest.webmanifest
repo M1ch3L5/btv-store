@@ -1,8 +1,8 @@
 {
   "id": "./",
-  "name": "Rumpf & Beine – 5 Minuten",
+  "name": "Rumpf & Beine",
   "short_name": "Rumpf & Beine",
-  "description": "Tägliches 5-Minuten-Workout zur Mobilisation und Stabilisation von Rumpf und Beinen, dazu eigene Workouts.",
+  "description": "Tägliches Workout (5–15 Minuten) zur Mobilisation und Stabilisation von Rumpf und Beinen, dazu eigene Workouts.",
   "lang": "de",
   "start_url": "./",
   "scope": "./",
