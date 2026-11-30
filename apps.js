@@ -364,7 +364,7 @@ window.APPS = [
     category: 'Planung',
     icon: 'apps/studikalender/icons/icon.svg',
     url: 'apps/studikalender/',
-    version: '1.0',
+    version: '1.1',
     size: '≈ 90 KB',
     offline: true,
     color: '#3b6fd8',
@@ -372,6 +372,9 @@ window.APPS = [
       'Der Kalender fürs Studium: Trag Vorlesungen, Training, Spiele, Prüfungen, Lerngruppen und Job ein oder abonniere vorhandene Kalender wie deinen Uni-Stundenplan oder den Spielplan deiner Liga. ' +
       'Dein Wochenende legst du selbst fest (Standard Donnerstag bis Sonntag). Vorlesungen laufen nur in der Vorlesungszeit, Überschneidungen werden angezeigt, und mit dem Export landen alle Termine samt Erinnerung im Handy-Kalender.',
     features: [
+      'Prüfungsphase & Lernplan: Lernblöcke automatisch in freie Zeiten vor der Prüfung',
+      'Mensa-Speiseplan mit Preisen und Veggie-Filter (OpenMensa, online)',
+      'Feiertage und Schulferien deines Bundeslands; Vorlesungen fallen an Feiertagen aus',
       '7 Termin-Arten mit passenden Feldern (Raum, Gegner, Treffzeit …)',
       'Wöchentliche oder 14-tägliche Termine, einzelne Termine ausfallen lassen',
       'Kalender-Abos (.ics/webcal) mit automatischer Aktualisierung, .ics-Import',

@@ -43,8 +43,12 @@ const TYPES = [
   { id: 'job', name: 'Job', icon: '💼', color: '#a8811a',
     fields: [{ k: 'employer', label: 'Arbeitgeber' }, { k: 'place', label: 'Ort' }] },
   { id: 'sonstiges', name: 'Sonstiges', icon: '📌', color: '#3e8fa6',
-    fields: [{ k: 'place', label: 'Ort' }] }
+    fields: [{ k: 'place', label: 'Ort' }] },
+  { id: 'lernen', name: 'Lernen', icon: '📖', color: '#0f8b8d',
+    fields: [{ k: 'module', label: 'Fach/Modul' }, { k: 'place', label: 'Ort' }] },
+  { id: 'frei', name: 'Feiertag/Ferien', icon: '', color: '#d4a017', hidden: true, fields: [] }
 ];
+const PICK_TYPES = TYPES.filter((t) => !t.hidden);
 const TYPE = Object.fromEntries(TYPES.map((t) => [t.id, t]));
 
 /* ---------------- Zustand ---------------- */
@@ -55,6 +59,7 @@ state.events = state.events || [];
 state.semesters = state.semesters || [];
 state.subs = state.subs || [];
 state.hidden = state.hidden || {};
+state.study = state.study || {};
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(state)); }
   catch { toast('Speicher voll – bitte große Abos entfernen'); }
@@ -78,6 +83,8 @@ function titleOf(ev) {
   if (ev.type === 'spiel' && f.opponent) return `${f.home === 'Auswärts' ? 'Auswärts bei' : 'Heimspiel gegen'} ${f.opponent}`;
   if (ev.type === 'training' && f.sport) return `Training ${f.sport}`;
   if (ev.type === 'vorlesung' && f.module) return `${f.kind || 'Vorlesung'} ${f.module}`;
+  if (ev.type === 'pruefung' && f.module) return `Prüfung ${f.module}`;
+  if (ev.type === 'lernen' && f.module) return `Lernen ${f.module}`;
   return TYPE[ev.type].name;
 }
 /* Eigene Termine: Einzeltermine und Serien (wöchentlich / alle 2 Wochen) */
@@ -97,6 +104,7 @@ function ownOccurrences(from, to) {
       if (ev.until && d > ev.until) break;
       if ((ev.skip || []).includes(d)) continue;
       if (ev.semesterOnly && !inLectureTime(d)) continue;
+      if (ev.semesterOnly && state.settings.holSkip !== false && publicHolidayOn(d)) continue;
       add(d);
     }
   }
@@ -128,7 +136,7 @@ function subOccurrences(from, to) {
   return out;
 }
 function occurrences(from, to) {
-  return [...ownOccurrences(from, to), ...subOccurrences(from, to)]
+  return [...ownOccurrences(from, to), ...subOccurrences(from, to), ...studyOccurrences(from, to), ...holidayOccurrences(from, to)]
     .sort((a, b) => a.date.localeCompare(b.date) || (b.allDay - a.allDay) || a.s - b.s);
 }
 const colorOf = (o) => (o.src === 'sub' && o.sub.color) || TYPE[o.type].color;
@@ -204,7 +212,7 @@ function occRow(o, conf) {
   const t = TYPE[o.type];
   return `<button class="occ" data-occ="${esc(o.id)}" style="--c:${colorOf(o)}">
     <span class="occ-time">${o.allDay ? 'ganztägig' : `${fromMin(o.s)}<small>${o.e >= 1440 ? '24:00' : fromMin(o.e)}</small>`}</span>
-    <span class="occ-body"><b>${t.icon} ${esc(o.title)}</b>
+    <span class="occ-body"><b>${t.icon ? t.icon + ' ' : ''}${esc(o.title)}</b>
       <small>${[o.loc, o.src === 'sub' ? `Abo: ${o.sub.name}` : '', o.ev && o.ev.type === 'spiel' && o.ev.f.meet ? `Treffen ${o.ev.f.meet}${o.ev.f.meetPlace ? ' · ' + o.ev.f.meetPlace : ''}` : ''].filter(Boolean).map(esc).join(' · ')}</small>
       ${c ? `<small class="warn">⚠️ Überschneidung mit ${esc([...new Set(c)].join(', '))}</small>` : ''}</span>
   </button>`;
@@ -216,15 +224,16 @@ function viewHome() {
   const list = occurrences(from, to);
   const conf = conflicts(list);
   const nowMin = new Date().getHours() * 60 + new Date().getMinutes();
-  const next = list.find((o) => o.date > from || (!o.allDay && o.e > nowMin) || o.allDay);
+  const next = list.find((o) => o.src !== 'hol' && (o.date > from || (!o.allDay && o.e > nowMin) || o.allDay));
   const days = [...new Set([from, ...list.map((o) => o.date)])];
   const brk = breakOf(from);
   const sem = semesterOf(from);
   return `<div class="home-head"><div><p class="eyebrow">${esc(fmtDay(from, { weekday: 'long' }))}${isWeekend(from) ? ' · <span class="we-tag">Wochenende</span>' : ''}</p>
       <h1>${esc(fmtDay(from, { day: 'numeric', month: 'long', year: 'numeric' }))}</h1>
-      <p class="muted small">KW ${kw(from)}${sem ? ` · ${esc(sem.name)}${brk ? ` · ${esc(brk.name)}` : ''}` : ''}</p></div></div>
+      <p class="muted small">KW ${kw(from)}${sem ? ` · ${esc(sem.name)}${brk ? ` · ${esc(brk.name)}` : ''}` : ''}${publicHolidayOn(from) ? ` · 🎉 ${esc(publicHolidayOn(from).name)}` : ''}</p></div></div>
     ${next ? `<section class="card next" style="--c:${colorOf(next)}"><p class="eyebrow">Als Nächstes</p>
       <h2>${TYPE[next.type].icon} ${esc(next.title)}</h2><p class="small">${esc(dayLabel(next.date))}, ${timeTxt(next)}${next.loc ? ' · ' + esc(next.loc) : ''}</p></section>` : ''}
+    ${mensaCard()}
     ${!state.events.length && !state.subs.length ? `<section class="card empty"><h2>Willkommen! 👋</h2>
       <p>Trag deine Vorlesungen, dein Training und deine Spiele ein oder abonniere vorhandene Kalender, zum Beispiel den Stundenplan deiner Uni oder den Spielplan deines Vereins.</p>
       <div class="btn-row"><a class="btn btn-primary" href="#/neu">＋ Termin eintragen</a><a class="btn btn-soft" href="#/abos">Kalender abonnieren</a></div>
@@ -330,8 +339,8 @@ function viewMonth(ym) {
     ${state.semesters.length ? '<p class="muted small"><span class="brk-key"></span> vorlesungsfreie Zeit</p>' : ''}`;
 }
 function legend() {
-  const used = new Set([...state.events.map((e) => e.type), ...state.subs.map((s) => s.type)]);
-  return `<div class="legend">${TYPES.filter((t) => used.has(t.id)).map((t) => `<span><i style="background:${t.color}"></i>${t.icon} ${t.name}</span>`).join('')}<span><i class="we-key"></i>Wochenende</span></div>`;
+  const used = new Set([...state.events.map((e) => e.type), ...state.subs.map((s) => s.type), ...(Object.keys(state.study || {}).length ? ['lernen'] : []), ...(state.settings.region ? ['frei'] : [])]);
+  return `<div class="legend">${TYPES.filter((t) => used.has(t.id)).map((t) => `<span><i style="background:${t.color}"></i>${t.icon || '🎉'} ${t.name}</span>`).join('')}<span><i class="we-key"></i>Wochenende</span></div>`;
 }
 
 /* ---------------- Termin anlegen / bearbeiten ---------------- */
@@ -355,7 +364,7 @@ function viewForm(id, params) {
   return `<a class="back" href="javascript:history.back()">‹ Zurück</a>
     <h1>${id ? 'Termin bearbeiten' : 'Neuer Termin'}</h1>
     <form id="evForm" class="card" novalidate>
-      <div class="types">${TYPES.map((t) => `<button type="button" data-type="${t.id}" aria-pressed="${f.type === t.id}" style="--c:${t.color}"><span>${t.icon}</span>${t.name}</button>`).join('')}</div>
+      <div class="types">${PICK_TYPES.map((t) => `<button type="button" data-type="${t.id}" aria-pressed="${f.type === t.id}" style="--c:${t.color}"><span>${t.icon}</span>${t.name}</button>`).join('')}</div>
       <label class="field">Titel <span class="muted small">(optional – sonst automatisch)</span><input id="fTitle" value="${esc(f.title)}" placeholder="${esc(titleOf({ ...f, title: '' }))}" autocomplete="off"></label>
       <div class="grid2">${T.fields.map(field).join('')}</div>
       <div class="grid2">
@@ -411,7 +420,7 @@ function showOcc(id) {
   const f = o.ev ? o.ev.f || {} : {};
   const rows = o.ev ? t.fields.filter((x) => f[x.k]).map((x) => `<dt>${x.label}</dt><dd>${esc(f[x.k])}</dd>`).join('') : '';
   const dlg = $('dlg');
-  dlg.innerHTML = `<div class="d-head" style="--c:${colorOf(o)}"><span class="d-type">${t.icon} ${t.name}${o.src === 'sub' ? ` · Abo „${esc(o.sub.name)}“` : ''}</span>
+  dlg.innerHTML = `<div class="d-head" style="--c:${colorOf(o)}"><span class="d-type">${t.icon ? t.icon + ' ' : ''}${t.name}${o.src === 'sub' ? ` · Abo „${esc(o.sub.name)}“` : ''}</span>
       <button class="icon-btn" data-close aria-label="Schließen">✕</button></div>
     <h2>${esc(o.title)}</h2>
     <p>${esc(fmtDay(o.date))}${isWeekend(o.date) ? ' <span class="we-tag">WE</span>' : ''}<br><b>${timeTxt(o)}</b>${o.ev && o.ev.repeat !== 'none' ? ` · ${o.ev.repeat === 'weekly' ? 'jede Woche' : 'alle 2 Wochen'}` : ''}</p>
@@ -424,6 +433,7 @@ function showOcc(id) {
       ${o.src === 'own' ? `<a class="btn btn-primary" href="#/bearbeiten/${o.ev.id}" data-close>Bearbeiten</a>` : ''}
       ${o.src === 'own' && o.ev.repeat !== 'none' ? `<button class="btn btn-soft" data-skip="${esc(o.id)}">Nur diesen Termin ausfallen lassen</button>` : ''}
       ${o.src === 'sub' ? `<button class="btn btn-soft" data-hide="${esc(`sub:${o.sub.id}:${o.o.uid}:${o.o.s}`)}">Diesen Termin ausblenden</button>` : ''}
+      ${o.src === 'study' ? `<button class="btn btn-primary" data-studytoggle="${o.plan.id}:${o.idx}">${o.block.done ? 'Doch nicht erledigt' : '✓ Erledigt'}</button><a class="btn btn-soft" href="#/lernen/${encodeURIComponent(o.plan.key)}" data-close>Zum Lernplan</a>` : ''}
     </div>`;
   dlg.showModal();
 }
@@ -437,6 +447,11 @@ $('dlg').addEventListener('click', (e) => {
     const ev = state.events.find((x) => x.id === evId);
     ev.skip = [...new Set([...(ev.skip || []), date])];
     save(); dlg.close(); route(); toast('Termin fällt an diesem Tag aus');
+  } else if (b.dataset.studytoggle) {
+    const [pid, i] = b.dataset.studytoggle.split(':');
+    const blk = state.study[pid].blocks[+i];
+    blk.done = !blk.done;
+    save(); dlg.close(); route(); toast(blk.done ? 'Super, Block erledigt! 💪' : 'Wieder offen');
   } else if (b.dataset.hide) {
     state.hidden[b.dataset.hide] = true;
     save(); dlg.close(); route(); toast('Termin ausgeblendet');
@@ -456,21 +471,21 @@ function viewSubs() {
       <p class="small">${(s.occ || []).length} Termine · ${TYPE[s.type].name}${s.lastSync ? ` · aktualisiert ${new Date(s.lastSync).toLocaleString('de-DE', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}` : ''}</p>
       ${s.error ? `<p class="warn small">⚠️ ${esc(s.error)}</p>` : ''}
       <div class="btn-row">${s.url ? `<button class="btn btn-soft btn-sm" data-subsync="${s.id}">⟳ Aktualisieren</button>` : ''}
-        <select class="btn-sm sel" data-subtype="${s.id}" aria-label="Termin-Art">${TYPES.map((t) => `<option value="${t.id}" ${s.type === t.id ? 'selected' : ''}>${t.icon} ${t.name}</option>`).join('')}</select>
+        <select class="btn-sm sel" data-subtype="${s.id}" aria-label="Termin-Art">${PICK_TYPES.map((t) => `<option value="${t.id}" ${s.type === t.id ? 'selected' : ''}>${t.icon} ${t.name}</option>`).join('')}</select>
         <button class="btn btn-danger btn-sm" data-subdel="${s.id}">Entfernen</button></div>
     </section>`).join('')}
     <section class="card"><h2>Neues Abo</h2>
       <form id="subForm">
         <label class="field">Name<input id="sName" placeholder="z. B. Stundenplan WiSe" required autocomplete="off"></label>
         <label class="field">Abo-Link (https:// oder webcal://)<input id="sUrl" type="url" placeholder="https://…/kalender.ics" required autocomplete="off"></label>
-        <label class="field">Termine gehören zu<select id="sType">${TYPES.map((t) => `<option value="${t.id}">${t.icon} ${t.name}</option>`).join('')}</select></label>
+        <label class="field">Termine gehören zu<select id="sType">${PICK_TYPES.map((t) => `<option value="${t.id}">${t.icon} ${t.name}</option>`).join('')}</select></label>
         <button class="btn btn-primary btn-block" type="submit">Abonnieren</button>
       </form>
       <p class="small muted" style="margin-top:12px">Wo finde ich den Link? In vielen Uni-Portalen unter „Stundenplan exportieren/abonnieren“, bei Google Kalender unter Einstellungen → Kalender → „Privatadresse im iCal-Format“, bei Liga-Portalen oft als „Kalender abonnieren“.</p>
     </section>
     <section class="card"><h2>.ics-Datei importieren</h2>
       <p class="small muted">Für Kalender ohne Abo-Link. Importierte Dateien werden nicht automatisch aktualisiert.</p>
-      <label class="field">Termine gehören zu<select id="iType">${TYPES.map((t) => `<option value="${t.id}">${t.icon} ${t.name}</option>`).join('')}</select></label>
+      <label class="field">Termine gehören zu<select id="iType">${PICK_TYPES.map((t) => `<option value="${t.id}">${t.icon} ${t.name}</option>`).join('')}</select></label>
       <button class="btn btn-soft btn-block" data-action="import-ics">Datei auswählen</button>
     </section>
     ${Object.keys(state.hidden).length ? `<p class="center"><button class="btn btn-soft btn-sm" data-action="unhide">Ausgeblendete Abo-Termine wieder anzeigen (${Object.keys(state.hidden).length})</button></p>` : ''}
@@ -537,15 +552,20 @@ function route() {
   const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
   const [page, arg] = path.split('/');
   const params = new URLSearchParams(query);
-  const tab = { '': 'heute', woche: 'woche', tag: 'woche', monat: 'monat', abos: 'abos', einstellungen: 'mehr' }[page] || '';
+  const tab = { '': 'heute', woche: 'woche', tag: 'woche', monat: 'monat', lernen: 'lernen', mehr: 'mehr', abos: 'mehr', einstellungen: 'mehr', mensa: 'mehr', ferien: 'mehr' }[page] || '';
   document.querySelectorAll('.tabbar a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
   $('fab').hidden = !['', 'woche', 'tag', 'monat'].includes(page);
   if (page !== 'neu' && page !== 'bearbeiten') form = null;
+  if (page === 'ferien' || state.settings.showFer) loadFerien();
   view.innerHTML =
     page === 'woche' ? viewWeek(arg) :
     page === 'tag' ? viewDay(arg) :
     page === 'monat' ? viewMonth(arg) :
     page === 'abos' ? viewSubs() :
+    page === 'lernen' ? viewStudy(arg) :
+    page === 'mehr' ? viewMore() :
+    page === 'mensa' ? viewMensa() :
+    page === 'ferien' ? viewHolidays() :
     page === 'einstellungen' ? viewSettings() :
     page === 'neu' ? viewForm(null, params) :
     page === 'bearbeiten' ? viewForm(arg, params) : viewHome();
@@ -572,6 +592,15 @@ view.addEventListener('click', async (e) => {
   }
   const b = e.target.closest('button');
   if (!b) return;
+  /* Mensa & Lernen */
+  if (b.dataset.action === 'mensa-near') {
+    navigator.geolocation.getCurrentPosition((p) => mensaSearch(p.coords.latitude, p.coords.longitude), () => toast('Standort nicht verfügbar – gib eine Stadt ein'), { timeout: 15000 });
+    return;
+  }
+  if (b.dataset.mensapick) { const c = mensaResults.find((x) => String(x.id) === b.dataset.mensapick); state.settings.mensa = { id: c.id, name: c.name, city: c.city }; save(); route(); toast('Mensa gespeichert'); return; }
+  if (b.dataset.action === 'mensa-change') { state.settings.mensa = null; mensaResults = null; save(); route(); return; }
+  if (b.dataset.mday) { mensaDay = b.dataset.mday; route(); return; }
+  if (b.dataset.studydel) { if (confirm('Lernplan löschen?')) { delete state.study[b.dataset.studydel]; save(); route(); } return; }
   /* Formular */
   if (form && b.dataset.type) {
     readForm();
@@ -615,6 +644,10 @@ view.addEventListener('click', async (e) => {
 });
 view.addEventListener('change', (e) => {
   const t = e.target;
+  if (t.id === 'region') { state.settings.region = t.value; save(); route(); return; }
+  if (t.dataset.setting) { state.settings[t.dataset.setting] = t.checked; save(); route(); return; }
+  if (t.id === 'mensaPrice' || t.id === 'mensaVeg') { state.settings[t.id] = t.value; save(); route(); return; }
+  if (t.dataset.sdone) { const [pid, i] = t.dataset.sdone.split(':'); state.study[pid].blocks[+i].done = t.checked; save(); route(); return; }
   if (form && ['fRepeat', 'fAllDay', 'fSem', 'fDate'].includes(t.id)) {
     readForm();
     if (t.id === 'fRepeat') { form.repeatTouched = true; if (t.value !== 'none' && TYPE[form.type].semester) form.semesterOnly = true; }
@@ -639,7 +672,7 @@ view.addEventListener('change', (e) => {
       try {
         const d = JSON.parse(text);
         if (!d || !Array.isArray(d.events)) throw new Error();
-        state = { settings: { ...state.settings, ...d.settings }, events: d.events, semesters: d.semesters || [], subs: d.subs || [], hidden: d.hidden || {} };
+        state = { settings: { ...state.settings, ...d.settings }, events: d.events, semesters: d.semesters || [], subs: d.subs || [], hidden: d.hidden || {}, study: d.study || {} };
         save(); route(); toast('Sicherung eingespielt');
       } catch { toast('Die Datei konnte nicht gelesen werden'); }
     });
@@ -649,6 +682,8 @@ view.addEventListener('change', (e) => {
 view.addEventListener('submit', async (e) => {
   e.preventDefault();
   const fm = e.target;
+  if (fm.id === 'studyForm') { studySubmit(fm); return; }
+  if (fm.id === 'mensaForm') { mensaCity($('mensaCity').value); return; }
   if (fm.id === 'evForm') {
     readForm();
     const f = form;

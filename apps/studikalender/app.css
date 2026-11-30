@@ -204,3 +204,63 @@ code { font-size: .8rem; background: var(--surface-2); padding: 1px 5px; border-
   .grid:not([style*="--cols:1"]) .g-ev span { display: none; }
   .ad-ev { font-size: .6rem; padding: 1px 3px; }
 }
+
+/* Lernen */
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.kpi { background: var(--surface-2); border-radius: 12px; padding: 10px 4px; }
+.kpi b { display: block; font-size: 1.05rem; }
+.kpi span { font-size: .72rem; color: var(--muted); }
+.bar { height: 7px; border-radius: 99px; background: var(--surface-2); overflow: hidden; margin: 8px 0 4px; }
+.bar > div { height: 100%; background: #0f8b8d; border-radius: 99px; }
+.exam { display: block; text-decoration: none; color: var(--text); border-left: 5px solid var(--c); }
+.ex-h { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.ex-h b, .ex-h small { display: block; }
+.ex-h small { color: var(--muted); }
+.ex-h h2 { margin: 0; }
+.cd { text-align: center; background: var(--surface-2); border-radius: 12px; padding: 6px 10px; font-size: .72rem; color: var(--muted); flex: none; }
+.cd b { display: block; font-size: 1.3rem; color: var(--text); }
+.cd.hot { background: #c2364b; color: #ffe; }
+.cd.hot b { color: #fff; }
+.link-like { color: var(--brand); font-weight: 600; }
+.phase { background: linear-gradient(135deg, #c2364b, #8656cf); color: #fff; border: 0; }
+.phase h2 { margin: 2px 0 12px; }
+.phase .eyebrow { color: rgba(255,255,255,.8); }
+.ptl { position: relative; height: 26px; border-bottom: 2px solid rgba(255,255,255,.5); }
+.ptl span { position: absolute; bottom: 2px; transform: translateX(-50%); font-size: 1.1rem; }
+.ptl-l { display: flex; justify-content: space-between; font-size: .7rem; opacity: .85; margin-top: 4px; }
+.sday { padding: 8px 0; border-bottom: 1px solid var(--border); }
+.sday:last-child { border-bottom: 0; }
+.sday.past { opacity: .7; }
+.sday.is-today b { color: #0f8b8d; }
+.sblk { display: flex; gap: 10px; align-items: center; padding: 5px 0 0 4px; font-size: .9rem; }
+.sblk input { width: 20px; height: 20px; accent-color: #0f8b8d; }
+.sblk small { color: var(--muted); }
+.sblk.done span { text-decoration: line-through; color: var(--muted); }
+.sblk.missed small { color: #c2364b; font-weight: 600; }
+.tip { background: color-mix(in srgb, #0f8b8d 10%, var(--surface)); }
+/* Mensa */
+.meal { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+.meal:last-child { border-bottom: 0; }
+.meal small { display: block; font-size: .72rem; }
+.meal b { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.mensa-card h2 { font-size: 1rem; }
+.daypick { display: flex; gap: 6px; margin: 0 0 10px; overflow-x: auto; }
+.daypick button { flex: 1; min-width: 52px; border: 1px solid var(--border); background: var(--surface); color: var(--text); border-radius: 12px; padding: 6px 4px; font: inherit; cursor: pointer; }
+.daypick button small { display: block; font-size: .7rem; color: var(--muted); }
+.daypick button[aria-pressed="true"] { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+.daypick button[aria-pressed="true"] small { color: inherit; }
+.filters { display: flex; gap: 8px; margin: 0 0 12px; }
+.filters select, .txt { flex: 1; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 9px 10px; font: inherit; font-size: .88rem; min-width: 0; }
+.mres { margin-top: 10px; }
+.mres-row { display: block; width: 100%; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--border); padding: 10px 2px; color: var(--text); font: inherit; cursor: pointer; }
+.mres-row small { display: block; color: var(--muted); }
+/* Mehr & Ferien */
+.more-grid { display: grid; gap: 10px; }
+.more-tile { display: flex; gap: 14px; align-items: center; text-decoration: none; color: var(--text); margin: 0; }
+.more-tile > span:first-child { width: 46px; height: 46px; border-radius: 14px; background: var(--surface-2); display: grid; place-items: center; font-size: 1.4rem; flex: none; }
+.more-tile small { display: block; color: var(--muted); font-size: .82rem; }
+.hrow { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: .88rem; }
+.hrow:last-of-type { border-bottom: 0; }
+.hrow span { color: var(--muted); }
+.check-field.small { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; }
+.back { display: inline-block; margin: 2px 0 6px; font-weight: 600; text-decoration: none; }

@@ -254,6 +254,11 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - **Abo-Dienst** (`abo-dienst/worker.js`, Anleitung in `abo-dienst/ANLEITUNG.md`): Cloudflare Worker, der .ics-Dateien mit CORS-Kopfzeilen weiterreicht, nichts speichert, interne Adressen sperrt und sich per `ALLOWED_ORIGINS` auf die eigene App-Adresse beschränken lässt. Ohne Dienst versucht die App den direkten Abruf; sonst bleibt der .ics-Import.
 - **Export:** eigene (optional auch Abo-) Termine als .ics mit Erinnerung; bei Spielen auf Wunsch zur Treffzeit.
 
+- **Lernen** (Tab, `plus.js`): alle Prüfungen der nächsten 180 Tage mit Countdown und Zeitleiste der Prüfungsphase. Pro Prüfung ein Lernplan (Gesamtstunden, Beginn, max. Stunden pro Tag, Blocklänge, optional Wochenende/Feiertage): Die Blöcke werden in freie Zeiten zwischen 8 und 21 Uhr gelegt (15 Min. Puffer zu Terminen), zur Prüfung hin etwas dichter, und erscheinen als Termine der Art „Lernen“ in Woche und Monat. Abhaken, verpasste Blöcke, „Neu verteilen“ behält Erledigtes; Hinweis, wenn nicht alles passt.
+- **Mensa** (Mehr → Mensa, online): Suche über den Standort oder eine Stadt (Nominatim) und OpenMensa `canteens?near[...]`; Speiseplan der Woche mit Preisgruppe und Filter vegetarisch/vegan, Kurzfassung auf der Startseite, 6 Stunden zwischengespeichert.
+- **Feiertage & Ferien** (Mehr): gesetzliche Feiertage je Bundesland lokal berechnet, Schulferien von der OpenHolidays API (7 Tage Cache), beides als ganztägige Einträge abschaltbar; Vorlesungen mit „nur in der Vorlesungszeit“ fallen an Feiertagen aus.
+- Navigation: Heute · Woche · Monat · Lernen · Mehr (Mensa, Feiertage & Ferien, Abos, Einstellungen).
+
 ## Fußfit (`apps/fussfit/`)
 
 - **Belastung in Fußpunkten (FP):** Minuten × Belastung pro Minute der Aktivität (`data.js`: Stehen 1,0 · Gehen 1,2–1,5 · Laufen 3–4 · Springen 4,5 · Rad 0,4 · Schwimmen 0,2) × Schuhwerk × Untergrund × Gewicht (BMI ≥ 25: +10 %, ≥ 30: +20 %, ≥ 35: +30 %). Schritte: 105 Schritte ≈ 1 Gehminute.
