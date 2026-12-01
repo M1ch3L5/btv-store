@@ -345,12 +345,5 @@ async function mensaCity(q) {
 
 /* ---------------- Mehr ---------------- */
 function viewMore() {
-  const s = state.settings;
-  return `<h1>Mehr</h1>
-    <div class="more-grid">
-      <a class="card more-tile" href="#/mensa"><span>🍽️</span><span><b>Mensa</b><small>${s.mensa ? esc(s.mensa.name) : 'Speiseplan deiner Mensa (OpenMensa)'}</small></span></a>
-      <a class="card more-tile" href="#/ferien"><span>🎉</span><span><b>Feiertage & Ferien</b><small>${s.region ? esc(REGIONS[s.region]) : 'Bundesland wählen'}</small></span></a>
-      <a class="card more-tile" href="#/abos"><span>🔗</span><span><b>Kalender-Abos</b><small>${state.subs.length} ${state.subs.length === 1 ? 'Abo' : 'Abos'} · Stundenplan, Spielplan …</small></span></a>
-      <a class="card more-tile" href="#/einstellungen"><span>⚙️</span><span><b>Einstellungen</b><small>Wochenende, Semester, Export, Sicherung</small></span></a>
-    </div>`;
+  return `<h1>Mehr</h1>${moreTiles()}`;
 }

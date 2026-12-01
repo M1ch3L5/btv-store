@@ -275,3 +275,28 @@ input::-webkit-date-and-time-value { text-align: left; }
 label, .field { min-width: 0; }
 /* Zur Sicherheit: nichts darf die Seite seitlich verbreitern */
 html, body { max-width: 100%; overflow-x: clip; }
+
+/* Anpassbares Menü */
+.tabbar[data-count="6"] a { font-size: .62rem; }
+.tabbar[data-count="6"] a span { font-size: 1.15rem; }
+.tabbar { -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
+.mprev { display: flex; background: var(--surface-2); border-radius: 14px; padding: 6px 2px; margin: 4px 0 6px; }
+.mprev span { flex: 1; display: flex; flex-direction: column; align-items: center; font-size: .62rem; color: var(--muted); gap: 1px; min-width: 0; }
+.mprev i { font-style: normal; font-size: 1.1rem; }
+.mprev .fix { color: var(--brand); }
+.mlist { list-style: none; padding: 0; margin: 8px 0 12px; }
+.mlist li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); }
+.mlist li:last-child { border-bottom: 0; }
+.mlist label { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; cursor: pointer; }
+.mlist label input { width: 20px; height: 20px; accent-color: var(--brand); flex: none; }
+.mlist .mi { font-size: 1.25rem; width: 28px; text-align: center; flex: none; }
+.mlist label span:last-child { min-width: 0; }
+.mlist b { display: block; font-size: .92rem; }
+.mlist small { display: block; color: var(--muted); font-size: .74rem; }
+.mlist li:not(.on):not(.fixed) b { color: var(--muted); font-weight: 500; }
+.mlist .fixed { opacity: .7; }
+.mmove { display: flex; gap: 4px; flex: none; }
+.mmove button { width: 36px; height: 36px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); cursor: pointer; font-size: .8rem; }
+.mmove button:disabled { opacity: .3; cursor: default; }
+dialog .menu-edit { max-height: 62vh; overflow-y: auto; }
+.mhead { font-size: .74rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 12px 0 0; }

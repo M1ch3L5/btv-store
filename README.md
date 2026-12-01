@@ -257,7 +257,7 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - **Lernen** (Tab, `plus.js`): alle Prüfungen der nächsten 180 Tage mit Countdown und Zeitleiste der Prüfungsphase. Pro Prüfung ein Lernplan (Gesamtstunden, Beginn, max. Stunden pro Tag, Blocklänge, optional Wochenende/Feiertage): Die Blöcke werden in freie Zeiten zwischen 8 und 21 Uhr gelegt (15 Min. Puffer zu Terminen), zur Prüfung hin etwas dichter, und erscheinen als Termine der Art „Lernen“ in Woche und Monat. Abhaken, verpasste Blöcke, „Neu verteilen“ behält Erledigtes; Hinweis, wenn nicht alles passt.
 - **Mensa** (Mehr → Mensa, online): Suche über den Standort oder eine Stadt (Nominatim) und OpenMensa `canteens?near[...]`; Speiseplan der Woche mit Preisgruppe und Filter vegetarisch/vegan, Kurzfassung auf der Startseite, 6 Stunden zwischengespeichert.
 - **Feiertage & Ferien** (Mehr): gesetzliche Feiertage je Bundesland lokal berechnet, Schulferien von der OpenHolidays API (7 Tage Cache), beides als ganztägige Einträge abschaltbar; Vorlesungen mit „nur in der Vorlesungszeit“ fallen an Feiertagen aus.
-- Navigation: Heute · Woche · Monat · Lernen · Mehr (Mensa, Feiertage & Ferien, Abos, Einstellungen).
+- **Anpassbare Menüleiste** (`menu.js`): bis zu 5 frei gewählte Einträge (Heute, Tag, Woche, Monat, Lernen, Mensa, Ferien, Abos, Neuer Termin) plus „Mehr“ ganz rechts, mindestens 2. Reihenfolge per ▲▼, Live-Vorschau, Zurücksetzen; Bearbeiten unter Einstellungen → „Menü anpassen“ oder per langem Druck auf die Leiste. „Mehr“ zeigt automatisch alles Übrige und immer die Einstellungen. Wählbare Startseite (gilt beim Öffnen ohne Adresse und für das Logo). Standard: Heute · Woche · Monat · Lernen · Mehr.
 
 ## Fußfit (`apps/fussfit/`)
 

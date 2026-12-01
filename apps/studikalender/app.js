@@ -496,6 +496,10 @@ function viewSubs() {
 function viewSettings() {
   const s = state.settings;
   return `<h1>Einstellungen</h1>
+    <section class="card"><h2>☰ Menü anpassen</h2>
+      <p class="small muted">Wähle bis zu ${MENU_MAX} Seiten für die untere Leiste und ihre Reihenfolge. Tipp: Langes Drücken auf die Leiste öffnet das hier auch direkt.</p>
+      ${menuEditor()}
+    </section>
     <section class="card"><h2>Wochenende</h2>
       <p class="small muted">Tippe die Tage an, die für dich zum Wochenende gehören. Sie werden im Kalender farbig hervorgehoben.</p>
       <div class="wd-pick">${WD_SHORT.map((w, i) => `<button data-we="${i}" aria-pressed="${s.weekend.includes(i)}" title="${WD_LONG[i]}">${w}</button>`).join('')}</div>
@@ -552,8 +556,7 @@ function route() {
   const [path, query = ''] = location.hash.replace(/^#\/?/, '').split('?');
   const [page, arg] = path.split('/');
   const params = new URLSearchParams(query);
-  const tab = { '': 'heute', woche: 'woche', tag: 'woche', monat: 'monat', lernen: 'lernen', mehr: 'mehr', abos: 'mehr', einstellungen: 'mehr', mensa: 'mehr', ferien: 'mehr' }[page] || '';
-  document.querySelectorAll('.tabbar a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
+  renderTabbar(page);
   $('fab').hidden = !['', 'woche', 'tag', 'monat'].includes(page);
   if (page !== 'neu' && page !== 'bearbeiten') form = null;
   if (page === 'ferien' || state.settings.showFer) loadFerien();
