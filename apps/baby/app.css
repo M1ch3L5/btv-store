@@ -210,7 +210,7 @@ dialog::backdrop { background: rgba(10, 20, 20, .45); }
 .diary .d-actions { display: flex; gap: 16px; padding-bottom: 10px; }
 textarea { display: block; width: 100%; margin-top: 5px; padding: 11px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-weight: 400; resize: vertical; }
 label.field input[type=file] { padding: 8px; }
-fieldset.meas { border: 1px solid var(--border); border-radius: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 8px 10px 10px; margin: 0; }
+fieldset.meas { border: 1px solid var(--border); border-radius: 14px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 8px 10px 10px; margin: 0; }
 fieldset.meas legend { font-size: .85rem; font-weight: 600; padding: 0 4px; }
 fieldset.meas label { font-size: .78rem; color: var(--muted); }
 fieldset.meas input { width: 100%; margin-top: 3px; padding: 9px 8px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font: inherit; }
@@ -252,3 +252,14 @@ svg.growth .ax { font-size: 10px; }
 .ms-bar b { font-size: 1.05rem; }
 .ms-now { font-weight: 700; color: var(--brand); margin: 6px 0 0; }
 .eg-total { font-size: 1.8rem; font-weight: 800; color: var(--brand); margin: 4px 0 8px; }
+
+/* iPhone/Safari: Eingabefelder brauchen mindestens 16 px Schrift. Sonst zoomt Safari beim Antippen hinein,
+   und die Seite bleibt nach der Eingabe breiter als der Bildschirm (seitliches Wischen). */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), select, textarea { font-size: max(16px, 1em) !important; }
+/* Datums- und Zeitfelder zeichnet Safari mit fester Mindestbreite – auf den verfügbaren Platz begrenzen */
+input[type=date], input[type=time], input[type=datetime-local], input[type=month] { min-width: 0; max-width: 100%; box-sizing: border-box; }
+input::-webkit-date-and-time-value { text-align: left; }
+/* Feld-Hüllen in Rastern und Zeilen dürfen schmaler werden als ihr Inhalt (sonst drücken Datumsfelder das Raster auf) */
+label, .field { min-width: 0; }
+/* Zur Sicherheit: nichts darf die Seite seitlich verbreitern */
+html, body { max-width: 100%; overflow-x: clip; }

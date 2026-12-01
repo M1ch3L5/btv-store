@@ -87,9 +87,9 @@ main { max-width: 720px; margin: 0 auto; padding: 4px 16px 24px; }
 .ecard h3 { margin: 2px 0 2px; font-size: 1.05rem; line-height: 1.3; }
 .meta { font-size: .8rem; color: var(--muted); margin: 0 0 4px; }
 .excerpt { font-size: .9rem; margin: 4px 0 0; color: var(--text); opacity: .9; }
-.ec-imgs { display: grid; gap: 2px; grid-template-columns: repeat(4, 1fr); height: 110px; }
+.ec-imgs { display: grid; gap: 2px; grid-template-columns: repeat(4, minmax(0, 1fr)); height: 110px; }
 .ec-imgs.n1 { grid-template-columns: 1fr; height: 190px; }
-.ec-imgs.n2 { grid-template-columns: 1fr 1fr; height: 150px; }
+.ec-imgs.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); height: 150px; }
 .ec-imgs.n3 { grid-template-columns: 2fr 1fr 1fr; height: 130px; }
 .ec-imgs .ph { position: relative; overflow: hidden; background: var(--surface-2); }
 .ec-imgs img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -110,9 +110,9 @@ main { max-width: 720px; margin: 0 auto; padding: 4px 16px 24px; }
 .back { display: inline-block; margin: 0 0 6px; text-decoration: none; font-weight: 600; }
 .entry h1 { margin: 6px 0 4px; }
 .entry .text { font-size: 1.02rem; line-height: 1.65; margin-top: 14px; white-space: normal; }
-.gal { display: grid; gap: 6px; margin: 12px 0; grid-template-columns: repeat(3, 1fr); }
+.gal { display: grid; gap: 6px; margin: 12px 0; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .gal.n1 { grid-template-columns: 1fr; }
-.gal.n2 { grid-template-columns: 1fr 1fr; }
+.gal.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .gal .ph { border: 0; padding: 0; border-radius: 12px; overflow: hidden; aspect-ratio: 1; background: var(--surface-2); cursor: zoom-in; }
 .gal.n1 .ph { aspect-ratio: auto; }
 .gal img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -121,7 +121,7 @@ main { max-width: 720px; margin: 0 auto; padding: 4px 16px 24px; }
 .sealed-big .env { font-size: 4rem; }
 
 /* Editor */
-.types { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 6px; }
+.types { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin: 0 0 6px; }
 .types button { border: 2px solid var(--border); background: var(--surface); color: var(--text); border-radius: 14px; padding: 8px 4px; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
 .types button span { font-size: 1.4rem; }
 .types button[aria-pressed="true"] { border-color: var(--tc); background: color-mix(in srgb, var(--tc) 14%, var(--surface)); }
@@ -129,7 +129,7 @@ main { max-width: 720px; margin: 0 auto; padding: 4px 16px 24px; }
 .form input:not([type=radio]):not([type=checkbox]), .form textarea, .form select, .placebox input, .placebox select, #xPass, dialog input {
   display: block; width: 100%; margin-top: 4px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); color: var(--text); font: inherit; font-weight: 400; }
 .form textarea { resize: vertical; line-height: 1.5; }
-.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.row2 { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; }
 .placebox { position: relative; margin: 0 0 12px; }
 .placebox > label { display: block; font-size: .85rem; font-weight: 600; }
 .place-in { display: flex; gap: 6px; align-items: center; }
@@ -186,7 +186,7 @@ body.mapmode main { max-width: none; padding: 0; }
 .cal-head { display: flex; justify-content: space-between; align-items: center; }
 .cal-head h1 { margin: 0; text-transform: capitalize; font-size: 1.3rem; }
 .calendar { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 10px; margin: 12px 0 8px; box-shadow: var(--shadow); }
-.calendar .wd, .calendar .days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.calendar .wd, .calendar .days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .calendar .wd span { text-align: center; font-size: .72rem; color: var(--muted); font-weight: 600; padding-bottom: 4px; }
 .calendar .days button, .calendar .days i { aspect-ratio: 1; border-radius: 10px; }
 .calendar .days button { border: 0; background: var(--surface-2); color: var(--text); font: inherit; font-size: .85rem; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 0; }
@@ -250,3 +250,14 @@ label.chk input { width: 20px; height: 20px; flex: none; margin-top: 2px; }
 .wx-dlg::backdrop { background: rgba(20, 10, 30, .5); }
 .wx-big b { font-size: 2.2rem; }
 .wx-dlg ul { padding-left: 18px; }
+
+/* iPhone/Safari: Eingabefelder brauchen mindestens 16 px Schrift. Sonst zoomt Safari beim Antippen hinein,
+   und die Seite bleibt nach der Eingabe breiter als der Bildschirm (seitliches Wischen). */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), select, textarea { font-size: max(16px, 1em) !important; }
+/* Datums- und Zeitfelder zeichnet Safari mit fester Mindestbreite – auf den verfügbaren Platz begrenzen */
+input[type=date], input[type=time], input[type=datetime-local], input[type=month] { min-width: 0; max-width: 100%; box-sizing: border-box; }
+input::-webkit-date-and-time-value { text-align: left; }
+/* Feld-Hüllen in Rastern und Zeilen dürfen schmaler werden als ihr Inhalt (sonst drücken Datumsfelder das Raster auf) */
+label, .field { min-width: 0; }
+/* Zur Sicherheit: nichts darf die Seite seitlich verbreitern */
+html, body { max-width: 100%; overflow-x: clip; }

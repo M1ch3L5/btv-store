@@ -41,7 +41,7 @@ label.field input, label.field select, .search input {
   display: block; width: 100%; margin-top: 5px; padding: 11px 12px; border-radius: 12px; border: 1px solid var(--border);
   background: var(--surface-2); color: var(--text); font: inherit; font-weight: 400;
 }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .grid2 label.field { margin-bottom: 0; }
 
 /* Startseite */
@@ -70,11 +70,11 @@ label.field input, label.field select, .search input {
 .show { display: flex; gap: 14px; }
 .show h1 { margin-top: 0; }
 .summary { font-size: .9rem; color: var(--muted); }
-.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
 .kpi { background: var(--surface-2); border-radius: 14px; padding: 10px 12px; }
 .kpi b { display: block; font-size: 1.25rem; font-variant-numeric: tabular-nums; }
 .kpi span { font-size: .72rem; color: var(--muted); }
-.providers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.providers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .prov { border: 2px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 12px; padding: 10px 4px; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; }
 .prov[aria-pressed="true"] { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 18%, var(--surface-2)); }
 .prov .dot { display: block; width: 10px; height: 10px; border-radius: 50%; margin: 0 auto 4px; }
@@ -152,10 +152,21 @@ label.field input, label.field select, .search input {
 .rec-b { padding: 0 0 12px 52px; font-size: .9rem; }
 .rec-b ul, .rec-b ol { margin: 0 0 10px; padding-left: 18px; }
 .rec-b li { margin: 0 0 4px; }
-.bgrid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.bgrid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .bcell { aspect-ratio: 1; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); border-radius: 12px; font: inherit; font-size: .68rem; line-height: 1.2; padding: 4px; cursor: pointer; display: grid; place-items: center; text-align: center; hyphens: auto; overflow: hidden; }
 .bcell.on { background: color-mix(in srgb, var(--accent) 70%, var(--surface)); color: #fff; border-color: var(--accent); font-weight: 600; }
 .bcell.win { background: #f2b705; color: #2a1d00; border-color: #f2b705; }
 .bingo-msg { text-align: center; font-size: 1.5rem; font-weight: 800; color: #f2b705; margin: 10px 0 0; animation: pop .5s ease-out; }
 @keyframes pop { 0% { transform: scale(.4); opacity: 0; } 70% { transform: scale(1.15); } 100% { transform: scale(1); } }
 .info .btn-row .btn, .friends .btn-row .btn { flex: 1 1 auto; white-space: nowrap; }
+
+/* iPhone/Safari: Eingabefelder brauchen mindestens 16 px Schrift. Sonst zoomt Safari beim Antippen hinein,
+   und die Seite bleibt nach der Eingabe breiter als der Bildschirm (seitliches Wischen). */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), select, textarea { font-size: max(16px, 1em) !important; }
+/* Datums- und Zeitfelder zeichnet Safari mit fester Mindestbreite – auf den verfügbaren Platz begrenzen */
+input[type=date], input[type=time], input[type=datetime-local], input[type=month] { min-width: 0; max-width: 100%; box-sizing: border-box; }
+input::-webkit-date-and-time-value { text-align: left; }
+/* Feld-Hüllen in Rastern und Zeilen dürfen schmaler werden als ihr Inhalt (sonst drücken Datumsfelder das Raster auf) */
+label, .field { min-width: 0; }
+/* Zur Sicherheit: nichts darf die Seite seitlich verbreitern */
+html, body { max-width: 100%; overflow-x: clip; }

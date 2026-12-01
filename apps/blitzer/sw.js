@@ -1,6 +1,6 @@
 // Service Worker: Blitzer-Warner offline verfügbar machen und Daten im Hintergrund aktualisieren.
 // Bei Änderungen an den App-Dateien die Versionsnummer erhöhen.
-const CACHE = 'blitzer-v3';
+const CACHE = 'blitzer-v4';
 const TILES = 'blitzer-tiles'; // zuletzt angesehene Kartenkacheln (begrenzt)
 importScripts('data.js');
 

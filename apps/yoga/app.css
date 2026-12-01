@@ -92,7 +92,7 @@ main > * { min-width: 0; }
 
 /* Hello */
 .hello h1 { margin-bottom: 12px; }
-.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 12px 14px; display: grid; }
 .stat strong { font-size: 1.5rem; color: var(--brand); line-height: 1.1; }
 .stat span { font-size: .82rem; color: var(--muted); }
@@ -250,7 +250,7 @@ main > * { min-width: 0; }
 .b-circle { width: min(70vw, 340px); aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 40% 35%, color-mix(in srgb, var(--brand) 55%, #fff), var(--brand)); box-shadow: 0 0 60px color-mix(in srgb, var(--brand) 45%, transparent); transform: scale(.6); grid-area: 1 / 1; }
 .b-text { grid-area: 1 / 1; position: relative; z-index: 1; text-align: center; color: #fff; font-size: 1.5rem; font-weight: 700; text-shadow: 0 1px 6px rgba(0,0,0,.25); }
 .b-cue { text-align: center; font-size: 1.1rem; min-height: 3.2em; padding: 0 10px 24px; }
-.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 10px 0 6px; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin: 10px 0 6px; }
 .cal i { aspect-ratio: 1; border-radius: 6px; background: var(--surface-2, #eef2ef); border: 1px solid var(--border); }
 .cal i.on { background: var(--brand); border-color: var(--brand); }
 .cal i.today { outline: 2px solid var(--accent); }
@@ -261,3 +261,14 @@ main > * { min-width: 0; }
 .day input { display: none; }
 .day span { display: inline-block; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--border); font-size: .85rem; }
 .day input:checked + span { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); }
+
+/* iPhone/Safari: Eingabefelder brauchen mindestens 16 px Schrift. Sonst zoomt Safari beim Antippen hinein,
+   und die Seite bleibt nach der Eingabe breiter als der Bildschirm (seitliches Wischen). */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), select, textarea { font-size: max(16px, 1em) !important; }
+/* Datums- und Zeitfelder zeichnet Safari mit fester Mindestbreite – auf den verfügbaren Platz begrenzen */
+input[type=date], input[type=time], input[type=datetime-local], input[type=month] { min-width: 0; max-width: 100%; box-sizing: border-box; }
+input::-webkit-date-and-time-value { text-align: left; }
+/* Feld-Hüllen in Rastern und Zeilen dürfen schmaler werden als ihr Inhalt (sonst drücken Datumsfelder das Raster auf) */
+label, .field { min-width: 0; }
+/* Zur Sicherheit: nichts darf die Seite seitlich verbreitern */
+html, body { max-width: 100%; overflow-x: clip; }

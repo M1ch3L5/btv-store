@@ -147,7 +147,7 @@ input[type=checkbox], input[type=radio] { width: auto; accent-color: var(--brand
 .progress { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin: 6px 0 4px; }
 .progress div { height: 100%; background: var(--ok); border-radius: 99px; transition: width .4s; }
 
-.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.stat-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .stat { display: grid; gap: 2px; text-decoration: none; color: var(--text); }
 .stat-icon { font-size: 1.4rem; }
 .stat strong { font-size: 1.5rem; font-family: var(--serif); }
@@ -202,7 +202,7 @@ input[type=checkbox], input[type=radio] { width: auto; accent-color: var(--brand
 .task.overdue .task-meta { color: var(--danger); }
 
 /* Guests */
-.stats4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.stats4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .stats4 div { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 10px 6px; text-align: center; display: grid; }
 .stats4 strong { font-size: 1.4rem; font-family: var(--serif); }
 .stats4 span { font-size: .72rem; color: var(--muted); }
@@ -233,7 +233,7 @@ input[type=checkbox], input[type=radio] { width: auto; accent-color: var(--brand
 .bb-exp { position: absolute; inset: 0 auto 0 0; background: color-mix(in srgb, var(--brand) 35%, transparent); border-radius: 99px; }
 .bb-exp.over { background: color-mix(in srgb, var(--danger) 50%, transparent); }
 .bb-paid { position: absolute; inset: 0 auto 0 0; background: var(--brand); border-radius: 99px; }
-.budget-sum { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.budget-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .budget-sum div { display: grid; }
 .budget-sum span { font-size: .75rem; color: var(--muted); }
 .budget-sum strong { font-family: var(--serif); font-size: 1.15rem; }
@@ -298,3 +298,14 @@ dialog::backdrop { background: rgba(30, 15, 20, .5); backdrop-filter: blur(3px);
   main { max-width: none !important; padding: 0 !important; }
   .print-table th, .print-table td { border-color: #bbb; }
 }
+
+/* iPhone/Safari: Eingabefelder brauchen mindestens 16 px Schrift. Sonst zoomt Safari beim Antippen hinein,
+   und die Seite bleibt nach der Eingabe breiter als der Bildschirm (seitliches Wischen). */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), select, textarea { font-size: max(16px, 1em) !important; }
+/* Datums- und Zeitfelder zeichnet Safari mit fester Mindestbreite – auf den verfügbaren Platz begrenzen */
+input[type=date], input[type=time], input[type=datetime-local], input[type=month] { min-width: 0; max-width: 100%; box-sizing: border-box; }
+input::-webkit-date-and-time-value { text-align: left; }
+/* Feld-Hüllen in Rastern und Zeilen dürfen schmaler werden als ihr Inhalt (sonst drücken Datumsfelder das Raster auf) */
+label, .field { min-width: 0; }
+/* Zur Sicherheit: nichts darf die Seite seitlich verbreitern */
+html, body { max-width: 100%; overflow-x: clip; }

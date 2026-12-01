@@ -76,7 +76,7 @@ main { max-width: 680px; margin: 0 auto; padding: 4px 16px 24px; }
 .mini-list li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--border); margin: 0; }
 .mini-list li:last-child { border-bottom: 0; }
 .mini-list .t { color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
 .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 10px 12px; }
 .stat b { display: block; font-size: 1.35rem; font-variant-numeric: tabular-nums; }
 .stat span { font-size: .72rem; color: var(--muted); }
@@ -191,7 +191,7 @@ dialog::backdrop { background: rgba(30, 10, 18, .5); }
 .pick button small { display: block; color: var(--muted); font-size: .68rem; }
 
 /* Verlauf */
-.cal { display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px; margin: 6px 0 10px; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px; margin: 6px 0 10px; }
 .cal i { aspect-ratio: 1; border-radius: 6px; background: var(--surface-2); }
 .cal i.on { background: var(--brand); }
 .cal i.today { outline: 2px solid var(--text); outline-offset: 1px; }
@@ -219,6 +219,17 @@ dialog::backdrop { background: rgba(30, 10, 18, .5); }
 .days { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; }
 .p-hint { font-size: .85rem; margin: 0 0 4px; min-height: 1.2em; }
 
-.two-btn { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0 10px; }
+.two-btn { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 6px 0 10px; }
 .two-btn .btn { flex-direction: column; gap: 2px; padding: 12px 10px; border-radius: 16px; }
 .two-btn small { font-weight: 500; font-size: .75rem; opacity: .85; }
+
+/* iPhone/Safari: Eingabefelder brauchen mindestens 16 px Schrift. Sonst zoomt Safari beim Antippen hinein,
+   und die Seite bleibt nach der Eingabe breiter als der Bildschirm (seitliches Wischen). */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), select, textarea { font-size: max(16px, 1em) !important; }
+/* Datums- und Zeitfelder zeichnet Safari mit fester Mindestbreite – auf den verfügbaren Platz begrenzen */
+input[type=date], input[type=time], input[type=datetime-local], input[type=month] { min-width: 0; max-width: 100%; box-sizing: border-box; }
+input::-webkit-date-and-time-value { text-align: left; }
+/* Feld-Hüllen in Rastern und Zeilen dürfen schmaler werden als ihr Inhalt (sonst drücken Datumsfelder das Raster auf) */
+label, .field { min-width: 0; }
+/* Zur Sicherheit: nichts darf die Seite seitlich verbreitern */
+html, body { max-width: 100%; overflow-x: clip; }

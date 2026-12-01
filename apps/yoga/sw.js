@@ -1,6 +1,6 @@
 // Service Worker: Yoga-App offline verfügbar machen (inklusive aller Fotos).
 // Bei Änderungen an App-Dateien oder Fotos die Versionsnummer erhöhen.
-const CACHE = 'yoga-v4';
+const CACHE = 'yoga-v5';
 const PHOTO_CACHE = 'yoga-commons'; // bleibt bei Updates erhalten
 importScripts('data.js', 'img/credits.js');
 

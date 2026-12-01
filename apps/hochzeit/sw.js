@@ -1,6 +1,6 @@
 // Service Worker: Hochzeitsplaner offline verfügbar machen.
 // Bei Änderungen an den Dateien die Versionsnummer erhöhen.
-const CACHE = 'hochzeit-v4';
+const CACHE = 'hochzeit-v5';
 const FILES = ['./', '../../assets/pfau.js', '../../assets/pfau.svg', '../../assets/pfau-dunkel.svg', './index.html', './app.css', './app.js', './templates.js', './rsvp.html', './manifest.webmanifest',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png'];
 

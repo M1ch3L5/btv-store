@@ -68,7 +68,7 @@ label.field input, label.field select, label.field textarea, .sem-form input, .b
 .sel { width: auto; display: inline-block; margin: 0; }
 .check-field { display: flex !important; align-items: center; gap: 8px; color: var(--text) !important; font-weight: 500 !important; padding-top: 18px; }
 .check-field input { width: 20px !important; height: 20px; margin: 0 !important; accent-color: var(--brand); }
-.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 10px; }
 
 /* Heute */
 .home-head h1 { margin-bottom: 2px; }
@@ -129,7 +129,7 @@ label.field input, label.field select, label.field textarea, .sem-form input, .b
 .now::before { content: ""; position: absolute; left: -4px; top: -3px; width: 8px; height: 8px; border-radius: 50%; background: var(--now); }
 
 /* Monat */
-.month { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; margin-bottom: 12px; }
+.month { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; margin-bottom: 12px; }
 .m-wd { text-align: center; font-size: .72rem; color: var(--muted); font-weight: 600; padding: 4px 0; border-radius: 8px; }
 .m-wd.is-we { color: var(--we-text); background: var(--we); }
 .m-cell { min-height: 74px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 4px; text-decoration: none; color: var(--text); display: flex; flex-direction: column; gap: 3px; overflow: hidden; }
@@ -180,13 +180,13 @@ dialog dd { margin: 0; }
 .switch input { width: 18px; height: 18px; accent-color: var(--brand); }
 
 /* Einstellungen */
-.wd-pick { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 6px 0 10px; }
+.wd-pick { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin: 6px 0 10px; }
 .wd-pick button { border: 2px solid var(--border); background: var(--surface); color: var(--text); border-radius: 12px; padding: 10px 0; font: inherit; font-weight: 700; cursor: pointer; }
 .wd-pick button[aria-pressed="true"] { background: var(--we-strong); border-color: var(--we-text); color: var(--we-text); }
 .sem { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin: 0 0 10px; }
 .sem-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .brk { display: flex; align-items: center; gap: 8px; font-size: .85rem; padding: 4px 0; }
-.brk-form, .sem-form { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 8px; }
+.brk-form, .sem-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
 .brk-form input:first-child, .sem-form input:first-child { grid-column: 1 / -1; }
 .brk-form button, .sem-form button { grid-column: 1 / -1; }
 .sem-form label { color: var(--muted); }
@@ -206,7 +206,7 @@ code { font-size: .8rem; background: var(--surface-2); padding: 1px 5px; border-
 }
 
 /* Lernen */
-.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+.kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; text-align: center; }
 .kpi { background: var(--surface-2); border-radius: 12px; padding: 10px 4px; }
 .kpi b { display: block; font-size: 1.05rem; }
 .kpi span { font-size: .72rem; color: var(--muted); }
@@ -264,3 +264,14 @@ code { font-size: .8rem; background: var(--surface-2); padding: 1px 5px; border-
 .hrow span { color: var(--muted); }
 .check-field.small { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; }
 .back { display: inline-block; margin: 2px 0 6px; font-weight: 600; text-decoration: none; }
+
+/* iPhone/Safari: Eingabefelder brauchen mindestens 16 px Schrift. Sonst zoomt Safari beim Antippen hinein,
+   und die Seite bleibt nach der Eingabe breiter als der Bildschirm (seitliches Wischen). */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), select, textarea { font-size: max(16px, 1em) !important; }
+/* Datums- und Zeitfelder zeichnet Safari mit fester Mindestbreite – auf den verfügbaren Platz begrenzen */
+input[type=date], input[type=time], input[type=datetime-local], input[type=month] { min-width: 0; max-width: 100%; box-sizing: border-box; }
+input::-webkit-date-and-time-value { text-align: left; }
+/* Feld-Hüllen in Rastern und Zeilen dürfen schmaler werden als ihr Inhalt (sonst drücken Datumsfelder das Raster auf) */
+label, .field { min-width: 0; }
+/* Zur Sicherheit: nichts darf die Seite seitlich verbreitern */
+html, body { max-width: 100%; overflow-x: clip; }

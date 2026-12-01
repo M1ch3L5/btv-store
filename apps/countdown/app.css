@@ -106,7 +106,7 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .me-list li .me-date { color: var(--muted); font-size: .85rem; white-space: nowrap; }
 .me-add { display: grid; grid-template-columns: 2fr 1.3fr 1fr auto; gap: 8px; }
 @media (max-width: 560px) {
-  .me-add { grid-template-columns: 1fr 1fr; }
+  .me-add { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .me-add #mName, .me-add #mAdd { grid-column: 1 / -1; }
 }
 
@@ -115,7 +115,7 @@ input:focus { outline: 2px solid var(--accent); border-color: transparent; }
 .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .75rem; font-weight: 700; color: var(--accent); margin: 0 0 6px; }
 @media (prefers-color-scheme: dark) { .eyebrow { color: #a99fff; } }
 .hero h1 { font-size: clamp(1.6rem, 5vw, 2.6rem); overflow-wrap: anywhere; }
-.clock { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 18px; }
+.clock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-top: 18px; }
 .unit {
   background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 16px 6px; box-shadow: var(--shadow);
@@ -239,3 +239,14 @@ dialog::backdrop { background: rgba(10, 8, 30, .5); backdrop-filter: blur(3px); 
 .hol small { display: block; color: var(--muted); font-size: .78rem; }
 .share-canvas { width: 100%; height: auto; border-radius: 14px; margin: 6px 0 10px; }
 @media (max-width: 460px) { .topbar-actions .lbl { display: none; } .topbar-actions .btn { padding: 8px 12px; } }
+
+/* iPhone/Safari: Eingabefelder brauchen mindestens 16 px Schrift. Sonst zoomt Safari beim Antippen hinein,
+   und die Seite bleibt nach der Eingabe breiter als der Bildschirm (seitliches Wischen). */
+input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]), select, textarea { font-size: max(16px, 1em) !important; }
+/* Datums- und Zeitfelder zeichnet Safari mit fester Mindestbreite – auf den verfügbaren Platz begrenzen */
+input[type=date], input[type=time], input[type=datetime-local], input[type=month] { min-width: 0; max-width: 100%; box-sizing: border-box; }
+input::-webkit-date-and-time-value { text-align: left; }
+/* Feld-Hüllen in Rastern und Zeilen dürfen schmaler werden als ihr Inhalt (sonst drücken Datumsfelder das Raster auf) */
+label, .field { min-width: 0; }
+/* Zur Sicherheit: nichts darf die Seite seitlich verbreitern */
+html, body { max-width: 100%; overflow-x: clip; }

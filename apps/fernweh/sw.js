@@ -1,5 +1,5 @@
 // Service Worker: Fernweh & Nähe offline verfügbar machen. Kartenkacheln werden begrenzt zwischengespeichert.
-const CACHE = 'fernweh-v2';
+const CACHE = 'fernweh-v3';
 const TILES = 'fernweh-tiles';
 const FILES = ['./', '../../assets/pfau.js', '../../assets/pfau.svg', '../../assets/pfau-dunkel.svg', './index.html', './app.css', './app.js', './db.js', './exif.js', './prompts.js', './weather.js',
   './manifest.webmanifest', './vendor/leaflet/leaflet.js', './vendor/leaflet/leaflet.css', './vendor/leaflet/images/layers.png', './vendor/leaflet/images/layers-2x.png',
