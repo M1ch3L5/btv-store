@@ -294,3 +294,12 @@ python3 tools/fetch_sounds.py --candidates sea-real
 - **Kalender:** Wiedersehen, Treffen und Jahrestag (jährlich) als .ics.
 
 - **Wetter** (`weather.js`, online, abschaltbar): Open-Meteo mit auf zwei Nachkommastellen gerundeten Koordinaten der Wohnorte; unter jeder Uhr Symbol, Temperatur, Tiefst-/Höchstwert und Regenrisiko, Details mit gefühlter Temperatur, Wind, Sonnenauf- und -untergang (Ortszeit) und morgen. Ein kurzer Satz, wenn das Wetter sehr unterschiedlich ist. 30 Minuten Zwischenspeicher, doppelte Abrufe werden zusammengefasst.
+
+## Schmöker (`apps/schmoeker/`)
+
+- **Erfassen:** ISBN-Barcode per Kamera (`scan.js`: eingebauter `BarcodeDetector`, wo vorhanden, sonst ZXing `vendor/zxing.min.js`, Apache-2.0, wird erst beim Scannen geladen; Stapel-Modus legt jedes erkannte Buch direkt ins Regal), Barcode aus einem Foto, Online-Suche nach Titel/Autor, ISBN-Eingabe (10 oder 13 Ziffern mit Prüfziffer) oder von Hand mit Cover-Foto.
+- **Buchdaten** (`data.js`, online, ohne Schlüssel): Google Books und Open Library parallel, Felder werden zusammengeführt; Cover werden nach Möglichkeit heruntergeladen und verkleinert gespeichert, sonst als Link angezeigt (der Service Worker merkt sich bis zu 400 Cover).
+- **Pro Buch:** Regal oder Wunschliste, Format (Buch, E-Book, Hörbuch mit Stunden), Status mit Start-/Enddatum und Lesefortschritt (Seite bzw. Prozent), mehrfaches Lesen, 1–5 Sterne in halben Schritten, Notizen (automatisch gespeichert), Zitate mit Seite, Seitenfotos, Schlagwörter, Genre, Reihe/Band, Sprache, Standort, Verleihen mit Rückgabedatum und .ics-Erinnerung.
+- **Regal:** Cover- oder Listenansicht, Volltextsuche, Statusfilter, weitere Filter (Bewertung, Schlagwort, Genre, Sprache, Format, Standort), Sortierung nach Hinzufügedatum, Titel, Autor (Nachname), Reihe & Band (mit Zwischenüberschriften), Jahr, Bewertung, Seiten, zuletzt gelesen.
+- **Statistik:** Jahresleseziel mit Ring, Bücher/Seiten/Ø-Bewertung, gelesen pro Monat, Lieblingsgenres und -autor·innen, Jahresrückblick als Cover-Collage, Kennzahlen zum Regal.
+- **Daten:** IndexedDB (`books`, `images`); Sicherung als JSON inklusive Bilder, CSV-Export (Semikolon, UTF-8 mit BOM), Goodreads-Import (Regale, Bewertungen, Lesedaten, Rezensionen; „to-read“ ohne eigenes Exemplar → Wunschliste).

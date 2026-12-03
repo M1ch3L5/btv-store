@@ -465,6 +465,32 @@ window.APPS = [
       'Austausch mit dem Partner per Datei, optional verschlüsselt',
       'Schutz per PIN oder PIN mit verschlüsselter Speicherung'
     ]
+  },
+  {
+    id: 'schmoeker',
+    name: 'Schmöker',
+    tagline: 'Deine Bücher: Regal, Lesestatus, Notizen und Leseziel',
+    category: 'Freizeit',
+    icon: 'apps/schmoeker/icons/icon.svg',
+    url: 'apps/schmoeker/',
+    version: '1.0',
+    size: '≈ 480 KB',
+    offline: true,
+    color: '#8a4b2a',
+    description:
+      'Schmöker ist dein Bücherregal in der Hosentasche: Bücher per Barcode-Scan, Suche oder ISBN erfassen – Titel, Autor, Cover und Seitenzahl kommen automatisch. ' +
+      'Halte fest, was du lesen willst, gerade liest oder gelesen hast, bewerte mit Sternen und notiere Gedanken, Lieblingszitate und Seitenfotos. Dazu Wunschliste, Verleihen, Leseziel und Jahresstatistik. Alles bleibt auf deinem Gerät.',
+    features: [
+      'ISBN-Barcode mit der Kamera scannen, auch im Stapel-Modus für ganze Regale',
+      'Online-Suche nach Titel/Autor und ISBN-Eingabe (Google Books, Open Library) oder von Hand mit eigenem Cover-Foto',
+      'Status: Will ich lesen, Lese ich (mit Seitenfortschritt), Gelesen, Abgebrochen – auch mehrfach gelesen',
+      '1–5 Sterne mit halben Sternen, Notizen, Lieblingszitate mit Seitenzahl, Fotos von Buchseiten',
+      'Regal als Cover- oder Listenansicht mit Suche, Filtern und Sortierung (Reihe & Band, Autor, Jahr …)',
+      'Schlagwörter, Genre, Sprache, Format (Buch, E-Book, Hörbuch) und Standort',
+      'Wunschliste, Verleihen mit Rückgabe-Erinnerung',
+      'Jahresleseziel, Statistik und Jahresrückblick',
+      'Sicherung inklusive Cover und Fotos, CSV-Export, Import aus Goodreads'
+    ]
   }
   // Weitere Apps hier ergänzen …
 ];

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#b8693c"/>
+      <stop offset="1" stop-color="#6e3a1f"/>
+    </linearGradient>
+    <linearGradient id="page" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fffaf0"/>
+      <stop offset="1" stop-color="#f1e2c8"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- Bücherstapel -->
+  <rect x="104" y="356" width="304" height="52" rx="10" fill="#2f5d50"/>
+  <rect x="104" y="356" width="304" height="10" rx="5" fill="#3f7666"/>
+  <rect x="122" y="304" width="272" height="52" rx="10" fill="#e3b04b"/>
+  <rect x="122" y="304" width="272" height="10" rx="5" fill="#f0c56a"/>
+  <rect x="352" y="304" width="14" height="52" fill="#b5852c"/>
+  <!-- offenes Buch -->
+  <path d="M256 150 C 210 124 150 120 104 134 L 104 286 C 150 272 210 276 256 300 Z" fill="url(#page)"/>
+  <path d="M256 150 C 302 124 362 120 408 134 L 408 286 C 362 272 302 276 256 300 Z" fill="url(#page)"/>
+  <path d="M256 150 L 256 300" stroke="#c9a77c" stroke-width="6"/>
+  <g stroke="#c9a77c" stroke-width="7" stroke-linecap="round" fill="none">
+    <path d="M132 170 C 170 160 205 162 232 174"/><path d="M132 198 C 170 188 205 190 232 202"/><path d="M132 226 C 170 216 205 218 232 230"/>
+    <path d="M280 174 C 307 162 342 160 380 170"/><path d="M280 202 C 307 190 342 188 380 198"/>
+  </g>
+  <!-- Herz / Lesezeichen -->
+  <path d="M340 214 l 0 74 l 18 -14 l 18 14 l 0 -74 z" fill="#c2364b"/>
+</svg>

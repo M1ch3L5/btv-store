@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Schmöker</title>
+  <meta name="description" content="Deine Bücher katalogisieren: per Barcode-Scan oder Suche erfassen, Lesestatus, Bewertung, Notizen, Zitate, Leseziel und Statistik.">
+  <meta name="theme-color" content="#8a4b2a">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Schmöker">
+  <link rel="stylesheet" href="app.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#/"><img src="icons/icon.svg" alt="" width="30" height="30"><span>Schmöker</span></a>
+    <a class="top-add" href="#/neu" aria-label="Buch hinzufügen">＋</a>
+  </header>
+  <main id="view"></main>
+  <nav class="tabbar" aria-label="Hauptnavigation">
+    <a href="#/" data-tab=""><span aria-hidden="true">🏠</span>Start</a>
+    <a href="#/regal" data-tab="regal"><span aria-hidden="true">📚</span>Regal</a>
+    <a href="#/neu" data-tab="neu" class="add"><span aria-hidden="true">＋</span>Hinzufügen</a>
+    <a href="#/wunsch" data-tab="wunsch"><span aria-hidden="true">🎁</span>Wunschliste</a>
+    <a href="#/mehr" data-tab="mehr"><span aria-hidden="true">☰</span>Mehr</a>
+  </nav>
+  <dialog id="dlg"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script src="data.js"></script>
+  <script src="scan.js"></script>
+  <script src="app.js"></script>
+  <script src="../../assets/pfau.js"></script>
+</body>
+</html>
