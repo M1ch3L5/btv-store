@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2bb3c9"/>
+      <stop offset="1" stop-color="#1a7f99"/>
+    </linearGradient>
+    <radialGradient id="ball" cx="0.38" cy="0.32" r="0.75">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dfe6ea"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#sky)"/>
+  <circle cx="404" cy="104" r="46" fill="#ffd166"/>
+  <!-- Netz -->
+  <rect x="58" y="262" width="396" height="10" rx="5" fill="#ffffff"/>
+  <path d="M70 272 V 330 M 110 272 V 330 M150 272 V 330 M190 272 V 330 M230 272 V 330 M270 272 V 330 M310 272 V 330 M350 272 V 330 M390 272 V 330 M430 272 V 330 M70 291 H 442 M70 311 H 442" stroke="#ffffff" stroke-opacity=".75" stroke-width="4"/>
+  <rect x="50" y="250" width="14" height="190" rx="5" fill="#f4f1ea"/><rect x="448" y="250" width="14" height="190" rx="5" fill="#f4f1ea"/>
+  <!-- Sand -->
+  <path d="M0 400 C 120 368 260 372 512 398 V 512 H 0 Z" fill="#f2d28b"/>
+  <path d="M0 430 C 140 410 300 414 512 432 V 512 H 0 Z" fill="#e8c06d"/>
+  <!-- Ball -->
+  <circle cx="226" cy="168" r="78" fill="url(#ball)"/>
+  <g fill="none" stroke="#f0a202" stroke-width="12" stroke-linecap="round">
+    <path d="M160 126 C 200 150 228 196 230 246"/>
+    <path d="M214 92 C 238 132 286 152 302 152"/>
+  </g>
+  <g fill="none" stroke="#1f6fb2" stroke-width="12" stroke-linecap="round">
+    <path d="M152 196 C 190 186 250 196 284 222"/>
+  </g>
+  <circle cx="226" cy="168" r="78" fill="none" stroke="#9bb0bc" stroke-width="4"/>
+</svg>

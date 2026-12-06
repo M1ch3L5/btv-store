@@ -491,6 +491,33 @@ window.APPS = [
       'Jahresleseziel, Statistik und Jahresrückblick',
       'Sicherung inklusive Cover und Fotos, CSV-Export, Import aus Goodreads'
     ]
+  },
+  {
+    id: 'beach',
+    name: 'Beachplaner',
+    tagline: 'Beachvolleyball: Turniere, Saison, Ergebnisse, Training',
+    category: 'Freizeit',
+    icon: 'apps/beach/icons/icon.svg',
+    url: 'apps/beach/',
+    version: '1.0',
+    size: '≈ 150 KB',
+    offline: true,
+    color: '#1a7f99',
+    description:
+      'Der Beachplaner bündelt alle WVV-Beachturniere (Kategorie A–D aus dem WVV-Beachportal, Premium/A+/A aus dem DVV-Portal), die German Beach Tour und deine eigenen Turniere in einem Kalender – mit Meldeschluss, Startgeld, Teams und Wetter am Turnierort. ' +
+      'Verwalte deine Anmeldungen mit Partner·in, plane die Saison mit Zielen, Belastung und Kosten, trag Ergebnisse ein, protokolliere dein Training und verfolge deinen Ranglistenplatz. Für Spieler·innen, Teams und Trainer·innen.',
+    features: [
+      'Turnierkalender: WVV A–D, WVV Premium/A+/A, German Beach Tour und eigene Turniere',
+      'Filter nach Kategorie, Damen/Herren/Mixed, Indoor, Entfernung; Favoriten',
+      'Anmeldestatus mit Partner·in, Meldeschluss-Erinnerung und Kalender-Export (.ics)',
+      'Saisonplanung mit Zielen, Wochenübersicht, Belastungswarnung, Pausen und Kosten',
+      'Ergebnisse und Statistik, auch nach Partner·in; Ranglistenpunkte',
+      'Rang und Punkte aus deinem WVV-Profil, WVV-Top-20 (über den Beach-Dienst)',
+      'Winterbereich mit WVV-Indoor-Turnieren und Winterbilanz',
+      'Training mit Übungsbibliothek für Sommer und Winter',
+      'Wetter am Turnierort (Open-Meteo), Packliste, Regeln und Handzeichen',
+      'Modi Spieler·in, Team und Trainer·in/Verein mit automatischem Teilen'
+    ]
   }
   // Weitere Apps hier ergänzen …
 ];
