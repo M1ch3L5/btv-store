@@ -499,7 +499,7 @@ window.APPS = [
     category: 'Freizeit',
     icon: 'apps/beach/icons/icon.svg',
     url: 'apps/beach/',
-    version: '1.0',
+    version: '1.1',
     size: '≈ 150 KB',
     offline: true,
     color: '#1a7f99',
@@ -507,6 +507,11 @@ window.APPS = [
       'Der Beachplaner bündelt alle WVV-Beachturniere (Kategorie A–D aus dem WVV-Beachportal, Premium/A+/A aus dem DVV-Portal), die German Beach Tour und deine eigenen Turniere in einem Kalender – mit Meldeschluss, Startgeld, Teams und Wetter am Turnierort. ' +
       'Verwalte deine Anmeldungen mit Partner·in, plane die Saison mit Zielen, Belastung und Kosten, trag Ergebnisse ein, protokolliere dein Training und verfolge deinen Ranglistenplatz. Für Spieler·innen, Teams und Trainer·innen.',
     features: [
+      'Neu: Startseite „Heute“ mit nächstem Turnier, Training, Meldeschlüssen und Überschneidungen',
+      'Neu: Kalender (Monat/Woche) mit deinen Turnieren und Trainingsterminen (Ort, Gruppe, Trainer·in, Beach/Halle, wiederkehrend)',
+      'Neu: Vereinskalender abonnieren, z. B. SpielerPlus (iCal-Link) oder .ics-Datei',
+      'Neu: Kategoriefilter D · C · B · A · A+ · Premium · German Beach Tour · Eigene',
+      'Neu: Push-Erinnerungen (Meldeschluss, Turniere, Training) und anpassbare Menüleiste',
       'Turnierkalender: WVV A–D, WVV Premium/A+/A, German Beach Tour und eigene Turniere',
       'Filter nach Kategorie, Damen/Herren/Mixed, Indoor, Entfernung; Favoriten',
       'Anmeldestatus mit Partner·in, Meldeschluss-Erinnerung und Kalender-Export (.ics)',

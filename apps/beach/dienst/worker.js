@@ -13,11 +13,16 @@
      POST /team/register  { t, keyHash, name }       Team/Gruppe anlegen
      POST /team/member    { t, k, m, doc }           eigene Daten eines Mitglieds speichern
      GET  /team?t=…&k=…                              alle Mitgliedsdaten abrufen
+     GET  /ics?url=<Abo-Link>           Kalender (.ics) weiterreichen, z. B. Vereins- oder SpielerPlus-Kalender
+     GET  /push/vapid                   öffentlicher Schlüssel für Push
+     POST /push/subscribe { id, sub, reminders }     Push-Adresse und anstehende Erinnerungen speichern
+     GET  /push/pending?id=…            fällige Erinnerungen abholen (vom Service Worker nach einem Push)
 
    Einstellungen im Worker:
      Bindung (KV-Namespace):  BEACH
      Variable:                ALLOWED_ORIGINS = https://m1ch3l5.github.io
-     Zeitgesteuert (Cron):    z. B. alle 6 Stunden (optional, empfohlen)
+     Zeitgesteuert (Cron):    stündlich (für Push-Erinnerungen); Termine werden höchstens alle 6 Stunden neu geladen
+     Für Push (optional):     VAPID_PUBLIC (Text) und VAPID_PRIVATE (Geheimnis) – erzeugt die App unter Einstellungen
    ========================================================= */
 const WVV = 'https://www.beachvolleyball.nrw';
 const DVV = 'https://beach.volleyball-verband.de/public/';
@@ -69,6 +74,48 @@ export default {
         await env.BEACH.put(key, JSON.stringify(out));
         return json(out);
       }
+      if (p === '/ics') {
+        let target;
+        try { target = new URL((url.searchParams.get('url') || '').trim().replace(/^webcal:\/\//i, 'https://')); } catch { return json({ error: 'url' }, 400); }
+        if (!['http:', 'https:'].includes(target.protocol) || /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|0\.|169\.254\.)/i.test(target.hostname)) return json({ error: 'url' }, 400);
+        const r = await fetch(target.toString(), { headers: { ...UA, Accept: 'text/calendar, text/plain;q=0.9, */*;q=0.5' }, redirect: 'follow', cf: { cacheTtl: 300 } });
+        if (!r.ok) return json({ error: 'quelle', status: r.status }, 502);
+        const text = await r.text();
+        if (text.length > 5e6) return json({ error: 'gross' }, 413);
+        if (!/BEGIN:VCALENDAR/i.test(text)) return json({ error: 'keinkalender' }, 422);
+        return new Response(text, { headers: { 'Content-Type': 'text/calendar; charset=utf-8', ...cors } });
+      }
+      /* ---------- Push-Erinnerungen ---------- */
+      if (p === '/push/vapid') return env.VAPID_PUBLIC ? json({ key: env.VAPID_PUBLIC }) : json({ error: 'novapid' }, 501);
+      if (p === '/push/subscribe' && req.method === 'POST') {
+        const { id, sub, reminders } = await req.json();
+        if (!/^\w{16,64}$/.test(id || '') || !sub || !/^https:\/\//.test(sub.endpoint || '')) return json({ error: 'bad' }, 400);
+        const old = (await env.BEACH.get('push:' + id, 'json')) || {};
+        const sent = new Set(old.sent || []);
+        const list = (Array.isArray(reminders) ? reminders : []).slice(0, 80).map((r) => ({ key: String(r.key || '').slice(0, 80), at: +new Date(r.at), title: String(r.title || '').slice(0, 80), body: String(r.body || '').slice(0, 200), url: String(r.url || '').slice(0, 200) }))
+          .filter((r) => r.key && r.at && !sent.has(r.key));
+        await env.BEACH.put('push:' + id, JSON.stringify({ sub, reminders: list, sent: [...sent].slice(-200), pending: old.pending || [], t: Date.now() }), { expirationTtl: 60 * 60 * 24 * 60 });
+        return json({ ok: true, count: list.length });
+      }
+      if (p === '/push/pending') {
+        const id = url.searchParams.get('id') || '';
+        if (!/^\w{16,64}$/.test(id)) return json({ error: 'bad' }, 400);
+        const d = await env.BEACH.get('push:' + id, 'json');
+        if (!d) return json({ items: [] });
+        const items = d.pending || [];
+        d.pending = [];
+        await env.BEACH.put('push:' + id, JSON.stringify(d), { expirationTtl: 60 * 60 * 24 * 60 });
+        return json({ items });
+      }
+      if (p === '/push/test' && req.method === 'POST') {
+        const { id } = await req.json();
+        const d = /^\w{16,64}$/.test(id || '') && await env.BEACH.get('push:' + id, 'json');
+        if (!d) return json({ error: 'unbekannt' }, 404);
+        d.pending = [...(d.pending || []), { key: 'test-' + Date.now(), title: '🏐 Beachplaner', body: 'Push-Erinnerungen funktionieren!', url: '#/heute' }];
+        await env.BEACH.put('push:' + id, JSON.stringify(d), { expirationTtl: 60 * 60 * 24 * 60 });
+        const r = await sendPush(env, d.sub);
+        return json({ ok: r.ok, status: r.status });
+      }
       /* ---------- Team & Verein ---------- */
       if (p === '/team/register' && req.method === 'POST') {
         const { t, keyHash, name } = await req.json();
@@ -103,7 +150,13 @@ export default {
     }
   },
   /* Zeitgesteuert: Termine regelmäßig auffrischen */
-  async scheduled(event, env, ctx) { ctx.waitUntil(refresh(env)); }
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil((async () => {
+      const cur = await env.BEACH.get('turniere', 'json');
+      if (!cur || Date.now() - (cur.at || 0) > STALE - 10 * 60e3) await refresh(env);
+      await pushDue(env);
+    })());
+  }
 };
 
 const num = (v) => (v == null ? null : +v);
@@ -205,4 +258,40 @@ async function refresh(env) {
   const data = { at: Date.now(), stand: new Date().toISOString(), tournaments, errors };
   if (tournaments.length) await env.BEACH.put('turniere', JSON.stringify(data));
   return data;
+}
+
+/* ---------- Web-Push (ohne Inhalt; der Service Worker holt die Texte über /push/pending) ---------- */
+const b64u = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((s.length + 3) % 4)), (c) => c.charCodeAt(0));
+async function vapidJwt(env, aud) {
+  const pub = unb64u(env.VAPID_PUBLIC);
+  const key = await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x: b64u(pub.slice(1, 33)), y: b64u(pub.slice(33, 65)), d: env.VAPID_PRIVATE, ext: true }, { name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign']);
+  const enc = (o) => b64u(new TextEncoder().encode(JSON.stringify(o)));
+  const head = enc({ typ: 'JWT', alg: 'ES256' }) + '.' + enc({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: env.VAPID_SUBJECT || 'https://m1ch3l5.github.io' });
+  const sig = await crypto.subtle.sign({ name: 'ECDSA', hash: 'SHA-256' }, key, new TextEncoder().encode(head));
+  return head + '.' + b64u(sig);
+}
+async function sendPush(env, sub) {
+  if (!env.VAPID_PUBLIC || !env.VAPID_PRIVATE) return { ok: false, status: 501 };
+  const aud = new URL(sub.endpoint).origin;
+  const jwt = await vapidJwt(env, aud);
+  const r = await fetch(sub.endpoint, { method: 'POST', headers: { Authorization: `vapid t=${jwt}, k=${env.VAPID_PUBLIC}`, TTL: '86400', Urgency: 'normal', 'Content-Length': '0' } });
+  return { ok: r.ok, status: r.status };
+}
+async function pushDue(env) {
+  if (!env.VAPID_PUBLIC || !env.VAPID_PRIVATE) return;
+  const list = await env.BEACH.list({ prefix: 'push:' });
+  const now = Date.now();
+  for (const k of list.keys) {
+    const d = await env.BEACH.get(k.name, 'json');
+    if (!d || !d.sub) continue;
+    const due = (d.reminders || []).filter((r) => r.at <= now && r.at > now - 36 * 3600e3);
+    if (!due.length) continue;
+    d.reminders = d.reminders.filter((r) => !due.includes(r) && r.at > now - 36 * 3600e3);
+    d.pending = [...(d.pending || []), ...due].slice(-20);
+    d.sent = [...(d.sent || []), ...due.map((r) => r.key)].slice(-200);
+    const r = await sendPush(env, d.sub).catch(() => ({ ok: false, status: 0 }));
+    if (r.status === 404 || r.status === 410) { await env.BEACH.delete(k.name); continue; }
+    await env.BEACH.put(k.name, JSON.stringify(d), { expirationTtl: 60 * 60 * 24 * 60 });
+  }
 }

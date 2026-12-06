@@ -29,14 +29,15 @@ const kw = (s) => { const d = parse(s); const t = new Date(d); t.setDate(d.getDa
 const KEY = 'beach.v1';
 const DEF = {
   settings: { mode: 'spieler', name: '', series: ['d', 'h', 'm'], home: null, service: '', maxStreak: 3, remindDays: 3, profileUrl: '' },
-  filter: { src: { wvv: true, dvv: true, gbt: false, own: true }, series: { d: true, h: true, m: true }, cats: [], only: '', past: false, q: '', maxKm: 0, place: 'alle' },
-  own: [], entries: {}, season: {}, training: [], rank: { me: null, history: [], lists: {} }, players: [], team: null, remote: null, geo: {}, pack: {}
+  filter: { chips: { D: true, C: true, B: true, A: true, 'A+': true, Premium: true, GBT: false, own: true }, series: { d: true, h: true, m: true }, only: '', past: false, q: '', maxKm: 0, place: 'alle' },
+  own: [], entries: {}, season: {}, training: [], rank: { me: null, history: [], lists: {} }, players: [], team: null, remote: null, geo: {}, pack: {}, plans: [], groups: [], trainers: [], subs: [], hiddenOcc: {}, push: null
 };
-let state = (() => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s ? { ...DEF, ...s, settings: { ...DEF.settings, ...s.settings }, filter: { ...DEF.filter, ...s.filter, src: { ...DEF.filter.src, ...(s.filter || {}).src }, series: { ...DEF.filter.series, ...(s.filter || {}).series } } } : JSON.parse(JSON.stringify(DEF)); } catch { return JSON.parse(JSON.stringify(DEF)); } })();
+let state = (() => { try { const s = JSON.parse(localStorage.getItem(KEY)); return s ? { ...DEF, ...s, settings: { ...DEF.settings, ...s.settings }, filter: { ...DEF.filter, ...s.filter, chips: { ...DEF.filter.chips, ...(s.filter || {}).chips }, series: { ...DEF.filter.series, ...(s.filter || {}).series } } } : JSON.parse(JSON.stringify(DEF)); } catch { return JSON.parse(JSON.stringify(DEF)); } })();
 let syncTimer = null;
 function save(sync = true) {
   try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { toast('Speicher voll'); }
   if (sync && state.team && state.settings.service) { clearTimeout(syncTimer); syncTimer = setTimeout(pushTeam, 2500); }
+  if (sync && state.push && state.push.on && typeof schedulePushSync === 'function') schedulePushSync();
 }
 const entry = (id) => state.entries[id] || (state.entries[id] = {});
 const MODES = { spieler: '🏐 Spieler·in', team: '👫 Team', trainer: '📋 Trainer·in / Verein' };
@@ -105,15 +106,22 @@ async function geocode(city) {
 }
 
 /* ---------------- Filter ---------------- */
+/* Jede Kategorie ein eigener Schalter: D, C, B, A, A+, Premium, German Beach Tour, Eigene */
+const CHIPS = [['D', 'D'], ['C', 'C'], ['B', 'B'], ['A', 'A'], ['A+', 'A+'], ['Premium', 'Premium'], ['GBT', 'German Beach Tour'], ['own', 'Eigene']];
+function chipOf(t) {
+  if (t.src === 'gbt') return 'GBT';
+  if (t.src === 'own') return 'own';
+  const c = String(t.cat || '').toUpperCase().replace('PREMIUM', 'Premium');
+  return ['D', 'C', 'B', 'A', 'A+', 'Premium'].includes(c) ? c : 'A';
+}
 function visible() {
   const f = state.filter, t0 = today();
   const q = f.q.trim().toLowerCase();
   const home = state.settings.home;
   return tournaments().filter((t) => {
     const e = state.entries[t.id] || {};
-    if (!f.src[t.src]) return false;
+    if (f.chips[chipOf(t)] === false) return false;
     if (t.series && f.series[t.series] === false) return false;
-    if (f.cats.length && !f.cats.includes(String(t.cat))) return false;
     if (!f.past && t.end < t0) return false;
     if (f.only === 'fav' && !e.fav) return false;
     if (f.only === 'mine' && !['angemeldet', 'bestaetigt', 'interessiert'].includes(e.status)) return false;
@@ -154,25 +162,22 @@ function viewCalendar() {
     if (m !== last) { months += `<p class="month">${parse(t.date).toLocaleDateString('de-DE', { month: 'long', year: 'numeric' })}</p>`; last = m; }
     months += tCard(t);
   }
-  const activeMore = (f.cats.length ? 1 : 0) + (f.only ? 1 : 0) + (f.past ? 1 : 0) + (f.maxKm ? 1 : 0) + (f.place !== 'alle' ? 1 : 0);
+  const activeMore = (f.only ? 1 : 0) + (f.past ? 1 : 0) + (f.maxKm ? 1 : 0) + (f.place !== 'alle' ? 1 : 0);
   return `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h1 style="margin:6px 0">Turniere</h1>
       <span style="display:flex;gap:6px"><a class="icon-btn" href="#/neu" aria-label="Eigenes Turnier eintragen">＋</a><button class="icon-btn" data-action="ics-mine" aria-label="Meine Turniere in den Kalender">📅</button></span></div>
     <div class="info-line"><span>Stand: ${esc(stand)} · ${r ? 'online aktualisiert' : 'mitgelieferte Liste'}</span>${state.settings.service ? '<button class="link small" data-action="refresh">⟳ aktualisieren</button>' : '<a class="small" href="#/einstellungen">Automatisch aktualisieren?</a>'}</div>
-    <div class="scroller">${Object.entries(B.sources).map(([k, s]) => `<button class="chip" data-src="${k}" aria-pressed="${!!f.src[k]}">${esc(s.short === 'WVV A' ? 'WVV Premium/A' : s.short === 'GBT' ? 'German Beach Tour' : s.short === 'WVV' ? 'WVV A–D' : 'Eigene')}</button>`).join('')}</div>
+    <div class="scroller">${CHIPS.map(([k, l]) => `<button class="chip" data-chip="${esc(k)}" aria-pressed="${f.chips[k] !== false}">${esc(l)}</button>`).join('')}</div>
     <div class="scroller">${Object.entries(B.series).map(([k, s]) => `<button class="chip" data-ser="${k}" aria-pressed="${f.series[k] !== false}">${s}</button>`).join('')}
       <button class="chip" data-only="fav" aria-pressed="${f.only === 'fav'}">★ Gemerkt</button><button class="chip" data-only="mine" aria-pressed="${f.only === 'mine'}">📝 Meine</button>
       <button class="chip" data-action="filters" aria-pressed="${activeMore > 0}">⚙️ Filter${activeMore ? ` (${activeMore})` : ''}</button></div>
     <input class="inp" id="q" type="search" placeholder="Ort, Turnier, Ausrichter …" value="${esc(f.q)}" autocomplete="off" style="margin:0 0 6px">
-    <div id="tlist">${list.length ? months : `<section class="card empty"><div class="big">🏐</div><p class="muted">Keine Turniere für diese Auswahl.${!f.src.gbt ? ' Tipp: Die German Beach Tour lässt sich oben dazuschalten.' : ''}</p></section>`}</div>
+    <div id="tlist">${list.length ? months : `<section class="card empty"><div class="big">🏐</div><p class="muted">Keine Turniere für diese Auswahl.${f.chips.GBT === false ? ' Tipp: Die German Beach Tour lässt sich oben dazuschalten.' : ''}</p></section>`}</div>
     <p class="small muted center">Termine: WVV-Beachportal und DVV-Beachportal. Angaben ohne Gewähr – maßgeblich ist das jeweilige Portal.</p>`;
 }
 function filterDialog() {
   const f = state.filter;
-  const cats = [...new Set(tournaments().map((t) => String(t.cat)))].sort((a, b) => B.cats.indexOf(a) - B.cats.indexOf(b));
   const dlg = $('dlg');
   dlg.innerHTML = `<form id="filterForm"><div class="d-head"><h2>Filter</h2><button type="button" class="icon-btn" data-close aria-label="Schließen">✕</button></div>
-    <p class="small muted" style="margin:0 0 6px">Kategorien (keine Auswahl = alle)</p>
-    <div class="chips" style="margin-bottom:12px">${cats.map((c) => `<label class="chip"><input type="checkbox" name="cat" value="${esc(c)}" ${f.cats.includes(c) ? 'checked' : ''} style="margin:0 4px 0 0">${esc(c)}</label>`).join('')}</div>
     <label class="field">Ort<select name="place"><option value="alle">Indoor und draußen</option><option value="outdoor" ${f.place === 'outdoor' ? 'selected' : ''}>nur draußen</option><option value="indoor" ${f.place === 'indoor' ? 'selected' : ''}>nur Indoor (Winter)</option></select></label>
     <label class="field">Höchstens entfernt von zu Hause<select name="maxKm">${[[0, 'egal'], [25, '25 km'], [50, '50 km'], [100, '100 km'], [200, '200 km'], [400, '400 km']].map(([v, l]) => `<option value="${v}" ${f.maxKm === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     ${!state.settings.home ? '<p class="small muted">Für die Entfernung trag in den Einstellungen deinen Wohnort ein.</p>' : ''}
@@ -184,7 +189,7 @@ function filterDialog() {
 /* ---------------- Ansicht: Turnier-Detail ---------------- */
 function viewTournament(id) {
   const t = tById(id);
-  if (!t) { if (svc() && !refreshing) refreshRemote(true); return `<a class="back" href="#/">‹ Turniere</a><p>${svc() ? 'Turnier wird geladen …' : 'Turnier nicht gefunden.'}</p>`; }
+  if (!t) { if (svc() && !refreshing) refreshRemote(true); return `<a class="back" href="#/turniere">‹ Turniere</a><p>${svc() ? 'Turnier wird geladen …' : 'Turnier nicht gefunden.'}</p>`; }
   const e = state.entries[t.id] || {};
   const t0 = today(), past = t.end < t0;
   const c = coordsOf(t);
@@ -195,7 +200,7 @@ function viewTournament(id) {
   const mapQ = c ? `${c.lat},${c.lon}` : encodeURIComponent(addr || t.city);
   const fee = e.fee != null ? e.fee : t.fee;
   const players = state.settings.mode === 'trainer' ? state.players : [];
-  return `<a class="back" href="#/">‹ Turniere</a>
+  return `<a class="back" href="#/turniere">‹ Turniere</a>
     <div class="thead" style="--c:${catColor(t)}">
       <div class="chips"><span class="badge src" style="background:${catColor(t)}">${esc(B.sources[t.src].label)}</span><span class="badge cat">${esc(t.cat)}</span>${t.series ? `<span class="badge">${esc(seriesTxt(t.series))}</span>` : ''}${t.indoor ? '<span class="badge">🏠 Indoor</span>' : ''}</div>
       <h1>${esc(tTitle(t))}</h1>
@@ -267,7 +272,7 @@ function viewOwnForm(id) {
   const o = id ? state.own.find((x) => x.id === id) : null;
   const e = o || { name: '', start: today(), end: '', city: '', place: '', cat: '', series: (state.settings.series || ['m'])[0], fee: '', deadline: '', url: '', note: '' };
   const cats = [...new Set([...B.cats, ...state.own.map((x) => x.cat)].filter(Boolean))];
-  return `<a class="back" href="${o ? '#/t/' + encodeURIComponent(o.id) : '#/'}">‹ Zurück</a><h1>${o ? 'Turnier bearbeiten' : 'Eigenes Turnier eintragen'}</h1>
+  return `<a class="back" href="${o ? '#/t/' + encodeURIComponent(o.id) : '#/turniere'}">‹ Zurück</a><h1>${o ? 'Turnier bearbeiten' : 'Eigenes Turnier eintragen'}</h1>
     <form id="ownForm" class="card" data-id="${o ? esc(o.id) : ''}">
       <label class="field">Name *<input name="name" required value="${esc(e.name)}" placeholder="z. B. Vereinsturnier Sandkasten"></label>
       <div class="grid2"><label class="field">Datum *<input type="date" name="start" required value="${esc((e.start || '').slice(0, 10))}"></label><label class="field">Bis (optional)<input type="date" name="end" value="${esc(e.end || '')}"></label></div>
@@ -363,11 +368,17 @@ function route(keepScroll) {
   const [path] = location.hash.replace(/^#\/?/, '').split('?');
   const [page, arg] = path.split('/');
   const y = window.scrollY;
-  const tab = { '': '', t: '', neu: '', saison: 'saison', ergebnisse: 'ergebnisse', training: 'training' }[page] ?? 'mehr';
-  document.querySelectorAll('.tabbar a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
+  const pg = page || startId();
+  renderTabbar(pg);
   $('modeBadge').textContent = MODES[state.settings.mode];
   const id = arg ? decodeURIComponent(arg) : '';
+  if (pg !== page && page === '') history.replaceState(null, '', MENU_ITEMS[pg] ? MENU_ITEMS[pg].href : '#/turniere');
   view.innerHTML =
+    pg === 'heute' ? viewToday() :
+    pg === 'kalender' ? viewKal(arg) :
+    pg === 'plan' ? viewPlanForm(id) :
+    pg === 'abos' ? viewSubs() :
+    pg === 'turniere' ? viewCalendar() :
     page === 't' ? viewTournament(id) :
     page === 'neu' ? viewOwnForm(id) :
     page === 'saison' ? viewSeason() :
@@ -382,6 +393,8 @@ function route(keepScroll) {
     page === 'join' ? viewJoin(arg) :
     page === 'einstellungen' ? viewSettings() : viewCalendar();
   if (page === 't') { const t = tById(id); if (t && t.end >= today()) loadWeather(t); }
+  if (pg === 'heute') todayAfter();
+  if (pg === 'kalender') kalAfter();
   if (keepScroll === true) window.scrollTo(0, y);
 }
 window.addEventListener('hashchange', () => { route(); window.scrollTo(0, 0); });
@@ -403,7 +416,7 @@ view.addEventListener('click', async (ev) => {
   if (!t) return;
   const f = state.filter;
   if (t.dataset.fav) { ev.preventDefault(); const e = entry(t.dataset.fav); e.fav = !e.fav; save(); t.setAttribute('aria-pressed', e.fav); t.textContent = e.fav ? '★' : '☆'; return; }
-  if (t.dataset.src) { f.src[t.dataset.src] = !f.src[t.dataset.src]; save(false); route(true); return; }
+  if (t.dataset.chip) { f.chips[t.dataset.chip] = f.chips[t.dataset.chip] === false; save(false); route(true); return; }
   if (t.dataset.ser) { f.series[t.dataset.ser] = f.series[t.dataset.ser] === false; save(false); route(true); return; }
   if (t.dataset.only) { f.only = f.only === t.dataset.only ? '' : t.dataset.only; save(false); route(true); return; }
   if (t.dataset.action === 'filters') { filterDialog(); return; }
@@ -425,7 +438,7 @@ view.addEventListener('click', async (ev) => {
   if (t.dataset.action === 'own-del') {
     const id = t.closest('form').dataset.id;
     if (!confirm('Dieses Turnier löschen?')) return;
-    state.own = state.own.filter((x) => x.id !== id); delete state.entries[id]; invalidate(); save(); location.hash = '#/'; return;
+    state.own = state.own.filter((x) => x.id !== id); delete state.entries[id]; invalidate(); save(); location.hash = '#/turniere'; return;
   }
   if (typeof morePageClick === 'function' && (await morePageClick(t, ev))) return;
 });
@@ -453,7 +466,7 @@ view.addEventListener('submit', async (ev) => {
     const o = { id, name: v('name'), start: v('start'), end: v('end') && v('end') >= v('start') ? v('end') : '', city: v('city'), place: v('place'), cat: v('cat') || 'Eigenes', series: v('series'), fee: num(v('fee')), deadline: v('deadline'), url: v('url'), note: v('note') };
     const i = state.own.findIndex((x) => x.id === id);
     if (i >= 0) state.own[i] = o; else state.own.push(o);
-    if (!state.filter.src.own) state.filter.src.own = true;
+    state.filter.chips.own = true;
     invalidate(); save(); toast('Turnier gespeichert'); location.hash = '#/t/' + encodeURIComponent(id); return;
   }
   if (typeof morePageSubmit === 'function') morePageSubmit(fm, fd);
@@ -462,15 +475,15 @@ view.addEventListener('change', (ev) => { if (typeof morePageChange === 'functio
 $('dlg').addEventListener('click', (e) => {
   if (e.target === $('dlg') || e.target.closest('[data-close]')) { $('dlg').close(); return; }
   const b = e.target.closest('button');
-  if (b && b.dataset.action === 'filter-reset') { Object.assign(state.filter, { cats: [], only: '', past: false, maxKm: 0, place: 'alle' }); save(false); $('dlg').close(); route(); }
+  if (b && b.dataset.action === 'filter-reset') { Object.assign(state.filter, { only: '', past: false, maxKm: 0, place: 'alle' }); save(false); $('dlg').close(); route(); }
 });
 $('dlg').addEventListener('submit', (e) => {
   if (e.target.id !== 'filterForm') return;
   e.preventDefault();
   const fd = new FormData(e.target);
-  Object.assign(state.filter, { cats: fd.getAll('cat'), place: fd.get('place'), maxKm: +fd.get('maxKm') || 0, past: fd.get('past') === 'on' });
+  Object.assign(state.filter, { place: fd.get('place'), maxKm: +fd.get('maxKm') || 0, past: fd.get('past') === 'on' });
   save(false); $('dlg').close(); route();
-  if (state.filter.maxKm) tournaments().filter((t) => !coordsOf(t) && t.city && t.end >= today()).slice(0, 25).forEach((t, i) => setTimeout(() => geocode(t.city).then(() => { if (!location.hash.replace('#/', '')) route(true); }), i * 250));
+  if (state.filter.maxKm) tournaments().filter((t) => !coordsOf(t) && t.city && t.end >= today()).slice(0, 25).forEach((t, i) => setTimeout(() => geocode(t.city).then(() => { if (/^#\/turniere/.test(location.hash)) route(true); }), i * 250));
 });
 
 let toastTimer;
@@ -486,7 +499,8 @@ if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.ser
 const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 if (new URLSearchParams(location.search).has('install') && !isStandalone && isIOS) setTimeout(() => toast('Zum Installieren: Teilen-Symbol antippen → „Zum Home-Bildschirm“', 9000), 600);
-document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshRemote(); if (state.team) pushTeam(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { refreshRemote(); if (state.team) pushTeam(); syncSubs(); } });
 route();
 refreshRemote();
+syncSubs();
 if (state.team) pushTeam();

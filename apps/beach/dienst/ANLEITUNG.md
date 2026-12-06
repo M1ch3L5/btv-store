@@ -23,8 +23,8 @@ Du brauchst ein kostenloses Cloudflare-Konto (dasselbe wie für Abo-Dienst und O
 2. **Einstellungen → Variablen und Geheimnisse → Hinzufügen** (Typ Text):
    Name `ALLOWED_ORIGINS`, Wert `https://m1ch3l5.github.io`
 3. **Einstellungen → Trigger → Cron-Trigger hinzufügen** (empfohlen):
-   „Alle 6 Stunden“ auswählen (Cron-Ausdruck `0 */6 * * *`). Dann sind die Termine immer frisch, auch wenn
-   gerade niemand die App öffnet.
+   „Stündlich“ auswählen (Cron-Ausdruck `0 * * * *`). Termine werden dabei höchstens alle
+   6 Stunden neu geladen; stündlich braucht es für pünktliche Push-Erinnerungen.
 4. Jeweils speichern bzw. **Bereitstellen**.
 
 ## 4. Testen
@@ -37,6 +37,17 @@ Du brauchst ein kostenloses Cloudflare-Konto (dasselbe wie für Abo-Dienst und O
 2. Worker-Adresse einfügen → **Verbindung testen**.
 3. Für Team oder Verein: **Mehr → Team** → anlegen → **Einladen**. Wer den Link öffnet,
    übernimmt die Dienst-Adresse automatisch.
+
+## 6. Push-Erinnerungen (optional)
+1. Beachplaner auf dem iPhone zum Home-Bildschirm hinzufügen und von dort öffnen (ab iOS 16.4).
+2. In der App: Einstellungen → Push-Erinnerungen → „Push-Schlüssel erzeugen“.
+3. Im Worker unter **Variablen und Geheimnisse**: `VAPID_PUBLIC` (Text, erster Wert) und
+   `VAPID_PRIVATE` (Geheimnis, zweiter Wert) eintragen → **Bereitstellen**.
+4. In der App „Push-Erinnerungen einschalten“ → „Test-Nachricht“.
+
+## 7. Vereinskalender / SpielerPlus
+In der App unter Mehr → Kalender-Einstellungen den iCal-Abo-Link eintragen. Der Dienst holt
+den Kalender (Endpunkt `/ics`) und reicht ihn an die App weiter, gespeichert wird dabei nichts.
 
 ## Fragen
 - **Kostet das etwas?** Nein. Der kostenlose Tarif reicht (100.000 Aufrufe pro Tag,

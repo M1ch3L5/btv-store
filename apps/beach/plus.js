@@ -208,17 +208,16 @@ function viewRules() {
 
 /* ---------------- Mehr ---------------- */
 function viewMore() {
-  const mode = state.settings.mode;
-  const tm = state.team;
-  const tiles = [
-    ['#/winter', '❄️', 'Winter', 'WVV-Indoor-Turniere, Winterbilanz, Hallentraining'],
-    ['#/rangliste', '🏅', 'Rangliste', state.rank.me && state.rank.me.wvvRank ? `WVV-Rang ${state.rank.me.wvvRank} · ${state.rank.me.wvvScore} Punkte` : 'Dein Rang und die WVV-Top-20'],
-    ['#/team', mode === 'trainer' ? '📋' : '👥', mode === 'trainer' ? 'Verein & Spieler·innen' : 'Team', tm ? `${esc(tm.name || 'Team')} · ${(tm.members || []).length + 1} Mitglieder` : mode === 'spieler' ? 'Mit Partner·in oder Verein teilen' : 'Team anlegen oder beitreten'],
-    ['#/packliste', '🎒', 'Packliste', 'Was muss mit zum Turnier?'],
-    ['#/regeln', '📖', 'Regeln & Handzeichen', 'Beach-Regeln kompakt'],
-    ['#/einstellungen', '⚙️', 'Einstellungen & Sicherung', `${MODES[mode]} · Beach-Dienst${svc() ? ' verbunden' : ' nicht eingerichtet'}`]
-  ];
-  return `<h1>Mehr</h1><div class="more-grid">${tiles.map(([h, i, t, s]) => `<a class="card more-tile" href="${h}"><span>${i}</span><span><b>${t}</b><small>${s}</small></span></a>`).join('')}</div>`;
+  const mode = state.settings.mode, tm = state.team, bar = menuBar();
+  const sub = {
+    rangliste: state.rank.me && state.rank.me.wvvRank ? `WVV-Rang ${state.rank.me.wvvRank} · ${state.rank.me.wvvScore} Punkte` : null,
+    team: tm ? `${esc(tm.name || 'Team')} · ${(tm.members || []).length + 1} Mitglieder` : mode === 'spieler' ? 'Mit Partner·in oder Verein teilen' : 'Team anlegen oder beitreten'
+  };
+  const tiles = menuOrder().filter((id) => !bar.includes(id)).map((id) => [MENU_ITEMS[id].href, id === 'team' && mode === 'trainer' ? '📋' : MENU_ITEMS[id].icon, id === 'team' && mode === 'trainer' ? 'Verein & Spieler·innen' : MENU_ITEMS[id].label, sub[id] || MENU_ITEMS[id].desc]);
+  tiles.push(['#/abos', '🔗', 'Kalender-Einstellungen', 'Abos (z. B. SpielerPlus), Gruppen, Trainer·innen']);
+  tiles.push(['#/einstellungen', '⚙️', 'Einstellungen & Sicherung', `${MODES[mode]} · Beach-Dienst${svc() ? ' verbunden' : ' nicht eingerichtet'} · Push ${state.push && state.push.on ? 'an' : 'aus'}`]);
+  return `<h1>Mehr</h1><div class="more-grid">${tiles.map(([h, i, t, s]) => `<a class="card more-tile" href="${h}"><span>${i}</span><span><b>${t}</b><small>${s}</small></span></a>`).join('')}</div>
+    <p class="center small"><button class="link" data-menu-edit>☰ Menü anpassen</button></p>`;
 }
 
 /* ---------------- Team & Verein ---------------- */
@@ -263,7 +262,7 @@ function viewTeam() {
 function viewJoin(arg) {
   let d = null;
   try { d = JSON.parse(b64d(arg || '')); } catch { /* kaputt */ }
-  if (!d || !d.t || !d.k) return '<section class="card"><p>Dieser Einladungslink ist unvollständig.</p><a class="btn" href="#/">Zur Startseite</a></section>';
+  if (!d || !d.t || !d.k) return '<section class="card"><p>Dieser Einladungslink ist unvollständig.</p><a class="btn" href="#/heute">Zur Startseite</a></section>';
   return `<div class="center" style="padding:20px 0 8px"><div style="font-size:3rem">🏐👫</div><h1>Einladung: ${esc(d.n || 'Team')}</h1><p class="muted">Tritt bei, dann seht ihr gegenseitig, wer bei welchem Turnier angemeldet ist.</p></div>
     <form id="joinForm" class="card"><input type="hidden" name="d" value="${esc(arg)}"><label class="field">Dein Name<input name="name" required value="${esc(state.settings.name)}"></label>
       <label class="field">Ich bin<select name="mode"><option value="team" ${state.settings.mode !== 'trainer' ? 'selected' : ''}>Spieler·in im Team</option><option value="trainer" ${state.settings.mode === 'trainer' ? 'selected' : ''}>Trainer·in</option></select></label>
@@ -277,6 +276,7 @@ function viewSettings() {
     <section class="card"><h2>Wer nutzt die App?</h2>
       <div class="seg modes" role="group" aria-label="Modus">${Object.entries(MODES).map(([k, l]) => `<button data-setmode="${k}" aria-pressed="${s.mode === k}">${l}</button>`).join('')}</div>
       <p class="small muted" style="margin:0">${s.mode === 'spieler' ? 'Eigene Turniere, Anmeldungen und Ergebnisse.' : s.mode === 'team' ? 'Wie Spieler·in, dazu automatisches Teilen mit deinem Team.' : 'Spieler·innen verwalten, einplanen und deren Anmeldungen und Ergebnisse sehen.'} Jederzeit umschaltbar, deine Daten bleiben erhalten.</p></section>
+    <section class="card"><h2>☰ Menü</h2><p class="small muted">Bis zu 5 Einträge in der Leiste, Reihenfolge und Startseite frei wählbar. Tipp: Langes Drücken auf die Leiste öffnet das direkt.</p>${menuEditor()}</section>
     <section class="card"><h2>Ich</h2>
       <label class="field">Name<input id="setName" value="${esc(s.name)}" autocomplete="off"></label>
       <p class="small" style="margin:0 0 6px;font-weight:600">Ich spiele <span class="muted" style="font-weight:400">(Vorauswahl im Kalender)</span></p>
@@ -286,6 +286,7 @@ function viewSettings() {
       <p class="small muted">Holt die Turniertermine automatisch, lädt Rang und Ranglisten und teilt Team-Daten. Einrichtung kostenlos bei Cloudflare, Schritt für Schritt im PDF „Online-Dienste einrichten“ (Kapitel Beach-Dienst).</p>
       <label class="field">Adresse des Dienstes<input id="setService" value="${esc(s.service)}" placeholder="https://beach-dienst.deinname.workers.dev" autocomplete="off" inputmode="url"></label>
       <button class="btn btn-sm" data-action="svc-test">Verbindung testen</button></section>
+    ${pushCard()}
     <section class="card"><h2>Saisonplanung & Erinnerungen</h2>
       <div class="grid2"><label class="field">Warnung ab … Turnierwochen hintereinander<select id="setStreak">${[2, 3, 4, 5, 6].map((n) => `<option ${s.maxStreak === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label>
         <label class="field">Meldeschluss-Erinnerung (Tage vorher)<select id="setRemind">${[1, 2, 3, 5, 7].map((n) => `<option ${s.remindDays === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div></section>
